@@ -98,10 +98,15 @@
         No existen áreas activas. Primero debes registrar o activar un área.
     </div>
 
+    <div class="advertencia"
+         th:if="${#lists.isEmpty(horarios)}">
+        No existen horarios activos. Primero debes registrar o activar un horario.
+    </div>
+
     <form th:action="@{/empleados/guardar}"
           th:object="${empleado}"
           method="post"
-          th:unless="${#lists.isEmpty(areas)}">
+          th:unless="${#lists.isEmpty(areas) or #lists.isEmpty(horarios)}">
 
         <input type="hidden" th:field="*{idEmpleado}">
         <input type="hidden" th:field="*{activo}">
@@ -136,6 +141,8 @@
            th:errors="*{nombres}">
             Error en los nombres
         </p>
+
+
 
         <label for="apellidos">Apellidos</label>
 
@@ -218,6 +225,41 @@
            th:if="${#fields.hasErrors('area')}"
            th:errors="*{area}">
             Error en el área
+        </p>
+
+
+        <label for="idHorario">
+            Horario laboral
+        </label>
+
+        <select id="idHorario"
+                name="idHorario"
+                required>
+
+            <option value="">
+                Seleccione un horario
+            </option>
+
+            <option th:each="horario : ${horarios}"
+                    th:value="${horario.idHorario}"
+                    th:text="${horario.nombre
+                    + ' | '
+                    + horario.horaEntrada
+                    + ' - '
+                    + horario.horaSalida}"
+                    th:selected="${idHorarioSeleccionado != null
+                    ? horario.idHorario == idHorarioSeleccionado
+                    : empleado.horario != null
+                      and horario.idHorario == empleado.horario.idHorario}">
+                Horario
+            </option>
+
+        </select>
+
+        <p class="error"
+           th:if="${#fields.hasErrors('horario')}"
+           th:errors="*{horario}">
+            Error en el horario
         </p>
 
         <button type="submit"

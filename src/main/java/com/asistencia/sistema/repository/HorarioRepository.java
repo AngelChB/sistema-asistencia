@@ -10,6 +10,8 @@ public interface HorarioRepository
 
     List<Horario> findAllByOrderByNombreAsc();
 
+    List<Horario> findByActivoTrueOrderByNombreAsc();
+
     boolean existsByNombreIgnoreCase(String nombre);
 
     boolean existsByNombreIgnoreCaseAndIdHorarioNot(

@@ -2,8 +2,10 @@ package com.asistencia.sistema.controller;
 
 import com.asistencia.sistema.model.Area;
 import com.asistencia.sistema.model.Empleado;
+import com.asistencia.sistema.model.Horario;
 import com.asistencia.sistema.repository.AreaRepository;
 import com.asistencia.sistema.repository.EmpleadoRepository;
+import com.asistencia.sistema.repository.HorarioRepository;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -19,13 +21,16 @@ public class EmpleadoController {
 
     private final EmpleadoRepository empleadoRepository;
     private final AreaRepository areaRepository;
+    private final HorarioRepository horarioRepository;
 
     public EmpleadoController(
             EmpleadoRepository empleadoRepository,
-            AreaRepository areaRepository) {
+            AreaRepository areaRepository,
+            HorarioRepository horarioRepository) {
 
         this.empleadoRepository = empleadoRepository;
         this.areaRepository = areaRepository;
+        this.horarioRepository = horarioRepository;
     }
 
     @GetMapping("/empleados")
@@ -42,12 +47,12 @@ public class EmpleadoController {
     @GetMapping("/empleados/nuevo")
     public String mostrarFormulario(Model model) {
 
-        model.addAttribute("empleado", new Empleado());
-
         model.addAttribute(
-                "areas",
-                areaRepository.findByActivoTrueOrderByNombreAsc()
+                "empleado",
+                new Empleado()
         );
+
+        cargarDatosFormulario(model);
 
         return "empleados/formulario";
     }
@@ -62,12 +67,12 @@ public class EmpleadoController {
                         "No existe un empleado con el ID: " + id
                 ));
 
-        model.addAttribute("empleado", empleado);
-
         model.addAttribute(
-                "areas",
-                areaRepository.findByActivoTrueOrderByNombreAsc()
+                "empleado",
+                empleado
         );
+
+        cargarDatosFormulario(model);
 
         return "empleados/formulario";
     }
@@ -77,9 +82,11 @@ public class EmpleadoController {
             @Valid @ModelAttribute("empleado") Empleado empleado,
             BindingResult resultado,
             @RequestParam(required = false) Long idArea,
+            @RequestParam(required = false) Long idHorario,
             Model model) {
 
         Area area = null;
+        Horario horario = null;
 
         if (idArea == null) {
 
@@ -91,13 +98,54 @@ public class EmpleadoController {
 
         } else {
 
-            area = areaRepository.findById(idArea).orElse(null);
+            area = areaRepository.findById(idArea)
+                    .orElse(null);
 
             if (area == null) {
+
                 resultado.rejectValue(
                         "area",
                         "area.invalida",
                         "El área seleccionada no existe"
+                );
+
+            } else if (!Boolean.TRUE.equals(area.getActivo())) {
+
+                resultado.rejectValue(
+                        "area",
+                        "area.inactiva",
+                        "El área seleccionada está inactiva"
+                );
+            }
+        }
+
+        if (idHorario == null) {
+
+            resultado.rejectValue(
+                    "horario",
+                    "horario.obligatorio",
+                    "Debe seleccionar un horario"
+            );
+
+        } else {
+
+            horario = horarioRepository.findById(idHorario)
+                    .orElse(null);
+
+            if (horario == null) {
+
+                resultado.rejectValue(
+                        "horario",
+                        "horario.invalido",
+                        "El horario seleccionado no existe"
+                );
+
+            } else if (!Boolean.TRUE.equals(horario.getActivo())) {
+
+                resultado.rejectValue(
+                        "horario",
+                        "horario.inactivo",
+                        "El horario seleccionado está inactivo"
                 );
             }
         }
@@ -107,18 +155,24 @@ public class EmpleadoController {
             boolean dniDuplicado;
 
             if (empleado.getIdEmpleado() == null) {
-                dniDuplicado = empleadoRepository.existsByDni(
-                        empleado.getDni()
-                );
-            } else {
+
                 dniDuplicado =
-                        empleadoRepository.existsByDniAndIdEmpleadoNot(
-                                empleado.getDni(),
-                                empleado.getIdEmpleado()
+                        empleadoRepository.existsByDni(
+                                empleado.getDni()
                         );
+
+            } else {
+
+                dniDuplicado =
+                        empleadoRepository
+                                .existsByDniAndIdEmpleadoNot(
+                                        empleado.getDni(),
+                                        empleado.getIdEmpleado()
+                                );
             }
 
             if (dniDuplicado) {
+
                 resultado.rejectValue(
                         "dni",
                         "dni.duplicado",
@@ -132,11 +186,15 @@ public class EmpleadoController {
             boolean correoDuplicado;
 
             if (empleado.getIdEmpleado() == null) {
+
                 correoDuplicado =
-                        empleadoRepository.existsByCorreoIgnoreCase(
-                                empleado.getCorreo()
-                        );
+                        empleadoRepository
+                                .existsByCorreoIgnoreCase(
+                                        empleado.getCorreo()
+                                );
+
             } else {
+
                 correoDuplicado =
                         empleadoRepository
                                 .existsByCorreoIgnoreCaseAndIdEmpleadoNot(
@@ -146,6 +204,7 @@ public class EmpleadoController {
             }
 
             if (correoDuplicado) {
+
                 resultado.rejectValue(
                         "correo",
                         "correo.duplicado",
@@ -154,22 +213,25 @@ public class EmpleadoController {
             }
         }
 
+        empleado.setArea(area);
+        empleado.setHorario(horario);
+
         if (resultado.hasErrors()) {
 
-            model.addAttribute(
-                    "areas",
-                    areaRepository.findByActivoTrueOrderByNombreAsc()
-            );
+            cargarDatosFormulario(model);
 
             model.addAttribute(
                     "idAreaSeleccionada",
                     idArea
             );
 
+            model.addAttribute(
+                    "idHorarioSeleccionado",
+                    idHorario
+            );
+
             return "empleados/formulario";
         }
-
-        empleado.setArea(area);
 
         if (empleado.getActivo() == null) {
             empleado.setActivo(true);
@@ -195,5 +257,20 @@ public class EmpleadoController {
         empleadoRepository.save(empleado);
 
         return "redirect:/empleados";
+    }
+
+    private void cargarDatosFormulario(Model model) {
+
+        model.addAttribute(
+                "areas",
+                areaRepository
+                        .findByActivoTrueOrderByNombreAsc()
+        );
+
+        model.addAttribute(
+                "horarios",
+                horarioRepository
+                        .findByActivoTrueOrderByNombreAsc()
+        );
     }
 }
