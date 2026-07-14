@@ -170,6 +170,18 @@ public class AsistenciaController {
 
         return "redirect:/asistencias";
     }
+    @PostMapping("/asistencias/eliminar/{id}")
+    public String eliminarAsistencia(@PathVariable Long id) {
+
+        Asistencia asistencia = asistenciaRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "No existe una asistencia con el ID: " + id
+                ));
+
+        asistenciaRepository.delete(asistencia);
+
+        return "redirect:/asistencias";
+    }
 
     private void cargarDatosFormulario(Model model) {
 

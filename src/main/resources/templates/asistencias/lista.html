@@ -83,8 +83,29 @@
             text-decoration: none;
             font-weight: bold;
         }
-
         .editar:hover {
+            text-decoration: underline;
+        }
+        .acciones {
+            white-space: nowrap;
+        }
+
+        .acciones form {
+            display: inline;
+            margin-left: 10px;
+        }
+
+        .eliminar {
+            padding: 0;
+            background: none;
+            color: #c62828;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .eliminar:hover {
             text-decoration: underline;
         }
     </style>
@@ -161,12 +182,26 @@
                     : '-'}">
             </td>
 
-            <td>
+            <td class="acciones">
+
                 <a class="editar"
                    th:href="@{/asistencias/editar/{id}
-                        (id=${asistencia.idAsistencia})}">
+                (id=${asistencia.idAsistencia})}">
                     Editar
                 </a>
+
+                <form th:action="@{/asistencias/eliminar/{id}
+                     (id=${asistencia.idAsistencia})}"
+                      method="post"
+                      onsubmit="return confirm('¿Está seguro de eliminar esta asistencia?');">
+
+                    <button class="eliminar"
+                            type="submit">
+                        Eliminar
+                    </button>
+
+                </form>
+
             </td>
         </tr>
 
