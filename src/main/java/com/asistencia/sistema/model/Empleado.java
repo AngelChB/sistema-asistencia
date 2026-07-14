@@ -60,7 +60,6 @@ public class Empleado {
     @Column(nullable = false)
     private Boolean activo = true;
 
-    @NotNull(message = "Debe seleccionar un área")
     @ManyToOne
     @JoinColumn(name = "id_area", nullable = false)
     private Area area;

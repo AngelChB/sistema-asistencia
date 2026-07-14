@@ -4,8 +4,10 @@ import com.asistencia.sistema.model.Area;
 import com.asistencia.sistema.model.Empleado;
 import com.asistencia.sistema.repository.AreaRepository;
 import com.asistencia.sistema.repository.EmpleadoRepository;
+import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -72,13 +74,48 @@ public class EmpleadoController {
 
     @PostMapping("/empleados/guardar")
     public String guardarEmpleado(
-            @ModelAttribute Empleado empleado,
-            @RequestParam Long idArea) {
+            @Valid @ModelAttribute("empleado") Empleado empleado,
+            BindingResult resultado,
+            @RequestParam(required = false) Long idArea,
+            Model model) {
 
-        Area area = areaRepository.findById(idArea)
-                .orElseThrow(() -> new IllegalArgumentException(
-                        "No existe un área con el ID: " + idArea
-                ));
+        Area area = null;
+
+        if (idArea == null) {
+
+            resultado.rejectValue(
+                    "area",
+                    "area.obligatoria",
+                    "Debe seleccionar un área"
+            );
+
+        } else {
+
+            area = areaRepository.findById(idArea).orElse(null);
+
+            if (area == null) {
+                resultado.rejectValue(
+                        "area",
+                        "area.invalida",
+                        "El área seleccionada no existe"
+                );
+            }
+        }
+
+        if (resultado.hasErrors()) {
+
+            model.addAttribute(
+                    "areas",
+                    areaRepository.findByActivoTrueOrderByNombreAsc()
+            );
+
+            model.addAttribute(
+                    "idAreaSeleccionada",
+                    idArea
+            );
+
+            return "empleados/formulario";
+        }
 
         empleado.setArea(area);
 
@@ -99,12 +136,12 @@ public class EmpleadoController {
                         "No existe un empleado con el ID: " + id
                 ));
 
-        empleado.setActivo(!Boolean.TRUE.equals(empleado.getActivo()));
+        empleado.setActivo(
+                !Boolean.TRUE.equals(empleado.getActivo())
+        );
 
         empleadoRepository.save(empleado);
 
         return "redirect:/empleados";
     }
-
-
 }

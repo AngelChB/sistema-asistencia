@@ -73,6 +73,13 @@
             background-color: #fff3cd;
             border-radius: 6px;
         }
+        .error {
+            margin-top: 6px;
+            margin-bottom: 0;
+            color: #c62828;
+            font-size: 14px;
+            font-weight: bold;
+        }
     </style>
 </head>
 
@@ -109,6 +116,12 @@
                 pattern="[0-9]{8}"
                 title="El DNI debe contener exactamente 8 números"
                 required>
+        <p class="error"
+           th:if="${#fields.hasErrors('dni')}"
+           th:errors="*{dni}">
+            Error en el DNI
+        </p>
+
 
         <label for="nombres">Nombres</label>
 
@@ -118,6 +131,11 @@
                 th:field="*{nombres}"
                 maxlength="100"
                 required>
+        <p class="error"
+           th:if="${#fields.hasErrors('nombres')}"
+           th:errors="*{nombres}">
+            Error en los nombres
+        </p>
 
         <label for="apellidos">Apellidos</label>
 
@@ -127,6 +145,11 @@
                 th:field="*{apellidos}"
                 maxlength="100"
                 required>
+        <p class="error"
+           th:if="${#fields.hasErrors('apellidos')}"
+           th:errors="*{apellidos}">
+            Error en los apellidos
+        </p>
 
         <label for="correo">Correo electrónico</label>
 
@@ -136,6 +159,12 @@
                 th:field="*{correo}"
                 maxlength="150"
                 required>
+        <p class="error"
+           th:if="${#fields.hasErrors('correo')}"
+           th:errors="*{correo}">
+            Error en el correo
+        </p>
+
 
         <label for="telefono">Teléfono</label>
 
@@ -144,6 +173,11 @@
                 type="text"
                 th:field="*{telefono}"
                 maxlength="20">
+        <p class="error"
+           th:if="${#fields.hasErrors('telefono')}"
+           th:errors="*{telefono}">
+            Error en el teléfono
+        </p>
 
         <label for="fechaIngreso">Fecha de ingreso</label>
 
@@ -152,6 +186,11 @@
                 type="date"
                 th:field="*{fechaIngreso}"
                 required>
+        <p class="error"
+           th:if="${#fields.hasErrors('fechaIngreso')}"
+           th:errors="*{fechaIngreso}">
+            Error en la fecha
+        </p>
 
         <label for="idArea">Área de trabajo</label>
 
@@ -166,12 +205,20 @@
             <option th:each="area : ${areas}"
                     th:value="${area.idArea}"
                     th:text="${area.nombre}"
-                    th:selected="${empleado.area != null
-                      and area.idArea == empleado.area.idArea}">
+                    th:selected="${idAreaSeleccionada != null
+                          ? area.idArea == idAreaSeleccionada
+                          : empleado.area != null
+                            and area.idArea == empleado.area.idArea}">
                 Área
             </option>
 
         </select>
+
+        <p class="error"
+           th:if="${#fields.hasErrors('area')}"
+           th:errors="*{area}">
+            Error en el área
+        </p>
 
         <button type="submit"
                 th:text="${empleado.idEmpleado == null
@@ -183,6 +230,7 @@
         <a class="cancelar" href="/empleados">
             Cancelar
         </a>
+
 
     </form>
 
