@@ -8,6 +8,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import jakarta.validation.Valid;
+import org.springframework.validation.BindingResult;
 
 @Controller
 public class AreaController {
@@ -44,8 +46,18 @@ public class AreaController {
     }
 
     @PostMapping("/areas/guardar")
-    public String guardarArea(@ModelAttribute Area area) {
-        area.setActivo(true);
+    public String guardarArea(
+            @Valid @ModelAttribute("area") Area area,
+            BindingResult resultado) {
+
+        if (resultado.hasErrors()) {
+            return "areas/formulario";
+        }
+
+        if (area.getActivo() == null) {
+            area.setActivo(true);
+        }
+
         areaRepository.save(area);
 
         return "redirect:/areas";

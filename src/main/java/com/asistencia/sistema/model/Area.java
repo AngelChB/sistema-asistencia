@@ -6,6 +6,8 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
 @Entity
 @Table(name = "areas")
@@ -16,9 +18,12 @@ public class Area {
     @Column(name = "id_area")
     private Long idArea;
 
+    @NotBlank(message = "El nombre del área es obligatorio")
+    @Size(max = 100, message = "El nombre no puede superar los 100 caracteres")
     @Column(nullable = false, unique = true, length = 100)
     private String nombre;
 
+    @Size(max = 250, message = "La descripción no puede superar los 250 caracteres")
     @Column(length = 250)
     private String descripcion;
 
