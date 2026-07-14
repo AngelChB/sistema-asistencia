@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Registrar horario</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f8;
+        }
+
+        .contenedor {
+            width: 85%;
+            max-width: 650px;
+            margin: 40px auto;
+            padding: 30px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.10);
+        }
+
+        h1 {
+            margin-top: 0;
+            color: #263238;
+        }
+
+        label {
+            display: block;
+            margin-top: 18px;
+            margin-bottom: 7px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 11px;
+            box-sizing: border-box;
+            border: 1px solid #cccccc;
+            border-radius: 5px;
+            font-size: 15px;
+        }
+
+        button {
+            margin-top: 25px;
+            padding: 12px 20px;
+            background-color: #1565c0;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #0d47a1;
+        }
+
+        .cancelar {
+            display: inline-block;
+            margin-left: 15px;
+            color: #555555;
+            text-decoration: none;
+        }
+
+        .cancelar:hover {
+            text-decoration: underline;
+        }
+
+        .error {
+            margin-top: 6px;
+            margin-bottom: 0;
+            color: #c62828;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .ayuda {
+            margin-top: 6px;
+            color: #666666;
+            font-size: 13px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="contenedor">
+
+    <h1>Registrar horario</h1>
+
+    <form th:action="@{/horarios/guardar}"
+          th:object="${horario}"
+          method="post">
+
+        <label for="nombre">
+            Nombre del horario
+        </label>
+
+        <input id="nombre"
+               type="text"
+               th:field="*{nombre}"
+               maxlength="100"
+               placeholder="Ejemplo: Horario administrativo"
+               required>
+
+        <p class="error"
+           th:if="${#fields.hasErrors('nombre')}"
+           th:errors="*{nombre}">
+            Error en el nombre
+        </p>
+
+        <label for="horaEntrada">
+            Hora de entrada
+        </label>
+
+        <input id="horaEntrada"
+               type="time"
+               th:field="*{horaEntrada}"
+               required>
+
+        <p class="error"
+           th:if="${#fields.hasErrors('horaEntrada')}"
+           th:errors="*{horaEntrada}">
+            Error en la hora de entrada
+        </p>
+
+        <label for="horaSalida">
+            Hora de salida
+        </label>
+
+        <input id="horaSalida"
+               type="time"
+               th:field="*{horaSalida}"
+               required>
+
+        <p class="error"
+           th:if="${#fields.hasErrors('horaSalida')}"
+           th:errors="*{horaSalida}">
+            Error en la hora de salida
+        </p>
+
+        <label for="toleranciaMinutos">
+            Tolerancia en minutos
+        </label>
+
+        <input id="toleranciaMinutos"
+               type="number"
+               th:field="*{toleranciaMinutos}"
+               min="0"
+               max="120"
+               required>
+
+        <p class="ayuda">
+            Tiempo permitido después de la hora de entrada antes de considerarlo tardanza.
+        </p>
+
+        <p class="error"
+           th:if="${#fields.hasErrors('toleranciaMinutos')}"
+           th:errors="*{toleranciaMinutos}">
+            Error en la tolerancia
+        </p>
+
+        <button type="submit">
+            Guardar horario
+        </button>
+
+        <a class="cancelar"
+           th:href="@{/horarios}">
+            Cancelar
+        </a>
+
+    </form>
+
+</div>
+
+</body>
+</html>

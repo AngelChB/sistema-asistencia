@@ -9,4 +9,6 @@ public interface HorarioRepository
         extends JpaRepository<Horario, Long> {
 
     List<Horario> findAllByOrderByNombreAsc();
+
+    boolean existsByNombreIgnoreCase(String nombre);
 }

@@ -80,6 +80,19 @@
         .volver:hover {
             text-decoration: underline;
         }
+        .boton-nuevo {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 10px 16px;
+            background-color: #1565c0;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+
+        .boton-nuevo:hover {
+            background-color: #0d47a1;
+        }
     </style>
 </head>
 
@@ -92,6 +105,11 @@
     <p>
         Listado de horarios registrados en el sistema.
     </p>
+
+    <a class="boton-nuevo"
+       th:href="@{/horarios/nuevo}">
+        Registrar horario
+    </a>
 
     <div class="mensaje"
          th:if="${#lists.isEmpty(horarios)}">
