@@ -15,4 +15,10 @@ public interface AsistenciaRepository
             Long idEmpleado,
             LocalDate fecha
     );
+
+    boolean existsByEmpleado_IdEmpleadoAndFechaAndIdAsistenciaNot(
+            Long idEmpleado,
+            LocalDate fecha,
+            Long idAsistencia
+    );
 }

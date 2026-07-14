@@ -11,6 +11,7 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
@@ -49,6 +50,28 @@ public class AsistenciaController {
         asistencia.setFecha(LocalDate.now());
 
         model.addAttribute("asistencia", asistencia);
+
+        cargarDatosFormulario(model);
+
+        return "asistencias/formulario";
+    }
+
+    @GetMapping("/asistencias/editar/{id}")
+    public String mostrarFormularioEditar(
+            @PathVariable Long id,
+            Model model) {
+
+        Asistencia asistencia = asistenciaRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "No existe una asistencia con el ID: " + id
+                ));
+
+        model.addAttribute("asistencia", asistencia);
+
+        model.addAttribute(
+                "idEmpleadoSeleccionado",
+                asistencia.getEmpleado().getIdEmpleado()
+        );
 
         cargarDatosFormulario(model);
 
@@ -97,12 +120,27 @@ public class AsistenciaController {
 
         if (empleado != null && asistencia.getFecha() != null) {
 
-            boolean asistenciaDuplicada =
-                    asistenciaRepository
-                            .existsByEmpleado_IdEmpleadoAndFecha(
-                                    idEmpleado,
-                                    asistencia.getFecha()
-                            );
+            boolean asistenciaDuplicada;
+
+            if (asistencia.getIdAsistencia() == null) {
+
+                asistenciaDuplicada =
+                        asistenciaRepository
+                                .existsByEmpleado_IdEmpleadoAndFecha(
+                                        idEmpleado,
+                                        asistencia.getFecha()
+                                );
+
+            } else {
+
+                asistenciaDuplicada =
+                        asistenciaRepository
+                                .existsByEmpleado_IdEmpleadoAndFechaAndIdAsistenciaNot(
+                                        idEmpleado,
+                                        asistencia.getFecha(),
+                                        asistencia.getIdAsistencia()
+                                );
+            }
 
             if (asistenciaDuplicada) {
 

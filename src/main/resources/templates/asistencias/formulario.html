@@ -3,10 +3,15 @@
 
 <head>
     <meta charset="UTF-8">
+
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
-    <title>Registrar asistencia</title>
+    <title th:text="${asistencia.idAsistencia == null
+            ? 'Registrar asistencia'
+            : 'Editar asistencia'}">
+        Registrar asistencia
+    </title>
 
     <style>
         body {
@@ -74,6 +79,10 @@
             text-decoration: none;
         }
 
+        .cancelar:hover {
+            text-decoration: underline;
+        }
+
         .advertencia {
             margin-bottom: 20px;
             padding: 15px;
@@ -95,7 +104,11 @@
 
 <div class="contenedor">
 
-    <h1>Registrar asistencia</h1>
+    <h1 th:text="${asistencia.idAsistencia == null
+            ? 'Registrar asistencia'
+            : 'Editar asistencia'}">
+        Registrar asistencia
+    </h1>
 
     <div class="advertencia"
          th:if="${#lists.isEmpty(empleados)}">
@@ -107,7 +120,12 @@
           method="post"
           th:unless="${#lists.isEmpty(empleados)}">
 
-        <label for="idEmpleado">Empleado</label>
+        <input type="hidden"
+               th:field="*{idAsistencia}">
+
+        <label for="idEmpleado">
+            Empleado
+        </label>
 
         <select id="idEmpleado"
                 name="idEmpleado"
@@ -138,7 +156,9 @@
             Error en el empleado
         </p>
 
-        <label for="fecha">Fecha</label>
+        <label for="fecha">
+            Fecha
+        </label>
 
         <input id="fecha"
                type="date"
@@ -151,19 +171,25 @@
             Error en la fecha
         </p>
 
-        <label for="horaEntrada">Hora de entrada</label>
+        <label for="horaEntrada">
+            Hora de entrada
+        </label>
 
         <input id="horaEntrada"
                type="time"
                th:field="*{horaEntrada}">
 
-        <label for="horaSalida">Hora de salida</label>
+        <label for="horaSalida">
+            Hora de salida
+        </label>
 
         <input id="horaSalida"
                type="time"
                th:field="*{horaSalida}">
 
-        <label for="estado">Estado</label>
+        <label for="estado">
+            Estado
+        </label>
 
         <select id="estado"
                 th:field="*{estado}"
@@ -187,12 +213,13 @@
             Error en el estado
         </p>
 
-        <label for="observacion">Observación</label>
+        <label for="observacion">
+            Observación
+        </label>
 
         <textarea id="observacion"
                   th:field="*{observacion}"
-                  maxlength="250">
-        </textarea>
+                  maxlength="250"></textarea>
 
         <p class="error"
            th:if="${#fields.hasErrors('observacion')}"
@@ -200,11 +227,15 @@
             Error en la observación
         </p>
 
-        <button type="submit">
+        <button type="submit"
+                th:text="${asistencia.idAsistencia == null
+                        ? 'Guardar asistencia'
+                        : 'Actualizar asistencia'}">
             Guardar asistencia
         </button>
 
-        <a class="cancelar" href="/asistencias">
+        <a class="cancelar"
+           th:href="@{/asistencias}">
             Cancelar
         </a>
 
