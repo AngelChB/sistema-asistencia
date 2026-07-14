@@ -7,6 +7,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 
 @Controller
 public class AreaController {
@@ -26,6 +27,19 @@ public class AreaController {
     @GetMapping("/areas/nueva")
     public String mostrarFormulario(Model model) {
         model.addAttribute("area", new Area());
+        return "areas/formulario";
+    }
+
+    @GetMapping("/areas/editar/{id}")
+    public String mostrarFormularioEditar(@PathVariable Long id, Model model) {
+
+        Area area = areaRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "No existe un área con el ID: " + id
+                ));
+
+        model.addAttribute("area", area);
+
         return "areas/formulario";
     }
 

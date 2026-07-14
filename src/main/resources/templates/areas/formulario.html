@@ -78,11 +78,16 @@
 
 <div class="contenedor">
 
-    <h1>Registrar nueva área</h1>
+    <h1 th:text="${area.idArea == null ? 'Registrar nueva área' : 'Editar área'}">
+        Registrar área
+    </h1>
 
     <form th:action="@{/areas/guardar}"
           th:object="${area}"
           method="post">
+
+        <input type="hidden" th:field="*{idArea}">
+        <input type="hidden" th:field="*{activo}">
 
         <label for="nombre">Nombre del área</label>
 
@@ -101,7 +106,8 @@
                 maxlength="250">
         </textarea>
 
-        <button type="submit">
+        <button type="submit"
+                th:text="${area.idArea == null ? 'Guardar área' : 'Actualizar área'}">
             Guardar área
         </button>
 
