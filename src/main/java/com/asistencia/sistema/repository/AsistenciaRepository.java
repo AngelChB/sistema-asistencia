@@ -11,6 +11,10 @@ public interface AsistenciaRepository
 
     List<Asistencia> findAllByOrderByFechaDescIdAsistenciaDesc();
 
+    List<Asistencia> findByFechaOrderByIdAsistenciaDesc(
+            LocalDate fecha
+    );
+
     boolean existsByEmpleado_IdEmpleadoAndFecha(
             Long idEmpleado,
             LocalDate fecha

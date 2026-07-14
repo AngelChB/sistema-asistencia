@@ -108,6 +108,47 @@
         .eliminar:hover {
             text-decoration: underline;
         }
+        .filtros {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f5f5f5;
+            border-radius: 6px;
+        }
+        .filtros label {
+            font-weight: bold;
+        }
+
+        .filtros input {
+            padding: 9px;
+            border: 1px solid #cccccc;
+            border-radius: 5px;
+        }
+
+        .buscar {
+            padding: 9px 15px;
+            background-color: #1565c0;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .buscar:hover {
+            background-color: #0d47a1;
+        }
+
+        .limpiar {
+            color: #555555;
+            text-decoration: none;
+        }
+
+        .limpiar:hover {
+            text-decoration: underline;
+        }
     </style>
 </head>
 
@@ -125,9 +166,37 @@
         Registrar asistencia
     </a>
 
+    <form class="filtros"
+          th:action="@{/asistencias}"
+          method="get">
+
+        <label for="fechaFiltro">
+            Filtrar por fecha
+        </label>
+
+        <input id="fechaFiltro"
+               type="date"
+               name="fecha"
+               th:value="${fechaFiltro}">
+
+        <button class="buscar"
+                type="submit">
+            Buscar
+        </button>
+
+        <a class="limpiar"
+           th:href="@{/asistencias}">
+            Limpiar filtro
+        </a>
+
+    </form>
+
     <div class="mensaje"
-         th:if="${#lists.isEmpty(asistencias)}">
-        Todavía no existen asistencias registradas.
+         th:if="${#lists.isEmpty(asistencias)}"
+         th:text="${fechaFiltro != null
+            ? 'No existen asistencias registradas en la fecha seleccionada.'
+            : 'Todavía no existen asistencias registradas.'}">
+        No existen asistencias.
     </div>
 
     <table th:unless="${#lists.isEmpty(asistencias)}">

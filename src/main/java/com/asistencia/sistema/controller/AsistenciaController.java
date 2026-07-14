@@ -16,6 +16,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import org.springframework.format.annotation.DateTimeFormat;
+
 
 @Controller
 public class AsistenciaController {
@@ -32,12 +34,32 @@ public class AsistenciaController {
     }
 
     @GetMapping("/asistencias")
-    public String listarAsistencias(Model model) {
+    public String listarAsistencias(
+            @RequestParam(required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+            LocalDate fecha,
+            Model model) {
+
+        if (fecha == null) {
+
+            model.addAttribute(
+                    "asistencias",
+                    asistenciaRepository
+                            .findAllByOrderByFechaDescIdAsistenciaDesc()
+            );
+
+        } else {
+
+            model.addAttribute(
+                    "asistencias",
+                    asistenciaRepository
+                            .findByFechaOrderByIdAsistenciaDesc(fecha)
+            );
+        }
 
         model.addAttribute(
-                "asistencias",
-                asistenciaRepository
-                        .findAllByOrderByFechaDescIdAsistenciaDesc()
+                "fechaFiltro",
+                fecha
         );
 
         return "asistencias/lista";
