@@ -50,4 +50,19 @@ public class AreaController {
 
         return "redirect:/areas";
     }
+
+    @PostMapping("/areas/cambiar-estado/{id}")
+    public String cambiarEstado(@PathVariable Long id) {
+
+        Area area = areaRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "No existe un área con el ID: " + id
+                ));
+
+        area.setActivo(!Boolean.TRUE.equals(area.getActivo()));
+
+        areaRepository.save(area);
+
+        return "redirect:/areas";
+    }
 }

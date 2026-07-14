@@ -88,6 +88,19 @@
             color: #1565c0;
             text-decoration: none;
         }
+        .estado {
+            margin-left: 10px;
+            padding: 7px 12px;
+            border: none;
+            border-radius: 4px;
+            background-color: #546e7a;
+            color: white;
+            cursor: pointer;
+        }
+
+        .estado:hover {
+            background-color: #37474f;
+        }
     </style>
 </head>
 
@@ -136,6 +149,18 @@
                    th:href="@{/areas/editar/{id}(id=${area.idArea})}">
                     Editar
                 </a>
+
+                <form th:action="@{/areas/cambiar-estado/{id}(id=${area.idArea})}"
+                      method="post"
+                      style="display: inline;">
+
+                    <button type="submit"
+                            class="estado"
+                            th:text="${area.activo ? 'Desactivar' : 'Activar'}">
+                        Cambiar estado
+                    </button>
+
+                </form>
             </td>
 
         </tr>
