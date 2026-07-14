@@ -90,4 +90,21 @@ public class EmpleadoController {
 
         return "redirect:/empleados";
     }
+
+    @PostMapping("/empleados/cambiar-estado/{id}")
+    public String cambiarEstado(@PathVariable Long id) {
+
+        Empleado empleado = empleadoRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "No existe un empleado con el ID: " + id
+                ));
+
+        empleado.setActivo(!Boolean.TRUE.equals(empleado.getActivo()));
+
+        empleadoRepository.save(empleado);
+
+        return "redirect:/empleados";
+    }
+
+
 }
