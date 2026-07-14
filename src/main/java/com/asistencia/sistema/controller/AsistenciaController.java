@@ -14,8 +14,8 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-
 import java.time.LocalDate;
+import java.time.LocalTime;
 
 @Controller
 public class AsistenciaController {
@@ -115,6 +115,14 @@ public class AsistenciaController {
                         "empleado.inactivo",
                         "El empleado seleccionado está inactivo"
                 );
+
+            } else if (empleado.getHorario() == null) {
+
+                resultado.rejectValue(
+                        "empleado",
+                        "empleado.sinHorario",
+                        "El empleado no tiene un horario laboral asignado"
+                );
             }
         }
 
@@ -173,6 +181,24 @@ public class AsistenciaController {
                     "horaSalida.invalida",
                     "La hora de salida debe ser posterior a la hora de entrada"
             );
+        }
+        if (empleado != null
+                && empleado.getHorario() != null
+                && asistencia.getHoraEntrada() != null
+                && (asistencia.getEstado() == EstadoAsistencia.PRESENTE
+                || asistencia.getEstado() == EstadoAsistencia.TARDANZA)) {
+
+            LocalTime horaLimite = empleado.getHorario()
+                    .getHoraEntrada()
+                    .plusMinutes(
+                            empleado.getHorario().getToleranciaMinutos()
+                    );
+
+            if (asistencia.getHoraEntrada().isAfter(horaLimite)) {
+                asistencia.setEstado(EstadoAsistencia.TARDANZA);
+            } else {
+                asistencia.setEstado(EstadoAsistencia.PRESENTE);
+            }
         }
         if (resultado.hasErrors()) {
 

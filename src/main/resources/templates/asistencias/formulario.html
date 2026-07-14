@@ -97,6 +97,11 @@
             font-size: 14px;
             font-weight: bold;
         }
+        .ayuda {
+            margin-top: 6px;
+            color: #666666;
+            font-size: 13px;
+        }
     </style>
 </head>
 
@@ -223,6 +228,10 @@
            th:if="${#fields.hasErrors('estado')}"
            th:errors="*{estado}">
             Error en el estado
+        </p>
+
+        <p class="ayuda">
+            Al registrar una entrada, el sistema determinará automáticamente si corresponde a PRESENTE o TARDANZA según el horario del empleado.
         </p>
 
         <label for="observacion">
