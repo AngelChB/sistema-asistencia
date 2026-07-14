@@ -102,6 +102,58 @@ public class EmpleadoController {
             }
         }
 
+        if (!resultado.hasFieldErrors("dni")) {
+
+            boolean dniDuplicado;
+
+            if (empleado.getIdEmpleado() == null) {
+                dniDuplicado = empleadoRepository.existsByDni(
+                        empleado.getDni()
+                );
+            } else {
+                dniDuplicado =
+                        empleadoRepository.existsByDniAndIdEmpleadoNot(
+                                empleado.getDni(),
+                                empleado.getIdEmpleado()
+                        );
+            }
+
+            if (dniDuplicado) {
+                resultado.rejectValue(
+                        "dni",
+                        "dni.duplicado",
+                        "Ya existe un empleado registrado con este DNI"
+                );
+            }
+        }
+
+        if (!resultado.hasFieldErrors("correo")) {
+
+            boolean correoDuplicado;
+
+            if (empleado.getIdEmpleado() == null) {
+                correoDuplicado =
+                        empleadoRepository.existsByCorreoIgnoreCase(
+                                empleado.getCorreo()
+                        );
+            } else {
+                correoDuplicado =
+                        empleadoRepository
+                                .existsByCorreoIgnoreCaseAndIdEmpleadoNot(
+                                        empleado.getCorreo(),
+                                        empleado.getIdEmpleado()
+                                );
+            }
+
+            if (correoDuplicado) {
+                resultado.rejectValue(
+                        "correo",
+                        "correo.duplicado",
+                        "Ya existe un empleado registrado con este correo"
+                );
+            }
+        }
+
         if (resultado.hasErrors()) {
 
             model.addAttribute(

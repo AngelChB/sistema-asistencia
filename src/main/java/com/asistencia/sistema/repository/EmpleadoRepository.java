@@ -4,4 +4,18 @@ import com.asistencia.sistema.model.Empleado;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface EmpleadoRepository extends JpaRepository<Empleado, Long> {
+
+    boolean existsByDni(String dni);
+
+    boolean existsByCorreoIgnoreCase(String correo);
+
+    boolean existsByDniAndIdEmpleadoNot(
+            String dni,
+            Long idEmpleado
+    );
+
+    boolean existsByCorreoIgnoreCaseAndIdEmpleadoNot(
+            String correo,
+            Long idEmpleado
+    );
 }
