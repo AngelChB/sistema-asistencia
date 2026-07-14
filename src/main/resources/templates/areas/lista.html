@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Áreas de trabajo</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f8;
+            margin: 0;
+        }
+
+        .contenedor {
+            width: 85%;
+            max-width: 1000px;
+            margin: 40px auto;
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.10);
+        }
+
+        h1 {
+            margin-top: 0;
+            color: #263238;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 25px;
+        }
+
+        th,
+        td {
+            border: 1px solid #dddddd;
+            padding: 12px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #263238;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f5f5f5;
+        }
+
+        .mensaje {
+            margin-top: 25px;
+            padding: 15px;
+            background-color: #fff3cd;
+            border-radius: 6px;
+        }
+
+        .volver {
+            display: inline-block;
+            margin-top: 20px;
+            color: #1565c0;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="contenedor">
+
+    <h1>Áreas de trabajo</h1>
+
+    <p>Listado de áreas registradas en el sistema.</p>
+
+    <div class="mensaje" th:if="${#lists.isEmpty(areas)}">
+        Todavía no existen áreas registradas.
+    </div>
+
+    <table th:unless="${#lists.isEmpty(areas)}">
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>Nombre</th>
+            <th>Descripción</th>
+            <th>Estado</th>
+        </tr>
+        </thead>
+
+        <tbody>
+        <tr th:each="area : ${areas}">
+            <td th:text="${area.idArea}"></td>
+            <td th:text="${area.nombre}"></td>
+            <td th:text="${area.descripcion}"></td>
+            <td th:text="${area.activo ? 'Activo' : 'Inactivo'}"></td>
+        </tr>
+        </tbody>
+    </table>
+
+    <a class="volver" href="/">← Volver al inicio</a>
+
+</div>
+
+</body>
+</html>
