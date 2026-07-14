@@ -34,7 +34,6 @@ public class Asistencia {
     @Column(name = "id_asistencia")
     private Long idAsistencia;
 
-    @NotNull(message = "Debe seleccionar un empleado")
     @ManyToOne
     @JoinColumn(name = "id_empleado", nullable = false)
     private Empleado empleado;

@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Registrar asistencia</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f8;
+            margin: 0;
+        }
+
+        .contenedor {
+            width: 85%;
+            max-width: 700px;
+            margin: 40px auto;
+            padding: 30px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.10);
+        }
+
+        h1 {
+            margin-top: 0;
+            color: #263238;
+        }
+
+        label {
+            display: block;
+            margin-top: 18px;
+            margin-bottom: 7px;
+            font-weight: bold;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 11px;
+            box-sizing: border-box;
+            border: 1px solid #cccccc;
+            border-radius: 5px;
+            font-size: 15px;
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        button {
+            margin-top: 25px;
+            padding: 12px 20px;
+            background-color: #1565c0;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #0d47a1;
+        }
+
+        .cancelar {
+            display: inline-block;
+            margin-left: 15px;
+            color: #555555;
+            text-decoration: none;
+        }
+
+        .advertencia {
+            margin-bottom: 20px;
+            padding: 15px;
+            background-color: #fff3cd;
+            border-radius: 6px;
+        }
+
+        .error {
+            margin-top: 6px;
+            margin-bottom: 0;
+            color: #c62828;
+            font-size: 14px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="contenedor">
+
+    <h1>Registrar asistencia</h1>
+
+    <div class="advertencia"
+         th:if="${#lists.isEmpty(empleados)}">
+        No existen empleados activos. Primero debes registrar o activar un empleado.
+    </div>
+
+    <form th:action="@{/asistencias/guardar}"
+          th:object="${asistencia}"
+          method="post"
+          th:unless="${#lists.isEmpty(empleados)}">
+
+        <label for="idEmpleado">Empleado</label>
+
+        <select id="idEmpleado"
+                name="idEmpleado"
+                required>
+
+            <option value="">
+                Seleccione un empleado
+            </option>
+
+            <option th:each="empleado : ${empleados}"
+                    th:value="${empleado.idEmpleado}"
+                    th:text="${empleado.apellidos
+                            + ', '
+                            + empleado.nombres
+                            + ' - DNI: '
+                            + empleado.dni}"
+                    th:selected="${idEmpleadoSeleccionado != null
+                            and empleado.idEmpleado
+                            == idEmpleadoSeleccionado}">
+                Empleado
+            </option>
+
+        </select>
+
+        <p class="error"
+           th:if="${#fields.hasErrors('empleado')}"
+           th:errors="*{empleado}">
+            Error en el empleado
+        </p>
+
+        <label for="fecha">Fecha</label>
+
+        <input id="fecha"
+               type="date"
+               th:field="*{fecha}"
+               required>
+
+        <p class="error"
+           th:if="${#fields.hasErrors('fecha')}"
+           th:errors="*{fecha}">
+            Error en la fecha
+        </p>
+
+        <label for="horaEntrada">Hora de entrada</label>
+
+        <input id="horaEntrada"
+               type="time"
+               th:field="*{horaEntrada}">
+
+        <label for="horaSalida">Hora de salida</label>
+
+        <input id="horaSalida"
+               type="time"
+               th:field="*{horaSalida}">
+
+        <label for="estado">Estado</label>
+
+        <select id="estado"
+                th:field="*{estado}"
+                required>
+
+            <option value="">
+                Seleccione un estado
+            </option>
+
+            <option th:each="estado : ${estados}"
+                    th:value="${estado}"
+                    th:text="${estado}">
+                Estado
+            </option>
+
+        </select>
+
+        <p class="error"
+           th:if="${#fields.hasErrors('estado')}"
+           th:errors="*{estado}">
+            Error en el estado
+        </p>
+
+        <label for="observacion">Observación</label>
+
+        <textarea id="observacion"
+                  th:field="*{observacion}"
+                  maxlength="250">
+        </textarea>
+
+        <p class="error"
+           th:if="${#fields.hasErrors('observacion')}"
+           th:errors="*{observacion}">
+            Error en la observación
+        </p>
+
+        <button type="submit">
+            Guardar asistencia
+        </button>
+
+        <a class="cancelar" href="/asistencias">
+            Cancelar
+        </a>
+
+    </form>
+
+</div>
+
+</body>
+</html>

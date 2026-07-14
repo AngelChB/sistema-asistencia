@@ -65,6 +65,19 @@
             color: #1565c0;
             text-decoration: none;
         }
+        .boton-nuevo {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 10px 16px;
+            background-color: #1565c0;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+
+        .boton-nuevo:hover {
+            background-color: #0d47a1;
+        }
     </style>
 </head>
 
@@ -77,6 +90,10 @@
     <p>
         Listado de asistencias registradas en el sistema.
     </p>
+
+    <a class="boton-nuevo" href="/asistencias/nueva">
+        Registrar asistencia
+    </a>
 
     <div class="mensaje"
          th:if="${#lists.isEmpty(asistencias)}">

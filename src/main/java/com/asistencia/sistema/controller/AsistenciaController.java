@@ -1,19 +1,33 @@
 package com.asistencia.sistema.controller;
 
+import com.asistencia.sistema.model.Asistencia;
+import com.asistencia.sistema.model.Empleado;
+import com.asistencia.sistema.model.EstadoAsistencia;
 import com.asistencia.sistema.repository.AsistenciaRepository;
+import com.asistencia.sistema.repository.EmpleadoRepository;
+import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+
+import java.time.LocalDate;
 
 @Controller
 public class AsistenciaController {
 
     private final AsistenciaRepository asistenciaRepository;
+    private final EmpleadoRepository empleadoRepository;
 
     public AsistenciaController(
-            AsistenciaRepository asistenciaRepository) {
+            AsistenciaRepository asistenciaRepository,
+            EmpleadoRepository empleadoRepository) {
 
         this.asistenciaRepository = asistenciaRepository;
+        this.empleadoRepository = empleadoRepository;
     }
 
     @GetMapping("/asistencias")
@@ -26,5 +40,110 @@ public class AsistenciaController {
         );
 
         return "asistencias/lista";
+    }
+
+    @GetMapping("/asistencias/nueva")
+    public String mostrarFormulario(Model model) {
+
+        Asistencia asistencia = new Asistencia();
+        asistencia.setFecha(LocalDate.now());
+
+        model.addAttribute("asistencia", asistencia);
+
+        cargarDatosFormulario(model);
+
+        return "asistencias/formulario";
+    }
+
+    @PostMapping("/asistencias/guardar")
+    public String guardarAsistencia(
+            @Valid @ModelAttribute("asistencia") Asistencia asistencia,
+            BindingResult resultado,
+            @RequestParam(required = false) Long idEmpleado,
+            Model model) {
+
+        Empleado empleado = null;
+
+        if (idEmpleado == null) {
+
+            resultado.rejectValue(
+                    "empleado",
+                    "empleado.obligatorio",
+                    "Debe seleccionar un empleado"
+            );
+
+        } else {
+
+            empleado = empleadoRepository.findById(idEmpleado)
+                    .orElse(null);
+
+            if (empleado == null) {
+
+                resultado.rejectValue(
+                        "empleado",
+                        "empleado.invalido",
+                        "El empleado seleccionado no existe"
+                );
+
+            } else if (!Boolean.TRUE.equals(empleado.getActivo())) {
+
+                resultado.rejectValue(
+                        "empleado",
+                        "empleado.inactivo",
+                        "El empleado seleccionado está inactivo"
+                );
+            }
+        }
+
+        if (empleado != null && asistencia.getFecha() != null) {
+
+            boolean asistenciaDuplicada =
+                    asistenciaRepository
+                            .existsByEmpleado_IdEmpleadoAndFecha(
+                                    idEmpleado,
+                                    asistencia.getFecha()
+                            );
+
+            if (asistenciaDuplicada) {
+
+                resultado.rejectValue(
+                        "fecha",
+                        "asistencia.duplicada",
+                        "Ya existe una asistencia para este empleado en esta fecha"
+                );
+            }
+        }
+
+        if (resultado.hasErrors()) {
+
+            cargarDatosFormulario(model);
+
+            model.addAttribute(
+                    "idEmpleadoSeleccionado",
+                    idEmpleado
+            );
+
+            return "asistencias/formulario";
+        }
+
+        asistencia.setEmpleado(empleado);
+
+        asistenciaRepository.save(asistencia);
+
+        return "redirect:/asistencias";
+    }
+
+    private void cargarDatosFormulario(Model model) {
+
+        model.addAttribute(
+                "empleados",
+                empleadoRepository
+                        .findByActivoTrueOrderByApellidosAscNombresAsc()
+        );
+
+        model.addAttribute(
+                "estados",
+                EstadoAsistencia.values()
+        );
     }
 }
