@@ -64,6 +64,10 @@ public class Empleado {
     @JoinColumn(name = "id_area", nullable = false)
     private Area area;
 
+    @ManyToOne
+    @JoinColumn(name = "id_horario")
+    private Horario horario;
+
     public Empleado() {
     }
 
@@ -137,5 +141,11 @@ public class Empleado {
 
     public void setArea(Area area) {
         this.area = area;
+    }
+    public Horario getHorario() {
+        return horario;
+    }
+    public void setHorario(Horario horario) {
+        this.horario = horario;
     }
 }
