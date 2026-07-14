@@ -80,7 +80,11 @@
 
 <div class="contenedor">
 
-    <h1>Registrar empleado</h1>
+    <h1 th:text="${empleado.idEmpleado == null
+        ? 'Registrar empleado'
+        : 'Editar empleado'}">
+        Registrar empleado
+    </h1>
 
     <div class="advertencia"
          th:if="${#lists.isEmpty(areas)}">
@@ -91,6 +95,9 @@
           th:object="${empleado}"
           method="post"
           th:unless="${#lists.isEmpty(areas)}">
+
+        <input type="hidden" th:field="*{idEmpleado}">
+        <input type="hidden" th:field="*{activo}">
 
         <label for="dni">DNI</label>
 
@@ -158,13 +165,18 @@
 
             <option th:each="area : ${areas}"
                     th:value="${area.idArea}"
-                    th:text="${area.nombre}">
+                    th:text="${area.nombre}"
+                    th:selected="${empleado.area != null
+                      and area.idArea == empleado.area.idArea}">
                 Área
             </option>
 
         </select>
 
-        <button type="submit">
+        <button type="submit"
+                th:text="${empleado.idEmpleado == null
+                ? 'Guardar empleado'
+                : 'Actualizar empleado'}">
             Guardar empleado
         </button>
 

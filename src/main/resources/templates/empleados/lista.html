@@ -111,6 +111,7 @@
             <th>Área</th>
             <th>Fecha de ingreso</th>
             <th>Estado</th>
+            <th>Acciones</th>
         </tr>
         </thead>
 
@@ -135,6 +136,13 @@
             <td th:text="${empleado.fechaIngreso}"></td>
 
             <td th:text="${empleado.activo ? 'Activo' : 'Inactivo'}"></td>
+
+            <td>
+                <a th:href="@{/empleados/editar/{id}
+            (id=${empleado.idEmpleado})}">
+                    Editar
+                </a>
+            </td>
 
         </tr>
 
