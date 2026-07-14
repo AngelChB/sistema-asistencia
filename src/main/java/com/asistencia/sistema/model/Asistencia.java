@@ -1,0 +1,122 @@
+package com.asistencia.sistema.model;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+
+import java.time.LocalDate;
+import java.time.LocalTime;
+
+@Entity
+@Table(
+        name = "asistencias",
+        uniqueConstraints = {
+                @UniqueConstraint(
+                        name = "uk_asistencia_empleado_fecha",
+                        columnNames = {"id_empleado", "fecha"}
+                )
+        }
+)
+public class Asistencia {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id_asistencia")
+    private Long idAsistencia;
+
+    @NotNull(message = "Debe seleccionar un empleado")
+    @ManyToOne
+    @JoinColumn(name = "id_empleado", nullable = false)
+    private Empleado empleado;
+
+    @NotNull(message = "La fecha es obligatoria")
+    @Column(nullable = false)
+    private LocalDate fecha;
+
+    @Column(name = "hora_entrada")
+    private LocalTime horaEntrada;
+
+    @Column(name = "hora_salida")
+    private LocalTime horaSalida;
+
+    @NotNull(message = "El estado es obligatorio")
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private EstadoAsistencia estado;
+
+    @Size(
+            max = 250,
+            message = "La observación no puede superar los 250 caracteres"
+    )
+    @Column(length = 250)
+    private String observacion;
+
+    public Asistencia() {
+    }
+
+    public Long getIdAsistencia() {
+        return idAsistencia;
+    }
+
+    public void setIdAsistencia(Long idAsistencia) {
+        this.idAsistencia = idAsistencia;
+    }
+
+    public Empleado getEmpleado() {
+        return empleado;
+    }
+
+    public void setEmpleado(Empleado empleado) {
+        this.empleado = empleado;
+    }
+
+    public LocalDate getFecha() {
+        return fecha;
+    }
+
+    public void setFecha(LocalDate fecha) {
+        this.fecha = fecha;
+    }
+
+    public LocalTime getHoraEntrada() {
+        return horaEntrada;
+    }
+
+    public void setHoraEntrada(LocalTime horaEntrada) {
+        this.horaEntrada = horaEntrada;
+    }
+
+    public LocalTime getHoraSalida() {
+        return horaSalida;
+    }
+
+    public void setHoraSalida(LocalTime horaSalida) {
+        this.horaSalida = horaSalida;
+    }
+
+    public EstadoAsistencia getEstado() {
+        return estado;
+    }
+
+    public void setEstado(EstadoAsistencia estado) {
+        this.estado = estado;
+    }
+
+    public String getObservacion() {
+        return observacion;
+    }
+
+    public void setObservacion(String observacion) {
+        this.observacion = observacion;
+    }
+}
