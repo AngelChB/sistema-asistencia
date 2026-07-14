@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import org.springframework.format.annotation.DateTimeFormat;
-
+import java.util.List;
 
 @Controller
 public class AsistenciaController {
@@ -40,26 +40,78 @@ public class AsistenciaController {
             LocalDate fecha,
             Model model) {
 
+        List<Asistencia> asistencias;
+
         if (fecha == null) {
 
-            model.addAttribute(
-                    "asistencias",
+            asistencias =
                     asistenciaRepository
-                            .findAllByOrderByFechaDescIdAsistenciaDesc()
-            );
+                            .findAllByOrderByFechaDescIdAsistenciaDesc();
 
         } else {
 
-            model.addAttribute(
-                    "asistencias",
+            asistencias =
                     asistenciaRepository
-                            .findByFechaOrderByIdAsistenciaDesc(fecha)
-            );
+                            .findByFechaOrderByIdAsistenciaDesc(fecha);
         }
+
+        long presentes = asistencias.stream()
+                .filter(asistencia ->
+                        asistencia.getEstado()
+                                == EstadoAsistencia.PRESENTE)
+                .count();
+
+        long tardanzas = asistencias.stream()
+                .filter(asistencia ->
+                        asistencia.getEstado()
+                                == EstadoAsistencia.TARDANZA)
+                .count();
+
+        long faltas = asistencias.stream()
+                .filter(asistencia ->
+                        asistencia.getEstado()
+                                == EstadoAsistencia.FALTA)
+                .count();
+
+        long justificados = asistencias.stream()
+                .filter(asistencia ->
+                        asistencia.getEstado()
+                                == EstadoAsistencia.JUSTIFICADO)
+                .count();
+
+        model.addAttribute(
+                "asistencias",
+                asistencias
+        );
 
         model.addAttribute(
                 "fechaFiltro",
                 fecha
+        );
+
+        model.addAttribute(
+                "totalAsistencias",
+                asistencias.size()
+        );
+
+        model.addAttribute(
+                "totalPresentes",
+                presentes
+        );
+
+        model.addAttribute(
+                "totalTardanzas",
+                tardanzas
+        );
+
+        model.addAttribute(
+                "totalFaltas",
+                faltas
+        );
+
+        model.addAttribute(
+                "totalJustificados",
+                justificados
         );
 
         return "asistencias/lista";

@@ -65,6 +65,9 @@
             color: #1565c0;
             text-decoration: none;
         }
+        .volver:hover {
+            text-decoration: underline;
+        }
         .boton-nuevo {
             display: inline-block;
             margin-top: 10px;
@@ -149,6 +152,55 @@
         .limpiar:hover {
             text-decoration: underline;
         }
+        .resumen {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(130px, 1fr));
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .tarjeta {
+            padding: 18px;
+            border-radius: 7px;
+            text-align: center;
+            background-color: #eeeeee;
+            border-left: 5px solid #607d8b;
+        }
+
+        .tarjeta .titulo-tarjeta {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            color: #455a64;
+        }
+
+        .tarjeta strong {
+            font-size: 26px;
+            color: #263238;
+        }
+
+        .tarjeta.presente {
+            border-left-color: #2e7d32;
+        }
+
+        .tarjeta.tardanza {
+            border-left-color: #ef6c00;
+        }
+
+        .tarjeta.falta {
+            border-left-color: #c62828;
+        }
+
+        .tarjeta.justificado {
+            border-left-color: #1565c0;
+        }
+
+        @media (max-width: 850px) {
+            .resumen {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
     </style>
 </head>
 
@@ -190,6 +242,60 @@
         </a>
 
     </form>
+
+    <div class="resumen">
+
+        <div class="tarjeta total">
+        <span class="titulo-tarjeta">
+            Total
+        </span>
+
+            <strong th:text="${totalAsistencias}">
+                0
+            </strong>
+        </div>
+
+        <div class="tarjeta presente">
+        <span class="titulo-tarjeta">
+            Presentes
+        </span>
+
+            <strong th:text="${totalPresentes}">
+                0
+            </strong>
+        </div>
+
+        <div class="tarjeta tardanza">
+        <span class="titulo-tarjeta">
+            Tardanzas
+        </span>
+
+            <strong th:text="${totalTardanzas}">
+                0
+            </strong>
+        </div>
+
+        <div class="tarjeta falta">
+        <span class="titulo-tarjeta">
+            Faltas
+        </span>
+
+            <strong th:text="${totalFaltas}">
+                0
+            </strong>
+        </div>
+
+        <div class="tarjeta justificado">
+        <span class="titulo-tarjeta">
+            Justificados
+        </span>
+
+            <strong th:text="${totalJustificados}">
+                0
+            </strong>
+        </div>
+
+    </div>
 
     <div class="mensaje"
          th:if="${#lists.isEmpty(asistencias)}"
