@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Registrar empleado</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f8;
+            margin: 0;
+        }
+
+        .contenedor {
+            width: 85%;
+            max-width: 700px;
+            margin: 40px auto;
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.10);
+        }
+
+        h1 {
+            margin-top: 0;
+            color: #263238;
+        }
+
+        label {
+            display: block;
+            margin-top: 18px;
+            margin-bottom: 7px;
+            font-weight: bold;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 11px;
+            box-sizing: border-box;
+            border: 1px solid #cccccc;
+            border-radius: 5px;
+            font-size: 15px;
+        }
+
+        button {
+            margin-top: 25px;
+            padding: 12px 20px;
+            background-color: #1565c0;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #0d47a1;
+        }
+
+        .cancelar {
+            display: inline-block;
+            margin-left: 15px;
+            color: #555555;
+            text-decoration: none;
+        }
+
+        .advertencia {
+            padding: 15px;
+            margin-bottom: 20px;
+            background-color: #fff3cd;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="contenedor">
+
+    <h1>Registrar empleado</h1>
+
+    <div class="advertencia"
+         th:if="${#lists.isEmpty(areas)}">
+        No existen áreas activas. Primero debes registrar o activar un área.
+    </div>
+
+    <form th:action="@{/empleados/guardar}"
+          th:object="${empleado}"
+          method="post"
+          th:unless="${#lists.isEmpty(areas)}">
+
+        <label for="dni">DNI</label>
+
+        <input
+                id="dni"
+                type="text"
+                th:field="*{dni}"
+                maxlength="8"
+                pattern="[0-9]{8}"
+                title="El DNI debe contener exactamente 8 números"
+                required>
+
+        <label for="nombres">Nombres</label>
+
+        <input
+                id="nombres"
+                type="text"
+                th:field="*{nombres}"
+                maxlength="100"
+                required>
+
+        <label for="apellidos">Apellidos</label>
+
+        <input
+                id="apellidos"
+                type="text"
+                th:field="*{apellidos}"
+                maxlength="100"
+                required>
+
+        <label for="correo">Correo electrónico</label>
+
+        <input
+                id="correo"
+                type="email"
+                th:field="*{correo}"
+                maxlength="150"
+                required>
+
+        <label for="telefono">Teléfono</label>
+
+        <input
+                id="telefono"
+                type="text"
+                th:field="*{telefono}"
+                maxlength="20">
+
+        <label for="fechaIngreso">Fecha de ingreso</label>
+
+        <input
+                id="fechaIngreso"
+                type="date"
+                th:field="*{fechaIngreso}"
+                required>
+
+        <label for="idArea">Área de trabajo</label>
+
+        <select id="idArea"
+                name="idArea"
+                required>
+
+            <option value="">
+                Seleccione un área
+            </option>
+
+            <option th:each="area : ${areas}"
+                    th:value="${area.idArea}"
+                    th:text="${area.nombre}">
+                Área
+            </option>
+
+        </select>
+
+        <button type="submit">
+            Guardar empleado
+        </button>
+
+        <a class="cancelar" href="/empleados">
+            Cancelar
+        </a>
+
+    </form>
+
+</div>
+
+</body>
+</html>
