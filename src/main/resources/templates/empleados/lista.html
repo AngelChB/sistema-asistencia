@@ -3,7 +3,9 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
 
     <title>Empleados</title>
 
@@ -15,13 +17,14 @@
         }
 
         .contenedor {
-            width: 90%;
-            max-width: 1200px;
+            width: 94%;
+            max-width: 1450px;
             margin: 40px auto;
             background-color: white;
             padding: 30px;
             border-radius: 10px;
             box-shadow: 0 3px 12px rgba(0, 0, 0, 0.10);
+            box-sizing: border-box;
         }
 
         h1 {
@@ -29,8 +32,14 @@
             color: #263238;
         }
 
+        .tabla-contenedor {
+            width: 100%;
+            overflow-x: auto;
+        }
+
         table {
             width: 100%;
+            min-width: 1250px;
             border-collapse: collapse;
             margin-top: 25px;
         }
@@ -40,11 +49,13 @@
             border: 1px solid #dddddd;
             padding: 11px;
             text-align: left;
+            vertical-align: middle;
         }
 
         th {
             background-color: #263238;
             color: white;
+            white-space: nowrap;
         }
 
         tr:nth-child(even) {
@@ -57,6 +68,40 @@
             background-color: #fff3cd;
             border-radius: 6px;
         }
+
+        .boton-nuevo {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 10px 16px;
+            background-color: #1565c0;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+
+        .boton-nuevo:hover {
+            background-color: #0d47a1;
+        }
+
+        .activo {
+            color: #2e7d32;
+            font-weight: bold;
+        }
+
+        .inactivo {
+            color: #c62828;
+            font-weight: bold;
+        }
+
+        .sin-horario {
+            color: #c62828;
+            font-weight: bold;
+        }
+
+        .acciones {
+            white-space: nowrap;
+        }
+
         .editar {
             color: #1565c0;
             text-decoration: none;
@@ -80,26 +125,17 @@
         .estado:hover {
             background-color: #37474f;
         }
+
         .volver {
             display: inline-block;
             margin-top: 20px;
             color: #1565c0;
             text-decoration: none;
         }
-        .boton-nuevo {
-            display: inline-block;
-            margin-top: 10px;
-            padding: 10px 16px;
-            background-color: #1565c0;
-            color: white;
-            text-decoration: none;
-            border-radius: 5px;
-        }
 
-        .boton-nuevo:hover {
-            background-color: #0d47a1;
+        .volver:hover {
+            text-decoration: underline;
         }
-
     </style>
 </head>
 
@@ -109,9 +145,12 @@
 
     <h1>Empleados</h1>
 
-    <p>Listado de empleados registrados en el sistema.</p>
+    <p>
+        Listado de empleados registrados en el sistema.
+    </p>
 
-    <a class="boton-nuevo" href="/empleados/nuevo">
+    <a class="boton-nuevo"
+       th:href="@{/empleados/nuevo}">
         Registrar empleado
     </a>
 
@@ -120,71 +159,136 @@
         Todavía no existen empleados registrados.
     </div>
 
-    <table th:unless="${#lists.isEmpty(empleados)}">
+    <div class="tabla-contenedor"
+         th:unless="${#lists.isEmpty(empleados)}">
 
-        <thead>
-        <tr>
-            <th>ID</th>
-            <th>DNI</th>
-            <th>Nombres</th>
-            <th>Apellidos</th>
-            <th>Correo</th>
-            <th>Teléfono</th>
-            <th>Área</th>
-            <th>Fecha de ingreso</th>
-            <th>Estado</th>
-            <th>Acciones</th>
-        </tr>
-        </thead>
+        <table>
 
-        <tbody>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>DNI</th>
+                <th>Nombres</th>
+                <th>Apellidos</th>
+                <th>Correo</th>
+                <th>Teléfono</th>
+                <th>Área</th>
+                <th>Horario</th>
+                <th>Fecha de ingreso</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+            </tr>
+            </thead>
 
-        <tr th:each="empleado : ${empleados}">
+            <tbody>
 
-            <td th:text="${empleado.idEmpleado}"></td>
+            <tr th:each="empleado : ${empleados}">
 
-            <td th:text="${empleado.dni}"></td>
+                <td th:text="${empleado.idEmpleado}">
+                    1
+                </td>
 
-            <td th:text="${empleado.nombres}"></td>
+                <td th:text="${empleado.dni}">
+                    12345678
+                </td>
 
-            <td th:text="${empleado.apellidos}"></td>
+                <td th:text="${empleado.nombres}">
+                    Juan
+                </td>
 
-            <td th:text="${empleado.correo}"></td>
+                <td th:text="${empleado.apellidos}">
+                    Pérez
+                </td>
 
-            <td th:text="${empleado.telefono}"></td>
+                <td th:text="${empleado.correo}">
+                    correo@ejemplo.com
+                </td>
 
-            <td th:text="${empleado.area.nombre}"></td>
+                <td th:text="${empleado.telefono != null
+                        and !empleado.telefono.isEmpty()
+                        ? empleado.telefono
+                        : '-'}">
+                    999999999
+                </td>
 
-            <td th:text="${empleado.fechaIngreso}"></td>
+                <td>
+                    <span th:if="${empleado.area != null}"
+                          th:text="${empleado.area.nombre}">
+                        Sistemas
+                    </span>
 
-            <td th:text="${empleado.activo ? 'Activo' : 'Inactivo'}"></td>
+                    <span th:unless="${empleado.area != null}">
+                        Sin área
+                    </span>
+                </td>
 
-            <td>
-                <a class="editar"
-                   th:href="@{/empleados/editar/{id}(id=${empleado.idEmpleado})}">
-                    Editar
-                </a>
+                <td>
+                    <span th:if="${empleado.horario != null}"
+                          th:text="${empleado.horario.nombre
+                                  + ' | '
+                                  + empleado.horario.horaEntrada
+                                  + ' - '
+                                  + empleado.horario.horaSalida}">
+                        Horario administrativo | 08:00 - 17:00
+                    </span>
 
-                <form th:action="@{/empleados/cambiar-estado/{id}(id=${empleado.idEmpleado})}"
-                      method="post"
-                      style="display: inline;">
+                    <span class="sin-horario"
+                          th:unless="${empleado.horario != null}">
+                        Sin horario
+                    </span>
+                </td>
 
-                    <button type="submit"
-                            class="estado"
-                            th:text="${empleado.activo ? 'Desactivar' : 'Activar'}">
-                        Cambiar estado
-                    </button>
+                <td th:text="${empleado.fechaIngreso}">
+                    2026-07-14
+                </td>
 
-                </form>
-            </td>
+                <td>
+                    <span class="activo"
+                          th:if="${empleado.activo}">
+                        Activo
+                    </span>
 
-        </tr>
+                    <span class="inactivo"
+                          th:unless="${empleado.activo}">
+                        Inactivo
+                    </span>
+                </td>
 
-        </tbody>
+                <td class="acciones">
 
-    </table>
+                    <a class="editar"
+                       th:href="@{/empleados/editar/{id}
+                                (id=${empleado.idEmpleado})}">
+                        Editar
+                    </a>
 
-    <a class="volver" href="/">
+                    <form th:action="@{/empleados/cambiar-estado/{id}
+                                     (id=${empleado.idEmpleado})}"
+                          method="post"
+                          style="display: inline;">
+
+                        <button type="submit"
+                                class="estado"
+                                th:text="${empleado.activo
+                                        ? 'Desactivar'
+                                        : 'Activar'}">
+                            Cambiar estado
+                        </button>
+
+                    </form>
+
+                </td>
+
+            </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <a class="volver"
+       th:href="@{/}">
         ← Volver al inicio
     </a>
 
