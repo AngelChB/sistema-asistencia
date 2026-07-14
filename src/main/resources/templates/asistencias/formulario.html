@@ -179,6 +179,12 @@
                type="time"
                th:field="*{horaEntrada}">
 
+        <p class="error"
+           th:if="${#fields.hasErrors('horaEntrada')}"
+           th:errors="*{horaEntrada}">
+            Error en la hora de entrada
+        </p>
+
         <label for="horaSalida">
             Hora de salida
         </label>
@@ -186,6 +192,12 @@
         <input id="horaSalida"
                type="time"
                th:field="*{horaSalida}">
+
+        <p class="error"
+           th:if="${#fields.hasErrors('horaSalida')}"
+           th:errors="*{horaSalida}">
+            Error en la hora de salida
+        </p>
 
         <label for="estado">
             Estado

@@ -151,7 +151,29 @@ public class AsistenciaController {
                 );
             }
         }
+        if (asistencia.getEstado() == EstadoAsistencia.PRESENTE
+                || asistencia.getEstado() == EstadoAsistencia.TARDANZA) {
 
+            if (asistencia.getHoraEntrada() == null) {
+                resultado.rejectValue(
+                        "horaEntrada",
+                        "horaEntrada.obligatoria",
+                        "La hora de entrada es obligatoria para este estado"
+                );
+            }
+        }
+
+        if (asistencia.getHoraEntrada() != null
+                && asistencia.getHoraSalida() != null
+                && !asistencia.getHoraSalida()
+                .isAfter(asistencia.getHoraEntrada())) {
+
+            resultado.rejectValue(
+                    "horaSalida",
+                    "horaSalida.invalida",
+                    "La hora de salida debe ser posterior a la hora de entrada"
+            );
+        }
         if (resultado.hasErrors()) {
 
             cargarDatosFormulario(model);
@@ -162,6 +184,13 @@ public class AsistenciaController {
             );
 
             return "asistencias/formulario";
+        }
+
+        if (asistencia.getEstado() == EstadoAsistencia.FALTA
+                || asistencia.getEstado() == EstadoAsistencia.JUSTIFICADO) {
+
+            asistencia.setHoraEntrada(null);
+            asistencia.setHoraSalida(null);
         }
 
         asistencia.setEmpleado(empleado);
