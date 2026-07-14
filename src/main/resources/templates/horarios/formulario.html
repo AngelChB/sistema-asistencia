@@ -7,7 +7,11 @@
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
-    <title>Registrar horario</title>
+    <title th:text="${horario.idHorario == null
+        ? 'Registrar horario'
+        : 'Editar horario'}">
+        Registrar horario
+    </title>
 
     <style>
         body {
@@ -92,11 +96,21 @@
 
 <div class="contenedor">
 
-    <h1>Registrar horario</h1>
+    <h1 th:text="${horario.idHorario == null
+        ? 'Registrar horario'
+        : 'Editar horario'}">
+        Registrar horario
+    </h1>
 
     <form th:action="@{/horarios/guardar}"
           th:object="${horario}"
           method="post">
+
+        <input type="hidden"
+               th:field="*{idHorario}">
+
+        <input type="hidden"
+               th:field="*{activo}">
 
         <label for="nombre">
             Nombre del horario
@@ -166,7 +180,10 @@
             Error en la tolerancia
         </p>
 
-        <button type="submit">
+        <button type="submit"
+                th:text="${horario.idHorario == null
+                ? 'Guardar horario'
+                : 'Actualizar horario'}">
             Guardar horario
         </button>
 
