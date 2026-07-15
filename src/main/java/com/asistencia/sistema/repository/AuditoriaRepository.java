@@ -30,6 +30,11 @@ public interface AuditoriaRepository
                    LIKE LOWER(CONCAT('%', :accion, '%'))
             )
             AND (
+                :detalle = ''
+                OR LOWER(auditoria.detalle)
+                   LIKE LOWER(CONCAT('%', :detalle, '%'))
+            )
+            AND (
                 :fechaInicio IS NULL
                 OR auditoria.fechaHora >= :fechaInicio
             )
@@ -47,6 +52,9 @@ public interface AuditoriaRepository
 
             @Param("accion")
             String accion,
+
+            @Param("detalle")
+            String detalle,
 
             @Param("fechaInicio")
             LocalDateTime fechaInicio,
@@ -68,6 +76,11 @@ public interface AuditoriaRepository
                         :accion = ''
                         OR LOWER(auditoria.accion)
                            LIKE LOWER(CONCAT('%', :accion, '%'))
+                    )
+                    AND (
+                        :detalle = ''
+                        OR LOWER(auditoria.detalle)
+                           LIKE LOWER(CONCAT('%', :detalle, '%'))
                     )
                     AND (
                         :fechaInicio IS NULL
@@ -93,6 +106,11 @@ public interface AuditoriaRepository
                            LIKE LOWER(CONCAT('%', :accion, '%'))
                     )
                     AND (
+                        :detalle = ''
+                        OR LOWER(auditoria.detalle)
+                           LIKE LOWER(CONCAT('%', :detalle, '%'))
+                    )
+                    AND (
                         :fechaInicio IS NULL
                         OR auditoria.fechaHora >= :fechaInicio
                     )
@@ -108,6 +126,9 @@ public interface AuditoriaRepository
 
             @Param("accion")
             String accion,
+
+            @Param("detalle")
+            String detalle,
 
             @Param("fechaInicio")
             LocalDateTime fechaInicio,

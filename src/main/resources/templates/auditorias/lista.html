@@ -80,7 +80,7 @@
 
         .filtros-formulario {
             display: grid;
-            grid-template-columns: repeat(4, minmax(180px, 1fr));
+            grid-template-columns: repeat(5, minmax(170px, 1fr));
             gap: 15px;
         }
 
@@ -297,7 +297,7 @@
             text-decoration: underline;
         }
 
-        @media (max-width: 1000px) {
+        @media (max-width: 1100px) {
             .filtros-formulario {
                 grid-template-columns: repeat(2, minmax(200px, 1fr));
             }
@@ -555,6 +555,21 @@
 
             <div class="campo">
 
+                <label for="detalle">
+                    Detalle
+                </label>
+
+                <input id="detalle"
+                       type="text"
+                       name="detalle"
+                       maxlength="200"
+                       placeholder="Empleado, ID, mes..."
+                       th:value="${detalleFiltro}">
+
+            </div>
+
+            <div class="campo">
+
                 <label for="fechaInicio">
                     Fecha inicial
                 </label>
@@ -595,6 +610,7 @@
                    th:href="@{/auditorias/csv(
                         administrador=${administradorFiltro},
                         accion=${accionFiltro},
+                        detalle=${detalleFiltro},
                         fechaInicio=${fechaInicioFiltro},
                         fechaFin=${fechaFinFiltro}
                    )}">
@@ -699,6 +715,7 @@
            th:href="@{/auditorias(
                 administrador=${administradorFiltro},
                 accion=${accionFiltro},
+                detalle=${detalleFiltro},
                 fechaInicio=${fechaInicioFiltro},
                 fechaFin=${fechaFinFiltro},
                 pagina=${paginaActual - 1}
@@ -707,6 +724,7 @@
         </a>
 
         <span class="informacion-pagina">
+
             Página
 
             <strong th:text="${paginaActual + 1}">
@@ -718,6 +736,7 @@
             <strong th:text="${totalPaginas}">
                 1
             </strong>
+
         </span>
 
         <a class="boton-pagina"
@@ -725,6 +744,7 @@
            th:href="@{/auditorias(
                 administrador=${administradorFiltro},
                 accion=${accionFiltro},
+                detalle=${detalleFiltro},
                 fechaInicio=${fechaInicioFiltro},
                 fechaFin=${fechaFinFiltro},
                 pagina=${paginaActual + 1}

@@ -43,6 +43,9 @@ public class AuditoriaController {
             String accion,
 
             @RequestParam(required = false)
+            String detalle,
+
+            @RequestParam(required = false)
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
             LocalDate fechaInicio,
 
@@ -61,7 +64,11 @@ public class AuditoriaController {
         String accionLimpia =
                 limpiarTexto(accion);
 
-        int paginaSegura = Math.max(pagina, 0);
+        String detalleLimpio =
+                limpiarTexto(detalle);
+
+        int paginaSegura =
+                Math.max(pagina, 0);
 
         Pageable pageable = PageRequest.of(
                 paginaSegura,
@@ -74,9 +81,12 @@ public class AuditoriaController {
 
         Page<Auditoria> paginaAuditorias;
 
-        if (fechasInvalidas(fechaInicio, fechaFin)) {
+        if (fechasInvalidas(
+                fechaInicio,
+                fechaFin)) {
 
-            paginaAuditorias = Page.empty(pageable);
+            paginaAuditorias =
+                    Page.empty(pageable);
 
             model.addAttribute(
                     "mensajeError",
@@ -85,13 +95,15 @@ public class AuditoriaController {
 
         } else {
 
-            paginaAuditorias = obtenerAuditoriasPaginadas(
-                    administradorLimpio,
-                    accionLimpia,
-                    fechaInicio,
-                    fechaFin,
-                    pageable
-            );
+            paginaAuditorias =
+                    obtenerAuditoriasPaginadas(
+                            administradorLimpio,
+                            accionLimpia,
+                            detalleLimpio,
+                            fechaInicio,
+                            fechaFin,
+                            pageable
+                    );
         }
 
         model.addAttribute(
@@ -135,6 +147,11 @@ public class AuditoriaController {
         );
 
         model.addAttribute(
+                "detalleFiltro",
+                detalleLimpio
+        );
+
+        model.addAttribute(
                 "fechaInicioFiltro",
                 fechaInicio
         );
@@ -156,6 +173,9 @@ public class AuditoriaController {
             String accion,
 
             @RequestParam(required = false)
+            String detalle,
+
+            @RequestParam(required = false)
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
             LocalDate fechaInicio,
 
@@ -169,12 +189,18 @@ public class AuditoriaController {
         String accionLimpia =
                 limpiarTexto(accion);
 
-        if (fechasInvalidas(fechaInicio, fechaFin)) {
+        String detalleLimpio =
+                limpiarTexto(detalle);
+
+        if (fechasInvalidas(
+                fechaInicio,
+                fechaFin)) {
 
             String mensaje =
                     "La fecha inicial no puede ser posterior a la fecha final";
 
-            return ResponseEntity.badRequest()
+            return ResponseEntity
+                    .badRequest()
                     .contentType(
                             new MediaType(
                                     "text",
@@ -193,11 +219,13 @@ public class AuditoriaController {
                 obtenerAuditorias(
                         administradorLimpio,
                         accionLimpia,
+                        detalleLimpio,
                         fechaInicio,
                         fechaFin
                 );
 
-        StringBuilder csv = new StringBuilder();
+        StringBuilder csv =
+                new StringBuilder();
 
         csv.append('\uFEFF');
 
@@ -248,7 +276,8 @@ public class AuditoriaController {
             if (auditoria.getFechaHora() != null) {
 
                 csv.append(
-                        auditoria.getFechaHora()
+                        auditoria
+                                .getFechaHora()
                                 .format(formatoFecha)
                 );
             }
@@ -256,16 +285,19 @@ public class AuditoriaController {
             csv.append("\n");
         }
 
-        byte[] contenido = csv
-                .toString()
-                .getBytes(StandardCharsets.UTF_8);
+        byte[] contenido =
+                csv.toString()
+                        .getBytes(
+                                StandardCharsets.UTF_8
+                        );
 
-        String fechaArchivo = LocalDateTime.now()
-                .format(
-                        DateTimeFormatter.ofPattern(
-                                "yyyy-MM-dd_HH-mm-ss"
-                        )
-                );
+        String fechaArchivo =
+                LocalDateTime.now()
+                        .format(
+                                DateTimeFormatter.ofPattern(
+                                        "yyyy-MM-dd_HH-mm-ss"
+                                )
+                        );
 
         String nombreArchivo =
                 "auditoria_"
@@ -289,23 +321,30 @@ public class AuditoriaController {
                 .body(contenido);
     }
 
-    private Page<Auditoria> obtenerAuditoriasPaginadas(
+    private Page<Auditoria>
+    obtenerAuditoriasPaginadas(
             String administrador,
             String accion,
+            String detalle,
             LocalDate fechaInicio,
             LocalDate fechaFin,
             Pageable pageable) {
 
         LocalDateTime fechaHoraInicio =
-                convertirFechaInicio(fechaInicio);
+                convertirFechaInicio(
+                        fechaInicio
+                );
 
         LocalDateTime fechaHoraFin =
-                convertirFechaFin(fechaFin);
+                convertirFechaFin(
+                        fechaFin
+                );
 
         return auditoriaRepository
                 .buscarAuditoriasPaginadas(
                         administrador,
                         accion,
+                        detalle,
                         fechaHoraInicio,
                         fechaHoraFin,
                         pageable
@@ -315,21 +354,28 @@ public class AuditoriaController {
     private List<Auditoria> obtenerAuditorias(
             String administrador,
             String accion,
+            String detalle,
             LocalDate fechaInicio,
             LocalDate fechaFin) {
 
         LocalDateTime fechaHoraInicio =
-                convertirFechaInicio(fechaInicio);
+                convertirFechaInicio(
+                        fechaInicio
+                );
 
         LocalDateTime fechaHoraFin =
-                convertirFechaFin(fechaFin);
+                convertirFechaFin(
+                        fechaFin
+                );
 
-        return auditoriaRepository.buscarAuditorias(
-                administrador,
-                accion,
-                fechaHoraInicio,
-                fechaHoraFin
-        );
+        return auditoriaRepository
+                .buscarAuditorias(
+                        administrador,
+                        accion,
+                        detalle,
+                        fechaHoraInicio,
+                        fechaHoraFin
+                );
     }
 
     private LocalDateTime convertirFechaInicio(
@@ -356,17 +402,21 @@ public class AuditoriaController {
 
         return fechaInicio != null
                 && fechaFin != null
-                && fechaInicio.isAfter(fechaFin);
+                && fechaInicio.isAfter(
+                fechaFin
+        );
     }
 
-    private String limpiarTexto(String texto) {
+    private String limpiarTexto(
+            String texto) {
 
         return texto == null
                 ? ""
                 : texto.trim();
     }
 
-    private String escaparCsv(String texto) {
+    private String escaparCsv(
+            String texto) {
 
         if (texto == null) {
             return "";
@@ -382,10 +432,11 @@ public class AuditoriaController {
 
         if (textoLimpio.contains("\"")) {
 
-            textoLimpio = textoLimpio.replace(
-                    "\"",
-                    "\"\""
-            );
+            textoLimpio =
+                    textoLimpio.replace(
+                            "\"",
+                            "\"\""
+                    );
         }
 
         return necesitaComillas
