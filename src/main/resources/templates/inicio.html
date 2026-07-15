@@ -146,7 +146,7 @@
 
         .modulos {
             display: grid;
-            grid-template-columns: repeat(4, minmax(180px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
             gap: 18px;
         }
 
@@ -253,6 +253,7 @@
 
         <div class="fecha">
             Fecha actual:
+
             <strong th:text="${fechaActual}">
                 2026-07-14
             </strong>
@@ -261,35 +262,43 @@
         <div class="resumen-general">
 
             <div class="tarjeta empleados">
+
                 <span>Empleados activos</span>
 
                 <strong th:text="${empleadosActivos}">
                     0
                 </strong>
+
             </div>
 
             <div class="tarjeta areas">
+
                 <span>Áreas activas</span>
 
                 <strong th:text="${areasActivas}">
                     0
                 </strong>
+
             </div>
 
             <div class="tarjeta horarios">
+
                 <span>Horarios activos</span>
 
                 <strong th:text="${horariosActivos}">
                     0
                 </strong>
+
             </div>
 
             <div class="tarjeta asistencias">
+
                 <span>Asistencias registradas hoy</span>
 
                 <strong th:text="${asistenciasHoy}">
                     0
                 </strong>
+
             </div>
 
         </div>
@@ -303,35 +312,43 @@
         <div class="resumen-asistencias">
 
             <div class="estado presente">
+
                 <span>Presentes</span>
 
                 <strong th:text="${presentesHoy}">
                     0
                 </strong>
+
             </div>
 
             <div class="estado tardanza">
+
                 <span>Tardanzas</span>
 
                 <strong th:text="${tardanzasHoy}">
                     0
                 </strong>
+
             </div>
 
             <div class="estado falta">
+
                 <span>Faltas</span>
 
                 <strong th:text="${faltasHoy}">
                     0
                 </strong>
+
             </div>
 
             <div class="estado justificado">
+
                 <span>Justificados</span>
 
                 <strong th:text="${justificadosHoy}">
                     0
                 </strong>
+
             </div>
 
         </div>
@@ -394,7 +411,7 @@
                 <h3>Reportes</h3>
 
                 <p>
-                    Consulta el resumen mensual de asistencias por empleado.
+                    Consulta reportes mensuales generales o por empleado.
                 </p>
 
             </a>
@@ -427,6 +444,11 @@
             <a class="boton"
                th:href="@{/asistencias(fecha=${fechaActual})}">
                 Ver asistencias de hoy
+            </a>
+
+            <a class="boton"
+               th:href="@{/reportes/mensual}">
+                Ver reporte mensual
             </a>
 
         </div>
