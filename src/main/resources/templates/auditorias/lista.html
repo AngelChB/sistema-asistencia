@@ -529,6 +529,21 @@
                         Marcación rechazada
                     </option>
 
+                    <option value="INICIO DE SESIÓN"
+                            th:selected="${accionFiltro == 'INICIO DE SESIÓN'}">
+                        Inicio de sesión
+                    </option>
+
+                    <option value="CIERRE DE SESIÓN"
+                            th:selected="${accionFiltro == 'CIERRE DE SESIÓN'}">
+                        Cierre de sesión
+                    </option>
+
+                    <option value="INICIO DE SESIÓN FALLIDO"
+                            th:selected="${accionFiltro == 'INICIO DE SESIÓN FALLIDO'}">
+                        Inicio de sesión fallido
+                    </option>
+
                 </select>
 
             </div>
