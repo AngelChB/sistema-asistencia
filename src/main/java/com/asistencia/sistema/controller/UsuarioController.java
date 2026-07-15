@@ -10,21 +10,24 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-
 import java.security.Principal;
+import com.asistencia.sistema.service.AuditoriaService;
 
 @Controller
 public class UsuarioController {
 
     private final UsuarioRepository usuarioRepository;
     private final PasswordEncoder passwordEncoder;
+    private final AuditoriaService auditoriaService;
 
     public UsuarioController(
             UsuarioRepository usuarioRepository,
-            PasswordEncoder passwordEncoder) {
+            PasswordEncoder passwordEncoder,
+            AuditoriaService auditoriaService) {
 
         this.usuarioRepository = usuarioRepository;
         this.passwordEncoder = passwordEncoder;
+        this.auditoriaService = auditoriaService;
     }
 
     @GetMapping("/usuarios")
@@ -85,6 +88,7 @@ public class UsuarioController {
             @RequestParam(required = false)
             String confirmarContrasena,
 
+            Principal principal,
             RedirectAttributes redirectAttributes) {
 
         String nombreLimpio = nombreUsuario == null
@@ -186,6 +190,18 @@ public class UsuarioController {
 
         usuarioRepository.save(usuario);
 
+        String administradorActual =
+                principal != null
+                        ? principal.getName()
+                        : "SISTEMA";
+
+        auditoriaService.registrar(
+                administradorActual,
+                "USUARIO CREADO",
+                "Se registró al administrador "
+                        + usuario.getNombreUsuario()
+        );
+
         redirectAttributes.addFlashAttribute(
                 "mensajeExito",
                 "El administrador fue registrado correctamente"
@@ -247,6 +263,30 @@ public class UsuarioController {
         usuario.setActivo(!estaActivo);
 
         usuarioRepository.save(usuario);
+
+        String administradorActual =
+                principal != null
+                        ? principal.getName()
+                        : "SISTEMA";
+
+        if (estaActivo) {
+
+            auditoriaService.registrar(
+                    administradorActual,
+                    "USUARIO DESACTIVADO",
+                    "Se desactivó al administrador "
+                            + usuario.getNombreUsuario()
+            );
+
+        } else {
+
+            auditoriaService.registrar(
+                    administradorActual,
+                    "USUARIO ACTIVADO",
+                    "Se activó al administrador "
+                            + usuario.getNombreUsuario()
+            );
+        }
 
         redirectAttributes.addFlashAttribute(
                 "mensajeExito",
@@ -387,6 +427,18 @@ public class UsuarioController {
         );
 
         usuarioRepository.save(usuario);
+
+        String administradorActual =
+                principal != null
+                        ? principal.getName()
+                        : "SISTEMA";
+
+        auditoriaService.registrar(
+                administradorActual,
+                "CONTRASEÑA RESTABLECIDA",
+                "Se restableció la contraseña del administrador "
+                        + usuario.getNombreUsuario()
+        );
 
         redirectAttributes.addFlashAttribute(
                 "mensajeExito",
