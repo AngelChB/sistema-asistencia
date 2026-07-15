@@ -6,6 +6,7 @@ import com.asistencia.sistema.model.EstadoAsistencia;
 import com.asistencia.sistema.model.Horario;
 import com.asistencia.sistema.repository.AsistenciaRepository;
 import com.asistencia.sistema.repository.EmpleadoRepository;
+import com.asistencia.sistema.service.AuditoriaService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -13,21 +14,26 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.security.Principal;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 
 @Controller
 public class MarcacionController {
 
     private final EmpleadoRepository empleadoRepository;
     private final AsistenciaRepository asistenciaRepository;
+    private final AuditoriaService auditoriaService;
 
     public MarcacionController(
             EmpleadoRepository empleadoRepository,
-            AsistenciaRepository asistenciaRepository) {
+            AsistenciaRepository asistenciaRepository,
+            AuditoriaService auditoriaService) {
 
         this.empleadoRepository = empleadoRepository;
         this.asistenciaRepository = asistenciaRepository;
+        this.auditoriaService = auditoriaService;
     }
 
     @GetMapping("/marcacion")
@@ -48,7 +54,10 @@ public class MarcacionController {
 
     @PostMapping("/marcacion")
     public String registrarMarcacion(
-            @RequestParam(required = false) String dni,
+            @RequestParam(required = false)
+            String dni,
+
+            Principal principal,
             RedirectAttributes redirectAttributes) {
 
         String dniLimpio = dni == null
@@ -56,6 +65,13 @@ public class MarcacionController {
                 : dni.trim();
 
         if (!dniLimpio.matches("\\d{8}")) {
+
+            registrarMarcacionRechazada(
+                    principal,
+                    "DNI inválido: "
+                            + enmascararDni(dniLimpio)
+                            + ". Debe contener exactamente 8 números."
+            );
 
             redirectAttributes.addFlashAttribute(
                     "mensajeError",
@@ -71,6 +87,12 @@ public class MarcacionController {
 
         if (empleado == null) {
 
+            registrarMarcacionRechazada(
+                    principal,
+                    "No existe un empleado activo con el DNI "
+                            + enmascararDni(dniLimpio)
+            );
+
             redirectAttributes.addFlashAttribute(
                     "mensajeError",
                     "No existe un empleado activo con el DNI ingresado"
@@ -83,9 +105,33 @@ public class MarcacionController {
 
         if (horario == null) {
 
+            registrarMarcacionRechazada(
+                    principal,
+                    "El empleado "
+                            + obtenerNombreCompleto(empleado)
+                            + " no tiene un horario laboral asignado"
+            );
+
             redirectAttributes.addFlashAttribute(
                     "mensajeError",
                     "El empleado no tiene un horario laboral asignado"
+            );
+
+            return "redirect:/marcacion";
+        }
+
+        if (horario.getHoraEntrada() == null) {
+
+            registrarMarcacionRechazada(
+                    principal,
+                    "El horario del empleado "
+                            + obtenerNombreCompleto(empleado)
+                            + " no tiene una hora de entrada configurada"
+            );
+
+            redirectAttributes.addFlashAttribute(
+                    "mensajeError",
+                    "El horario del empleado no tiene una hora de entrada configurada"
             );
 
             return "redirect:/marcacion";
@@ -101,31 +147,57 @@ public class MarcacionController {
                 )
                 .orElse(null);
 
+        /*
+         * Si todavía no existe una asistencia para el día,
+         * se registra una nueva entrada.
+         */
         if (asistencia == null) {
 
-            registrarEntrada(
-                    empleado,
-                    horario,
-                    fechaActual,
-                    horaActual
+            Asistencia asistenciaGuardada =
+                    registrarEntrada(
+                            empleado,
+                            horario,
+                            fechaActual,
+                            horaActual
+                    );
+
+            auditoriaService.registrar(
+                    obtenerUsuarioActual(principal),
+                    "ENTRADA REGISTRADA",
+                    crearDetalleMarcacion(
+                            asistenciaGuardada,
+                            "Se registró la entrada"
+                    )
             );
 
             redirectAttributes.addFlashAttribute(
                     "mensajeExito",
                     "Entrada registrada correctamente para "
-                            + empleado.getNombres()
-                            + " "
-                            + empleado.getApellidos()
+                            + obtenerNombreCompleto(empleado)
                             + " a las "
-                            + horaActual
+                            + formatearHora(horaActual)
             );
 
             return "redirect:/marcacion";
         }
 
+        /*
+         * No se permite realizar una marcación si el día
+         * está registrado como falta o justificado.
+         */
         if (asistencia.getEstado() == EstadoAsistencia.FALTA
                 || asistencia.getEstado()
                 == EstadoAsistencia.JUSTIFICADO) {
+
+            registrarMarcacionRechazada(
+                    principal,
+                    "El empleado "
+                            + obtenerNombreCompleto(empleado)
+                            + " tiene la asistencia del "
+                            + formatearFecha(fechaActual)
+                            + " registrada como "
+                            + asistencia.getEstado()
+            );
 
             redirectAttributes.addFlashAttribute(
                     "mensajeError",
@@ -136,29 +208,62 @@ public class MarcacionController {
             return "redirect:/marcacion";
         }
 
+        /*
+         * Si la asistencia existe, pero no tiene entrada,
+         * se completa la hora de entrada.
+         */
         if (asistencia.getHoraEntrada() == null) {
 
             asistencia.setHoraEntrada(horaActual);
 
             asistencia.setEstado(
-                    calcularEstado(horario, horaActual)
+                    calcularEstado(
+                            horario,
+                            horaActual
+                    )
             );
 
-            asistenciaRepository.save(asistencia);
+            Asistencia asistenciaGuardada =
+                    asistenciaRepository.save(asistencia);
+
+            auditoriaService.registrar(
+                    obtenerUsuarioActual(principal),
+                    "ENTRADA REGISTRADA",
+                    crearDetalleMarcacion(
+                            asistenciaGuardada,
+                            "Se registró la entrada"
+                    )
+            );
 
             redirectAttributes.addFlashAttribute(
                     "mensajeExito",
-                    "Entrada registrada correctamente a las "
-                            + horaActual
+                    "Entrada registrada correctamente para "
+                            + obtenerNombreCompleto(empleado)
+                            + " a las "
+                            + formatearHora(horaActual)
             );
 
             return "redirect:/marcacion";
         }
 
+        /*
+         * Si ya existe una entrada y todavía no existe una
+         * salida, se registra la hora de salida.
+         */
         if (asistencia.getHoraSalida() == null) {
 
             if (!horaActual.isAfter(
                     asistencia.getHoraEntrada())) {
+
+                registrarMarcacionRechazada(
+                        principal,
+                        "La salida del empleado "
+                                + obtenerNombreCompleto(empleado)
+                                + " debe ser posterior a su entrada de las "
+                                + formatearHora(
+                                asistencia.getHoraEntrada()
+                        )
+                );
 
                 redirectAttributes.addFlashAttribute(
                         "mensajeError",
@@ -170,20 +275,36 @@ public class MarcacionController {
 
             asistencia.setHoraSalida(horaActual);
 
-            asistenciaRepository.save(asistencia);
+            Asistencia asistenciaGuardada =
+                    asistenciaRepository.save(asistencia);
+
+            auditoriaService.registrar(
+                    obtenerUsuarioActual(principal),
+                    "SALIDA REGISTRADA",
+                    crearDetalleMarcacion(
+                            asistenciaGuardada,
+                            "Se registró la salida"
+                    )
+            );
 
             redirectAttributes.addFlashAttribute(
                     "mensajeExito",
                     "Salida registrada correctamente para "
-                            + empleado.getNombres()
-                            + " "
-                            + empleado.getApellidos()
+                            + obtenerNombreCompleto(empleado)
                             + " a las "
-                            + horaActual
+                            + formatearHora(horaActual)
             );
 
             return "redirect:/marcacion";
         }
+
+        registrarMarcacionRechazada(
+                principal,
+                "El empleado "
+                        + obtenerNombreCompleto(empleado)
+                        + " ya registró su entrada y salida del "
+                        + formatearFecha(fechaActual)
+        );
 
         redirectAttributes.addFlashAttribute(
                 "mensajeError",
@@ -193,7 +314,7 @@ public class MarcacionController {
         return "redirect:/marcacion";
     }
 
-    private void registrarEntrada(
+    private Asistencia registrarEntrada(
             Empleado empleado,
             Horario horario,
             LocalDate fecha,
@@ -204,34 +325,219 @@ public class MarcacionController {
         asistencia.setEmpleado(empleado);
         asistencia.setFecha(fecha);
         asistencia.setHoraEntrada(hora);
+
         asistencia.setEstado(
-                calcularEstado(horario, hora)
+                calcularEstado(
+                        horario,
+                        hora
+                )
         );
 
         asistencia.setObservacion(
                 "Marcación automática por DNI"
         );
 
-        asistenciaRepository.save(asistencia);
+        return asistenciaRepository.save(asistencia);
     }
 
     private EstadoAsistencia calcularEstado(
             Horario horario,
             LocalTime horaEntrada) {
 
-        int tolerancia = horario.getToleranciaMinutos() != null
-                ? horario.getToleranciaMinutos()
-                : 0;
+        int tolerancia =
+                horario.getToleranciaMinutos() != null
+                        ? horario.getToleranciaMinutos()
+                        : 0;
 
         LocalTime horaLimite = horario
                 .getHoraEntrada()
                 .plusMinutes(tolerancia);
 
         if (horaEntrada.isAfter(horaLimite)) {
+
             return EstadoAsistencia.TARDANZA;
         }
 
         return EstadoAsistencia.PRESENTE;
+    }
+
+    private void registrarMarcacionRechazada(
+            Principal principal,
+            String detalle) {
+
+        auditoriaService.registrar(
+                obtenerUsuarioActual(principal),
+                "MARCACIÓN RECHAZADA",
+                detalle
+        );
+    }
+
+    private String crearDetalleMarcacion(
+            Asistencia asistencia,
+            String accion) {
+
+        StringBuilder detalle = new StringBuilder();
+
+        detalle.append(accion);
+
+        detalle.append(" para ");
+
+        detalle.append(
+                obtenerNombreCompleto(
+                        asistencia.getEmpleado()
+                )
+        );
+
+        if (asistencia.getEmpleado() != null
+                && asistencia
+                .getEmpleado()
+                .getIdEmpleado() != null) {
+
+            detalle.append(" (ID ");
+
+            detalle.append(
+                    asistencia
+                            .getEmpleado()
+                            .getIdEmpleado()
+            );
+
+            detalle.append(")");
+        }
+
+        if (asistencia.getFecha() != null) {
+
+            detalle.append(", fecha: ");
+
+            detalle.append(
+                    formatearFecha(
+                            asistencia.getFecha()
+                    )
+            );
+        }
+
+        if (asistencia.getHoraEntrada() != null) {
+
+            detalle.append(", entrada: ");
+
+            detalle.append(
+                    formatearHora(
+                            asistencia.getHoraEntrada()
+                    )
+            );
+        }
+
+        if (asistencia.getHoraSalida() != null) {
+
+            detalle.append(", salida: ");
+
+            detalle.append(
+                    formatearHora(
+                            asistencia.getHoraSalida()
+                    )
+            );
+        }
+
+        if (asistencia.getEstado() != null) {
+
+            detalle.append(", estado: ");
+
+            detalle.append(
+                    asistencia.getEstado().name()
+            );
+        }
+
+        if (asistencia.getIdAsistencia() != null) {
+
+            detalle.append(", asistencia ID: ");
+
+            detalle.append(
+                    asistencia.getIdAsistencia()
+            );
+        }
+
+        return detalle.toString();
+    }
+
+    private String obtenerNombreCompleto(
+            Empleado empleado) {
+
+        if (empleado == null) {
+            return "Empleado desconocido";
+        }
+
+        String nombres =
+                empleado.getNombres() == null
+                        ? ""
+                        : empleado.getNombres().trim();
+
+        String apellidos =
+                empleado.getApellidos() == null
+                        ? ""
+                        : empleado.getApellidos().trim();
+
+        String nombreCompleto =
+                (nombres + " " + apellidos).trim();
+
+        return nombreCompleto.isBlank()
+                ? "Empleado sin nombre"
+                : nombreCompleto;
+    }
+
+    private String obtenerUsuarioActual(
+            Principal principal) {
+
+        if (principal == null
+                || principal.getName() == null
+                || principal.getName().isBlank()) {
+
+            return "SISTEMA";
+        }
+
+        return principal.getName();
+    }
+
+    private String enmascararDni(
+            String dni) {
+
+        if (dni == null || dni.isBlank()) {
+            return "vacío";
+        }
+
+        if (dni.length() <= 4) {
+            return "****";
+        }
+
+        return "****" + dni.substring(
+                dni.length() - 4
+        );
+    }
+
+    private String formatearFecha(
+            LocalDate fecha) {
+
+        if (fecha == null) {
+            return "";
+        }
+
+        return fecha.format(
+                DateTimeFormatter.ofPattern(
+                        "dd/MM/yyyy"
+                )
+        );
+    }
+
+    private String formatearHora(
+            LocalTime hora) {
+
+        if (hora == null) {
+            return "";
+        }
+
+        return hora.format(
+                DateTimeFormatter.ofPattern(
+                        "HH:mm"
+                )
+        );
     }
 
     private LocalTime obtenerHoraActual() {

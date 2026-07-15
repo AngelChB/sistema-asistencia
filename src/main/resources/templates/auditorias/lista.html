@@ -514,6 +514,21 @@
                         Asistencia eliminada
                     </option>
 
+                    <option value="ENTRADA REGISTRADA"
+                            th:selected="${accionFiltro == 'ENTRADA REGISTRADA'}">
+                        Entrada registrada
+                    </option>
+
+                    <option value="SALIDA REGISTRADA"
+                            th:selected="${accionFiltro == 'SALIDA REGISTRADA'}">
+                        Salida registrada
+                    </option>
+
+                    <option value="MARCACIÓN RECHAZADA"
+                            th:selected="${accionFiltro == 'MARCACIÓN RECHAZADA'}">
+                        Marcación rechazada
+                    </option>
+
                 </select>
 
             </div>
