@@ -2,6 +2,7 @@ package com.asistencia.sistema.controller;
 
 import com.asistencia.sistema.model.Horario;
 import com.asistencia.sistema.repository.HorarioRepository;
+import com.asistencia.sistema.service.AuditoriaService;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -11,15 +12,21 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 
+import java.security.Principal;
+import java.time.format.DateTimeFormatter;
+
 @Controller
 public class HorarioController {
 
     private final HorarioRepository horarioRepository;
+    private final AuditoriaService auditoriaService;
 
     public HorarioController(
-            HorarioRepository horarioRepository) {
+            HorarioRepository horarioRepository,
+            AuditoriaService auditoriaService) {
 
         this.horarioRepository = horarioRepository;
+        this.auditoriaService = auditoriaService;
     }
 
     @GetMapping("/horarios")
@@ -49,31 +56,55 @@ public class HorarioController {
             @PathVariable Long id,
             Model model) {
 
-        Horario horario = horarioRepository.findById(id)
+        Horario horario = horarioRepository
+                .findById(id)
                 .orElseThrow(() -> new IllegalArgumentException(
                         "No existe un horario con el ID: " + id
                 ));
 
-        model.addAttribute("horario", horario);
+        model.addAttribute(
+                "horario",
+                horario
+        );
 
         return "horarios/formulario";
     }
 
     @PostMapping("/horarios/guardar")
     public String guardarHorario(
-            @Valid @ModelAttribute("horario") Horario horario,
-            BindingResult resultado) {
+            @Valid
+            @ModelAttribute("horario")
+            Horario horario,
+
+            BindingResult resultado,
+            Principal principal) {
+
+        boolean esNuevo =
+                horario.getIdHorario() == null;
+
+        Horario horarioAnterior = null;
+
+        if (!esNuevo) {
+
+            horarioAnterior = horarioRepository
+                    .findById(horario.getIdHorario())
+                    .orElseThrow(() -> new IllegalArgumentException(
+                            "No existe un horario con el ID: "
+                                    + horario.getIdHorario()
+                    ));
+        }
 
         if (!resultado.hasFieldErrors("nombre")) {
 
             boolean nombreDuplicado;
 
-            if (horario.getIdHorario() == null) {
+            if (esNuevo) {
 
                 nombreDuplicado =
-                        horarioRepository.existsByNombreIgnoreCase(
-                                horario.getNombre()
-                        );
+                        horarioRepository
+                                .existsByNombreIgnoreCase(
+                                        horario.getNombre()
+                                );
 
             } else {
 
@@ -111,29 +142,140 @@ public class HorarioController {
             return "horarios/formulario";
         }
 
-        if (horario.getActivo() == null) {
+        if (esNuevo) {
+
             horario.setActivo(true);
+
+        } else {
+
+            /*
+             * Se conserva el estado actual del horario.
+             * La activación y desactivación se realiza
+             * desde el botón de la lista.
+             */
+            horario.setActivo(
+                    horarioAnterior.getActivo()
+            );
         }
 
-        horarioRepository.save(horario);
+        Horario horarioGuardado =
+                horarioRepository.save(horario);
+
+        if (esNuevo) {
+
+            auditoriaService.registrar(
+                    obtenerUsuarioActual(principal),
+                    "HORARIO CREADO",
+                    "Se registró el horario "
+                            + obtenerDescripcionHorario(horarioGuardado)
+                            + " con ID "
+                            + horarioGuardado.getIdHorario()
+            );
+
+        } else {
+
+            auditoriaService.registrar(
+                    obtenerUsuarioActual(principal),
+                    "HORARIO ACTUALIZADO",
+                    "Se actualizaron los datos del horario "
+                            + obtenerDescripcionHorario(horarioGuardado)
+                            + " con ID "
+                            + horarioGuardado.getIdHorario()
+            );
+        }
 
         return "redirect:/horarios";
     }
 
     @PostMapping("/horarios/cambiar-estado/{id}")
-    public String cambiarEstado(@PathVariable Long id) {
+    public String cambiarEstado(
+            @PathVariable Long id,
+            Principal principal) {
 
-        Horario horario = horarioRepository.findById(id)
+        Horario horario = horarioRepository
+                .findById(id)
                 .orElseThrow(() -> new IllegalArgumentException(
                         "No existe un horario con el ID: " + id
                 ));
 
-        horario.setActivo(
-                !Boolean.TRUE.equals(horario.getActivo())
-        );
+        boolean estabaActivo =
+                Boolean.TRUE.equals(
+                        horario.getActivo()
+                );
 
-        horarioRepository.save(horario);
+        horario.setActivo(!estabaActivo);
+
+        Horario horarioGuardado =
+                horarioRepository.save(horario);
+
+        if (estabaActivo) {
+
+            auditoriaService.registrar(
+                    obtenerUsuarioActual(principal),
+                    "HORARIO DESACTIVADO",
+                    "Se desactivó el horario "
+                            + obtenerDescripcionHorario(horarioGuardado)
+                            + " con ID "
+                            + horarioGuardado.getIdHorario()
+            );
+
+        } else {
+
+            auditoriaService.registrar(
+                    obtenerUsuarioActual(principal),
+                    "HORARIO ACTIVADO",
+                    "Se activó el horario "
+                            + obtenerDescripcionHorario(horarioGuardado)
+                            + " con ID "
+                            + horarioGuardado.getIdHorario()
+            );
+        }
 
         return "redirect:/horarios";
+    }
+
+    private String obtenerUsuarioActual(
+            Principal principal) {
+
+        if (principal == null
+                || principal.getName() == null
+                || principal.getName().isBlank()) {
+
+            return "SISTEMA";
+        }
+
+        return principal.getName();
+    }
+
+    private String obtenerDescripcionHorario(
+            Horario horario) {
+
+        String nombre =
+                horario.getNombre() == null
+                        || horario.getNombre().isBlank()
+                        ? "Sin nombre"
+                        : horario.getNombre().trim();
+
+        if (horario.getHoraEntrada() == null
+                || horario.getHoraSalida() == null) {
+
+            return nombre;
+        }
+
+        DateTimeFormatter formatoHora =
+                DateTimeFormatter.ofPattern("HH:mm");
+
+        String horaEntrada =
+                horario.getHoraEntrada().format(formatoHora);
+
+        String horaSalida =
+                horario.getHoraSalida().format(formatoHora);
+
+        return nombre
+                + " ("
+                + horaEntrada
+                + " - "
+                + horaSalida
+                + ")";
     }
 }
