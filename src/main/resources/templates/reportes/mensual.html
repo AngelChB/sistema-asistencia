@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Reporte mensual de asistencias</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f8;
+            color: #263238;
+        }
+
+        .contenedor {
+            width: 94%;
+            max-width: 1350px;
+            margin: 40px auto;
+            padding: 30px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.10);
+        }
+
+        h1 {
+            margin-top: 0;
+        }
+
+        .filtros {
+            display: flex;
+            align-items: flex-end;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 20px;
+            padding: 18px;
+            background-color: #f5f5f5;
+            border-radius: 7px;
+        }
+
+        .campo {
+            flex: 1;
+            min-width: 220px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: bold;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cccccc;
+            border-radius: 5px;
+            background-color: white;
+            font-size: 14px;
+        }
+
+        .buscar {
+            padding: 11px 18px;
+            background-color: #1565c0;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .buscar:hover {
+            background-color: #0d47a1;
+        }
+
+        .limpiar {
+            padding: 10px;
+            color: #555555;
+            text-decoration: none;
+        }
+
+        .limpiar:hover {
+            text-decoration: underline;
+        }
+
+        .resumen {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(130px, 1fr));
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .tarjeta {
+            padding: 18px;
+            text-align: center;
+            background-color: #eeeeee;
+            border-radius: 7px;
+            border-left: 5px solid #607d8b;
+        }
+
+        .tarjeta span {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #455a64;
+        }
+
+        .tarjeta strong {
+            font-size: 27px;
+        }
+
+        .presente {
+            border-left-color: #2e7d32;
+        }
+
+        .tardanza {
+            border-left-color: #ef6c00;
+        }
+
+        .falta {
+            border-left-color: #c62828;
+        }
+
+        .justificado {
+            border-left-color: #1565c0;
+        }
+
+        .mensaje {
+            margin-top: 25px;
+            padding: 15px;
+            background-color: #fff3cd;
+            border-radius: 6px;
+        }
+
+        .tabla-contenedor {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 1050px;
+            margin-top: 25px;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 11px;
+            border: 1px solid #dddddd;
+            text-align: left;
+            vertical-align: middle;
+        }
+
+        th {
+            background-color: #263238;
+            color: white;
+            white-space: nowrap;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f5f5f5;
+        }
+
+        .estado-presente {
+            color: #2e7d32;
+            font-weight: bold;
+        }
+
+        .estado-tardanza {
+            color: #ef6c00;
+            font-weight: bold;
+        }
+
+        .estado-falta {
+            color: #c62828;
+            font-weight: bold;
+        }
+
+        .estado-justificado {
+            color: #1565c0;
+            font-weight: bold;
+        }
+
+        .volver {
+            display: inline-block;
+            margin-top: 25px;
+            color: #1565c0;
+            text-decoration: none;
+        }
+
+        .volver:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 850px) {
+            .resumen {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 550px) {
+            .resumen {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="contenedor">
+
+    <h1>Reporte mensual de asistencias</h1>
+
+    <p>
+        Consulta el historial mensual de todos los empleados
+        o de un empleado específico.
+    </p>
+
+    <form class="filtros"
+          th:action="@{/reportes/mensual}"
+          method="get">
+
+        <div class="campo">
+
+            <label for="mes">
+                Mes
+            </label>
+
+            <input id="mes"
+                   type="month"
+                   name="mes"
+                   th:value="${mesSeleccionado}"
+                   required>
+
+        </div>
+
+        <div class="campo">
+
+            <label for="idEmpleado">
+                Empleado
+            </label>
+
+            <select id="idEmpleado"
+                    name="idEmpleado">
+
+                <option value="">
+                    Todos los empleados
+                </option>
+
+                <option th:each="empleado : ${empleados}"
+                        th:value="${empleado.idEmpleado}"
+                        th:text="${empleado.apellidos
+                                + ', '
+                                + empleado.nombres
+                                + ' - DNI: '
+                                + empleado.dni}"
+                        th:selected="${idEmpleadoSeleccionado != null
+                                and empleado.idEmpleado
+                                == idEmpleadoSeleccionado}">
+                    Empleado
+                </option>
+
+            </select>
+
+        </div>
+
+        <button class="buscar"
+                type="submit">
+            Generar reporte
+        </button>
+
+        <a class="limpiar"
+           th:href="@{/reportes/mensual}">
+            Limpiar
+        </a>
+
+    </form>
+
+    <div class="resumen">
+
+        <div class="tarjeta">
+
+            <span>Total</span>
+
+            <strong th:text="${totalRegistros}">
+                0
+            </strong>
+
+        </div>
+
+        <div class="tarjeta presente">
+
+            <span>Presentes</span>
+
+            <strong th:text="${totalPresentes}">
+                0
+            </strong>
+
+        </div>
+
+        <div class="tarjeta tardanza">
+
+            <span>Tardanzas</span>
+
+            <strong th:text="${totalTardanzas}">
+                0
+            </strong>
+
+        </div>
+
+        <div class="tarjeta falta">
+
+            <span>Faltas</span>
+
+            <strong th:text="${totalFaltas}">
+                0
+            </strong>
+
+        </div>
+
+        <div class="tarjeta justificado">
+
+            <span>Justificados</span>
+
+            <strong th:text="${totalJustificados}">
+                0
+            </strong>
+
+        </div>
+
+    </div>
+
+    <div class="mensaje"
+         th:if="${#lists.isEmpty(asistencias)}">
+        No existen asistencias para el mes y empleado seleccionados.
+    </div>
+
+    <div class="tabla-contenedor"
+         th:unless="${#lists.isEmpty(asistencias)}">
+
+        <table>
+
+            <thead>
+
+            <tr>
+                <th>Fecha</th>
+                <th>DNI</th>
+                <th>Empleado</th>
+                <th>Área</th>
+                <th>Horario</th>
+                <th>Entrada</th>
+                <th>Salida</th>
+                <th>Estado</th>
+                <th>Observación</th>
+            </tr>
+
+            </thead>
+
+            <tbody>
+
+            <tr th:each="asistencia : ${asistencias}">
+
+                <td th:text="${asistencia.fecha}">
+                    2026-07-14
+                </td>
+
+                <td th:text="${asistencia.empleado.dni}">
+                    12345678
+                </td>
+
+                <td th:text="${asistencia.empleado.apellidos
+                        + ', '
+                        + asistencia.empleado.nombres}">
+                    Pérez, Juan
+                </td>
+
+                <td th:text="${asistencia.empleado.area != null
+                        ? asistencia.empleado.area.nombre
+                        : 'Sin área'}">
+                    Sistemas
+                </td>
+
+                <td th:text="${asistencia.empleado.horario != null
+                        ? asistencia.empleado.horario.nombre
+                        : 'Sin horario'}">
+                    Horario administrativo
+                </td>
+
+                <td th:text="${asistencia.horaEntrada != null
+                        ? asistencia.horaEntrada
+                        : '-'}">
+                    08:00
+                </td>
+
+                <td th:text="${asistencia.horaSalida != null
+                        ? asistencia.horaSalida
+                        : '-'}">
+                    17:00
+                </td>
+
+                <td>
+                    <span th:text="${asistencia.estado}"
+                          th:classappend="${asistencia.estado.name() == 'PRESENTE'
+                                ? 'estado-presente'
+                                : asistencia.estado.name() == 'TARDANZA'
+                                ? 'estado-tardanza'
+                                : asistencia.estado.name() == 'FALTA'
+                                ? 'estado-falta'
+                                : 'estado-justificado'}">
+                        PRESENTE
+                    </span>
+                </td>
+
+                <td th:text="${asistencia.observacion != null
+                        and !asistencia.observacion.isEmpty()
+                        ? asistencia.observacion
+                        : '-'}">
+                    Jornada completa
+                </td>
+
+            </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <a class="volver"
+       th:href="@{/}">
+        ← Volver al panel principal
+    </a>
+
+</div>
+
+</body>
+</html>

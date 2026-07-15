@@ -25,6 +25,17 @@ public interface AsistenciaRepository
             LocalDate fecha
     );
 
+    List<Asistencia> findByFechaBetweenOrderByFechaAscIdAsistenciaAsc(
+            LocalDate fechaInicio,
+            LocalDate fechaFin
+    );
+
+    List<Asistencia> findByEmpleado_IdEmpleadoAndFechaBetweenOrderByFechaAscIdAsistenciaAsc(
+            Long idEmpleado,
+            LocalDate fechaInicio,
+            LocalDate fechaFin
+    );
+
     boolean existsByEmpleado_IdEmpleadoAndFecha(
             Long idEmpleado,
             LocalDate fecha
