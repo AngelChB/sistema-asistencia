@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Usuarios administradores</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f8;
+            color: #263238;
+        }
+
+        .contenedor {
+            width: 92%;
+            max-width: 1050px;
+            margin: 40px auto;
+            padding: 30px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.10);
+        }
+
+        .encabezado {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 18px;
+        }
+
+        h1 {
+            margin: 0;
+        }
+
+        .descripcion {
+            margin: 10px 0 0;
+            color: #607d8b;
+            line-height: 1.5;
+        }
+
+        .boton-nuevo {
+            display: inline-block;
+            padding: 11px 17px;
+            background-color: #1565c0;
+            color: white;
+            border-radius: 6px;
+            font-weight: bold;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .boton-nuevo:hover {
+            background-color: #0d47a1;
+        }
+
+        .mensaje-exito {
+            margin-top: 20px;
+            padding: 14px;
+            color: #1b5e20;
+            background-color: #e8f5e9;
+            border: 1px solid #a5d6a7;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+
+        .resumen {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(180px, 1fr));
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .tarjeta {
+            padding: 18px;
+            background-color: #eceff1;
+            border-radius: 7px;
+            border-left: 5px solid #607d8b;
+        }
+
+        .tarjeta.activos {
+            border-left-color: #2e7d32;
+        }
+
+        .tarjeta span {
+            display: block;
+            margin-bottom: 8px;
+            color: #546e7a;
+            font-weight: bold;
+        }
+
+        .tarjeta strong {
+            font-size: 28px;
+        }
+
+        .mensaje {
+            margin-top: 25px;
+            padding: 15px;
+            background-color: #fff3cd;
+            border: 1px solid #ffe082;
+            border-radius: 6px;
+        }
+
+        .tabla-contenedor {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 650px;
+            margin-top: 25px;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 12px;
+            border: 1px solid #dddddd;
+            text-align: left;
+            vertical-align: middle;
+        }
+
+        th {
+            background-color: #263238;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f5f5f5;
+        }
+
+        .estado {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .estado-activo {
+            color: #1b5e20;
+            background-color: #e8f5e9;
+        }
+
+        .estado-inactivo {
+            color: #b71c1c;
+            background-color: #ffebee;
+        }
+
+        .volver {
+            display: inline-block;
+            margin-top: 25px;
+            color: #1565c0;
+            text-decoration: none;
+        }
+
+        .volver:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 600px) {
+            .contenedor {
+                width: 95%;
+                padding: 20px;
+            }
+
+            .encabezado {
+                align-items: stretch;
+                flex-direction: column;
+            }
+
+            .boton-nuevo {
+                width: 100%;
+                text-align: center;
+            }
+
+            .resumen {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="contenedor">
+
+    <div class="encabezado">
+
+        <div>
+
+            <h1>Usuarios administradores</h1>
+
+            <p class="descripcion">
+                Usuarios autorizados para ingresar al panel administrativo.
+            </p>
+
+        </div>
+
+        <a class="boton-nuevo"
+           th:href="@{/usuarios/nuevo}">
+            Nuevo administrador
+        </a>
+
+    </div>
+
+    <div class="mensaje-exito"
+         th:if="${mensajeExito}"
+         th:text="${mensajeExito}">
+        Usuario registrado correctamente.
+    </div>
+
+    <div class="resumen">
+
+        <div class="tarjeta">
+
+            <span>Total de usuarios</span>
+
+            <strong th:text="${totalUsuarios}">
+                0
+            </strong>
+
+        </div>
+
+        <div class="tarjeta activos">
+
+            <span>Usuarios activos</span>
+
+            <strong th:text="${usuariosActivos}">
+                0
+            </strong>
+
+        </div>
+
+    </div>
+
+    <div class="mensaje"
+         th:if="${#lists.isEmpty(usuarios)}">
+
+        No existen usuarios administradores registrados.
+
+    </div>
+
+    <div class="tabla-contenedor"
+         th:unless="${#lists.isEmpty(usuarios)}">
+
+        <table>
+
+            <thead>
+
+            <tr>
+                <th>ID</th>
+                <th>Nombre de usuario</th>
+                <th>Rol</th>
+                <th>Estado</th>
+            </tr>
+
+            </thead>
+
+            <tbody>
+
+            <tr th:each="usuario : ${usuarios}">
+
+                <td th:text="${usuario.idUsuario}">
+                    1
+                </td>
+
+                <td th:text="${usuario.nombreUsuario}">
+                    admin
+                </td>
+
+                <td th:text="${usuario.rol}">
+                    ADMIN
+                </td>
+
+                <td>
+
+                    <span class="estado"
+                          th:classappend="${usuario.activo
+                                ? ' estado-activo'
+                                : ' estado-inactivo'}"
+                          th:text="${usuario.activo
+                                ? 'Activo'
+                                : 'Inactivo'}">
+                        Activo
+                    </span>
+
+                </td>
+
+            </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <a class="volver"
+       th:href="@{/}">
+        ← Volver al panel principal
+    </a>
+
+</div>
+
+</body>
+</html>
