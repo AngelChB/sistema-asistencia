@@ -4,6 +4,7 @@ import com.asistencia.sistema.model.Empleado;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface EmpleadoRepository
         extends JpaRepository<Empleado, Long> {
@@ -25,6 +26,8 @@ public interface EmpleadoRepository
     List<Empleado> findByActivoTrueOrderByApellidosAscNombresAsc();
 
     List<Empleado> findAllByOrderByApellidosAscNombresAsc();
+
+    Optional<Empleado> findByDniAndActivoTrue(String dni);
 
     long countByActivoTrue();
 }

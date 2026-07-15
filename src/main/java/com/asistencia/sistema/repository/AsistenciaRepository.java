@@ -3,9 +3,9 @@ package com.asistencia.sistema.repository;
 import com.asistencia.sistema.model.Asistencia;
 import com.asistencia.sistema.model.EstadoAsistencia;
 import org.springframework.data.jpa.repository.JpaRepository;
-
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
 public interface AsistenciaRepository
         extends JpaRepository<Asistencia, Long> {
@@ -34,6 +34,11 @@ public interface AsistenciaRepository
             Long idEmpleado,
             LocalDate fechaInicio,
             LocalDate fechaFin
+    );
+
+    Optional<Asistencia> findByEmpleado_IdEmpleadoAndFecha(
+            Long idEmpleado,
+            LocalDate fecha
     );
 
     boolean existsByEmpleado_IdEmpleadoAndFecha(
