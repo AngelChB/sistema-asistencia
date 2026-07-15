@@ -2,6 +2,10 @@ package com.asistencia.sistema.controller;
 
 import com.asistencia.sistema.model.Auditoria;
 import com.asistencia.sistema.repository.AuditoriaRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -19,6 +23,8 @@ import java.util.List;
 
 @Controller
 public class AuditoriaController {
+
+    private static final int REGISTROS_POR_PAGINA = 10;
 
     private final AuditoriaRepository auditoriaRepository;
 
@@ -44,6 +50,9 @@ public class AuditoriaController {
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
             LocalDate fechaFin,
 
+            @RequestParam(defaultValue = "0")
+            int pagina,
+
             Model model) {
 
         String administradorLimpio =
@@ -52,11 +61,22 @@ public class AuditoriaController {
         String accionLimpia =
                 limpiarTexto(accion);
 
-        List<Auditoria> auditorias;
+        int paginaSegura = Math.max(pagina, 0);
+
+        Pageable pageable = PageRequest.of(
+                paginaSegura,
+                REGISTROS_POR_PAGINA,
+                Sort.by(
+                        Sort.Order.desc("fechaHora"),
+                        Sort.Order.desc("idAuditoria")
+                )
+        );
+
+        Page<Auditoria> paginaAuditorias;
 
         if (fechasInvalidas(fechaInicio, fechaFin)) {
 
-            auditorias = List.of();
+            paginaAuditorias = Page.empty(pageable);
 
             model.addAttribute(
                     "mensajeError",
@@ -65,22 +85,43 @@ public class AuditoriaController {
 
         } else {
 
-            auditorias = obtenerAuditorias(
+            paginaAuditorias = obtenerAuditoriasPaginadas(
                     administradorLimpio,
                     accionLimpia,
                     fechaInicio,
-                    fechaFin
+                    fechaFin,
+                    pageable
             );
         }
 
         model.addAttribute(
                 "auditorias",
-                auditorias
+                paginaAuditorias.getContent()
         );
 
         model.addAttribute(
                 "totalAuditorias",
-                auditorias.size()
+                paginaAuditorias.getTotalElements()
+        );
+
+        model.addAttribute(
+                "paginaActual",
+                paginaAuditorias.getNumber()
+        );
+
+        model.addAttribute(
+                "totalPaginas",
+                paginaAuditorias.getTotalPages()
+        );
+
+        model.addAttribute(
+                "tieneAnterior",
+                paginaAuditorias.hasPrevious()
+        );
+
+        model.addAttribute(
+                "tieneSiguiente",
+                paginaAuditorias.hasNext()
         );
 
         model.addAttribute(
@@ -248,6 +289,29 @@ public class AuditoriaController {
                 .body(contenido);
     }
 
+    private Page<Auditoria> obtenerAuditoriasPaginadas(
+            String administrador,
+            String accion,
+            LocalDate fechaInicio,
+            LocalDate fechaFin,
+            Pageable pageable) {
+
+        LocalDateTime fechaHoraInicio =
+                convertirFechaInicio(fechaInicio);
+
+        LocalDateTime fechaHoraFin =
+                convertirFechaFin(fechaFin);
+
+        return auditoriaRepository
+                .buscarAuditoriasPaginadas(
+                        administrador,
+                        accion,
+                        fechaHoraInicio,
+                        fechaHoraFin,
+                        pageable
+                );
+    }
+
     private List<Auditoria> obtenerAuditorias(
             String administrador,
             String accion,
@@ -255,16 +319,10 @@ public class AuditoriaController {
             LocalDate fechaFin) {
 
         LocalDateTime fechaHoraInicio =
-                fechaInicio != null
-                        ? fechaInicio.atStartOfDay()
-                        : null;
+                convertirFechaInicio(fechaInicio);
 
         LocalDateTime fechaHoraFin =
-                fechaFin != null
-                        ? fechaFin
-                        .plusDays(1)
-                        .atStartOfDay()
-                        : null;
+                convertirFechaFin(fechaFin);
 
         return auditoriaRepository.buscarAuditorias(
                 administrador,
@@ -272,6 +330,24 @@ public class AuditoriaController {
                 fechaHoraInicio,
                 fechaHoraFin
         );
+    }
+
+    private LocalDateTime convertirFechaInicio(
+            LocalDate fechaInicio) {
+
+        return fechaInicio != null
+                ? fechaInicio.atStartOfDay()
+                : null;
+    }
+
+    private LocalDateTime convertirFechaFin(
+            LocalDate fechaFin) {
+
+        return fechaFin != null
+                ? fechaFin
+                .plusDays(1)
+                .atStartOfDay()
+                : null;
     }
 
     private boolean fechasInvalidas(
