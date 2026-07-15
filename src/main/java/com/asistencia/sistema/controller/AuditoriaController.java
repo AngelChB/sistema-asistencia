@@ -2,6 +2,7 @@ package com.asistencia.sistema.controller;
 
 import com.asistencia.sistema.model.Auditoria;
 import com.asistencia.sistema.repository.AuditoriaRepository;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -11,6 +12,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -34,15 +36,42 @@ public class AuditoriaController {
             @RequestParam(required = false)
             String accion,
 
+            @RequestParam(required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+            LocalDate fechaInicio,
+
+            @RequestParam(required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+            LocalDate fechaFin,
+
             Model model) {
 
-        String administradorLimpio = limpiarTexto(administrador);
-        String accionLimpia = limpiarTexto(accion);
+        String administradorLimpio =
+                limpiarTexto(administrador);
 
-        List<Auditoria> auditorias = obtenerAuditorias(
-                administradorLimpio,
-                accionLimpia
-        );
+        String accionLimpia =
+                limpiarTexto(accion);
+
+        List<Auditoria> auditorias;
+
+        if (fechasInvalidas(fechaInicio, fechaFin)) {
+
+            auditorias = List.of();
+
+            model.addAttribute(
+                    "mensajeError",
+                    "La fecha inicial no puede ser posterior a la fecha final"
+            );
+
+        } else {
+
+            auditorias = obtenerAuditorias(
+                    administradorLimpio,
+                    accionLimpia,
+                    fechaInicio,
+                    fechaFin
+            );
+        }
 
         model.addAttribute(
                 "auditorias",
@@ -64,6 +93,16 @@ public class AuditoriaController {
                 accionLimpia
         );
 
+        model.addAttribute(
+                "fechaInicioFiltro",
+                fechaInicio
+        );
+
+        model.addAttribute(
+                "fechaFinFiltro",
+                fechaFin
+        );
+
         return "auditorias/lista";
     }
 
@@ -73,22 +112,52 @@ public class AuditoriaController {
             String administrador,
 
             @RequestParam(required = false)
-            String accion) {
+            String accion,
 
-        String administradorLimpio = limpiarTexto(administrador);
-        String accionLimpia = limpiarTexto(accion);
+            @RequestParam(required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+            LocalDate fechaInicio,
 
-        List<Auditoria> auditorias = obtenerAuditorias(
-                administradorLimpio,
-                accionLimpia
-        );
+            @RequestParam(required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+            LocalDate fechaFin) {
+
+        String administradorLimpio =
+                limpiarTexto(administrador);
+
+        String accionLimpia =
+                limpiarTexto(accion);
+
+        if (fechasInvalidas(fechaInicio, fechaFin)) {
+
+            String mensaje =
+                    "La fecha inicial no puede ser posterior a la fecha final";
+
+            return ResponseEntity.badRequest()
+                    .contentType(
+                            new MediaType(
+                                    "text",
+                                    "plain",
+                                    StandardCharsets.UTF_8
+                            )
+                    )
+                    .body(
+                            mensaje.getBytes(
+                                    StandardCharsets.UTF_8
+                            )
+                    );
+        }
+
+        List<Auditoria> auditorias =
+                obtenerAuditorias(
+                        administradorLimpio,
+                        accionLimpia,
+                        fechaInicio,
+                        fechaFin
+                );
 
         StringBuilder csv = new StringBuilder();
 
-        /*
-         * BOM UTF-8 para que Excel reconozca correctamente
-         * letras con tilde y la letra ñ.
-         */
         csv.append('\uFEFF');
 
         csv.append("ID;");
@@ -105,7 +174,10 @@ public class AuditoriaController {
 
         for (Auditoria auditoria : auditorias) {
 
-            csv.append(auditoria.getIdAuditoria());
+            csv.append(
+                    auditoria.getIdAuditoria()
+            );
+
             csv.append(";");
 
             csv.append(
@@ -113,6 +185,7 @@ public class AuditoriaController {
                             auditoria.getNombreUsuario()
                     )
             );
+
             csv.append(";");
 
             csv.append(
@@ -120,6 +193,7 @@ public class AuditoriaController {
                             auditoria.getAccion()
                     )
             );
+
             csv.append(";");
 
             csv.append(
@@ -127,14 +201,16 @@ public class AuditoriaController {
                             auditoria.getDetalle()
                     )
             );
+
             csv.append(";");
 
-            csv.append(
-                    auditoria.getFechaHora() != null
-                            ? auditoria.getFechaHora()
-                            .format(formatoFecha)
-                            : ""
-            );
+            if (auditoria.getFechaHora() != null) {
+
+                csv.append(
+                        auditoria.getFechaHora()
+                                .format(formatoFecha)
+                );
+            }
 
             csv.append("\n");
         }
@@ -151,7 +227,9 @@ public class AuditoriaController {
                 );
 
         String nombreArchivo =
-                "auditoria_" + fechaArchivo + ".csv";
+                "auditoria_"
+                        + fechaArchivo
+                        + ".csv";
 
         return ResponseEntity.ok()
                 .header(
@@ -172,36 +250,37 @@ public class AuditoriaController {
 
     private List<Auditoria> obtenerAuditorias(
             String administrador,
-            String accion) {
+            String accion,
+            LocalDate fechaInicio,
+            LocalDate fechaFin) {
 
-        if (!administrador.isBlank()
-                && !accion.isBlank()) {
+        LocalDateTime fechaHoraInicio =
+                fechaInicio != null
+                        ? fechaInicio.atStartOfDay()
+                        : null;
 
-            return auditoriaRepository
-                    .findByNombreUsuarioContainingIgnoreCaseAndAccionContainingIgnoreCaseOrderByFechaHoraDescIdAuditoriaDesc(
-                            administrador,
-                            accion
-                    );
-        }
+        LocalDateTime fechaHoraFin =
+                fechaFin != null
+                        ? fechaFin
+                        .plusDays(1)
+                        .atStartOfDay()
+                        : null;
 
-        if (!administrador.isBlank()) {
+        return auditoriaRepository.buscarAuditorias(
+                administrador,
+                accion,
+                fechaHoraInicio,
+                fechaHoraFin
+        );
+    }
 
-            return auditoriaRepository
-                    .findByNombreUsuarioContainingIgnoreCaseOrderByFechaHoraDescIdAuditoriaDesc(
-                            administrador
-                    );
-        }
+    private boolean fechasInvalidas(
+            LocalDate fechaInicio,
+            LocalDate fechaFin) {
 
-        if (!accion.isBlank()) {
-
-            return auditoriaRepository
-                    .findByAccionContainingIgnoreCaseOrderByFechaHoraDescIdAuditoriaDesc(
-                            accion
-                    );
-        }
-
-        return auditoriaRepository
-                .findAllByOrderByFechaHoraDescIdAuditoriaDesc();
+        return fechaInicio != null
+                && fechaFin != null
+                && fechaInicio.isAfter(fechaFin);
     }
 
     private String limpiarTexto(String texto) {

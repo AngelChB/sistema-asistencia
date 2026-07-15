@@ -2,7 +2,10 @@ package com.asistencia.sistema.repository;
 
 import com.asistencia.sistema.model.Auditoria;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 public interface AuditoriaRepository
@@ -11,19 +14,42 @@ public interface AuditoriaRepository
     List<Auditoria>
     findAllByOrderByFechaHoraDescIdAuditoriaDesc();
 
-    List<Auditoria>
-    findByNombreUsuarioContainingIgnoreCaseOrderByFechaHoraDescIdAuditoriaDesc(
-            String nombreUsuario
-    );
+    @Query("""
+            SELECT auditoria
+            FROM Auditoria auditoria
+            WHERE (
+                :administrador = ''
+                OR LOWER(auditoria.nombreUsuario)
+                   LIKE LOWER(CONCAT('%', :administrador, '%'))
+            )
+            AND (
+                :accion = ''
+                OR LOWER(auditoria.accion)
+                   LIKE LOWER(CONCAT('%', :accion, '%'))
+            )
+            AND (
+                :fechaInicio IS NULL
+                OR auditoria.fechaHora >= :fechaInicio
+            )
+            AND (
+                :fechaFin IS NULL
+                OR auditoria.fechaHora < :fechaFin
+            )
+            ORDER BY
+                auditoria.fechaHora DESC,
+                auditoria.idAuditoria DESC
+            """)
+    List<Auditoria> buscarAuditorias(
+            @Param("administrador")
+            String administrador,
 
-    List<Auditoria>
-    findByAccionContainingIgnoreCaseOrderByFechaHoraDescIdAuditoriaDesc(
-            String accion
-    );
+            @Param("accion")
+            String accion,
 
-    List<Auditoria>
-    findByNombreUsuarioContainingIgnoreCaseAndAccionContainingIgnoreCaseOrderByFechaHoraDescIdAuditoriaDesc(
-            String nombreUsuario,
-            String accion
+            @Param("fechaInicio")
+            LocalDateTime fechaInicio,
+
+            @Param("fechaFin")
+            LocalDateTime fechaFin
     );
 }
