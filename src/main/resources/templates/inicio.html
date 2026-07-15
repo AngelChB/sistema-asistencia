@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org">
 
 <head>
     <meta charset="UTF-8">
@@ -27,6 +28,13 @@
             color: white;
         }
 
+        .encabezado-contenido {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
         .encabezado h1 {
             margin: 0;
             font-size: 28px;
@@ -35,6 +43,60 @@
         .encabezado p {
             margin: 8px 0 0;
             color: #cfd8dc;
+        }
+
+        .acciones-usuario {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .usuario-sesion {
+            text-align: right;
+            color: #cfd8dc;
+            font-size: 14px;
+        }
+
+        .usuario-sesion strong {
+            display: block;
+            margin-top: 4px;
+            color: white;
+            font-size: 16px;
+        }
+
+        .boton-cuenta {
+            padding: 10px 16px;
+            background-color: #1565c0;
+            color: white;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: bold;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .boton-cuenta:hover {
+            background-color: #0d47a1;
+        }
+
+        .cerrar-sesion {
+            margin: 0;
+        }
+
+        .boton-salir {
+            padding: 10px 16px;
+            background-color: #c62828;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .boton-salir:hover {
+            background-color: #b71c1c;
         }
 
         .contenedor {
@@ -213,13 +275,38 @@
             font-size: 14px;
         }
 
+        @media (max-width: 1050px) {
+            .encabezado-contenido {
+                align-items: flex-start;
+            }
+
+            .acciones-usuario {
+                flex-wrap: wrap;
+                justify-content: flex-end;
+            }
+        }
+
         @media (max-width: 950px) {
             .resumen-general,
             .resumen-asistencias,
             .modulos {
                 grid-template-columns: repeat(2, 1fr);
             }
+
+            .encabezado-contenido {
+                flex-direction: column;
+            }
+
+            .acciones-usuario {
+                width: 100%;
+                justify-content: flex-start;
+            }
+
+            .usuario-sesion {
+                text-align: left;
+            }
         }
+
         @media (max-width: 600px) {
             .resumen-general,
             .resumen-asistencias,
@@ -230,64 +317,19 @@
             .contenedor {
                 width: 94%;
             }
-            .encabezado-contenido {
-                flex-direction: column;
-                align-items: flex-start;
-            }
 
             .acciones-usuario {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .boton-cuenta,
+            .boton-salir {
+                display: block;
                 width: 100%;
-                justify-content: space-between;
-            }
-
-            .usuario-sesion {
-                text-align: left;
+                text-align: center;
             }
         }
-        .encabezado-contenido {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 20px;
-        }
-
-        .cerrar-sesion {
-            margin: 0;
-        }
-
-        .boton-salir {
-            padding: 10px 16px;
-            background-color: #c62828;
-            color: white;
-            border: none;
-            border-radius: 6px;
-            font-size: 14px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-
-        .boton-salir:hover {
-            background-color: #b71c1c;
-        }
-        .acciones-usuario {
-            display: flex;
-            align-items: center;
-            gap: 18px;
-        }
-
-        .usuario-sesion {
-            text-align: right;
-            color: #cfd8dc;
-            font-size: 14px;
-        }
-
-        .usuario-sesion strong {
-            display: block;
-            margin-top: 4px;
-            color: white;
-            font-size: 16px;
-        }
-
     </style>
 </head>
 
@@ -319,6 +361,11 @@
 
             </div>
 
+            <a class="boton-cuenta"
+               th:href="@{/cuenta/cambiar-contrasena}">
+                Cambiar contraseña
+            </a>
+
             <form class="cerrar-sesion"
                   th:action="@{/logout}"
                   method="post">
@@ -341,11 +388,13 @@
     <section class="seccion">
 
         <div class="fecha">
+
             Fecha actual:
 
             <strong th:text="${fechaActual}">
                 2026-07-14
             </strong>
+
         </div>
 
         <div class="resumen-general">
@@ -451,23 +500,23 @@
         <div class="modulos">
 
             <a class="modulo"
-               th:href="@{/asistencias}">
+               th:href="@{/areas}">
 
-                <h3>Asistencias</h3>
+                <h3>Áreas</h3>
 
                 <p>
-                    Registra y consulta asistencias, tardanzas y faltas.
+                    Registra, modifica y administra las áreas de trabajo.
                 </p>
 
             </a>
 
             <a class="modulo"
-               th:href="@{/marcacion}">
+               th:href="@{/horarios}">
 
-                <h3>Marcación por DNI</h3>
+                <h3>Horarios</h3>
 
                 <p>
-                    Permite que los empleados registren su entrada y salida con su DNI.
+                    Configura las horas de entrada, salida y tolerancia.
                 </p>
 
             </a>
@@ -495,6 +544,17 @@
             </a>
 
             <a class="modulo"
+               th:href="@{/marcacion}">
+
+                <h3>Marcación por DNI</h3>
+
+                <p>
+                    Permite registrar la entrada y salida utilizando el DNI.
+                </p>
+
+            </a>
+
+            <a class="modulo"
                th:href="@{/reportes/mensual}">
 
                 <h3>Reportes</h3>
@@ -514,6 +574,11 @@
         <h2>Acciones rápidas</h2>
 
         <div class="acciones-rapidas">
+
+            <a class="boton"
+               th:href="@{/areas/nueva}">
+                Registrar área
+            </a>
 
             <a class="boton"
                th:href="@{/empleados/nuevo}">
