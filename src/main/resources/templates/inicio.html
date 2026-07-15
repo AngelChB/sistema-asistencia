@@ -234,6 +234,10 @@
             color: #1565c0;
         }
 
+        .modulo.auditoria h3 {
+            color: #6a1b9a;
+        }
+
         .modulo p {
             margin-bottom: 0;
             color: #546e7a;
@@ -265,6 +269,14 @@
 
         .boton.verde:hover {
             background-color: #1b5e20;
+        }
+
+        .boton.morado {
+            background-color: #6a1b9a;
+        }
+
+        .boton.morado:hover {
+            background-color: #4a148c;
         }
 
         .pie {
@@ -576,6 +588,17 @@
 
             </a>
 
+            <a class="modulo auditoria"
+               th:href="@{/auditorias}">
+
+                <h3>Auditoría</h3>
+
+                <p>
+                    Consulta el historial de acciones realizadas por los administradores.
+                </p>
+
+            </a>
+
         </div>
 
     </section>
@@ -624,6 +647,11 @@
             <a class="boton"
                th:href="@{/usuarios/nuevo}">
                 Nuevo administrador
+            </a>
+
+            <a class="boton morado"
+               th:href="@{/auditorias}">
+                Ver auditoría
             </a>
 
         </div>
