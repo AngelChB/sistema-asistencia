@@ -32,6 +32,17 @@ public class UsuarioController {
             Model model,
             Principal principal) {
 
+        Usuario usuarioConectado = null;
+
+        if (principal != null) {
+
+            usuarioConectado = usuarioRepository
+                    .findByNombreUsuarioIgnoreCaseAndActivoTrue(
+                            principal.getName().trim()
+                    )
+                    .orElse(null);
+        }
+
         model.addAttribute(
                 "usuarios",
                 usuarioRepository.findAllByOrderByNombreUsuarioAsc()
@@ -48,10 +59,10 @@ public class UsuarioController {
         );
 
         model.addAttribute(
-                "usuarioActual",
-                principal != null
-                        ? principal.getName()
-                        : ""
+                "idUsuarioActual",
+                usuarioConectado != null
+                        ? usuarioConectado.getIdUsuario()
+                        : null
         );
 
         return "usuarios/lista";
@@ -242,6 +253,146 @@ public class UsuarioController {
                 estaActivo
                         ? "El administrador fue desactivado correctamente"
                         : "El administrador fue activado correctamente"
+        );
+
+        return "redirect:/usuarios";
+    }
+
+    @GetMapping("/usuarios/restablecer-contrasena/{id}")
+    public String mostrarRestablecerContrasena(
+            @PathVariable Long id,
+            Principal principal,
+            Model model,
+            RedirectAttributes redirectAttributes) {
+
+        Usuario usuario = usuarioRepository
+                .findById(id)
+                .orElse(null);
+
+        if (usuario == null) {
+
+            redirectAttributes.addFlashAttribute(
+                    "mensajeError",
+                    "El usuario seleccionado no existe"
+            );
+
+            return "redirect:/usuarios";
+        }
+
+        boolean esUsuarioActual =
+                principal != null
+                        && usuario.getNombreUsuario()
+                        .equalsIgnoreCase(principal.getName());
+
+        if (esUsuarioActual) {
+
+            redirectAttributes.addFlashAttribute(
+                    "mensajeError",
+                    "Para tu propia cuenta utiliza la opción Cambiar contraseña"
+            );
+
+            return "redirect:/usuarios";
+        }
+
+        model.addAttribute("usuario", usuario);
+
+        return "usuarios/restablecer-contrasena";
+    }
+
+    @PostMapping("/usuarios/restablecer-contrasena/{id}")
+    public String restablecerContrasena(
+            @PathVariable Long id,
+
+            @RequestParam(required = false)
+            String nuevaContrasena,
+
+            @RequestParam(required = false)
+            String confirmarContrasena,
+
+            Principal principal,
+            RedirectAttributes redirectAttributes) {
+
+        Usuario usuario = usuarioRepository
+                .findById(id)
+                .orElse(null);
+
+        if (usuario == null) {
+
+            redirectAttributes.addFlashAttribute(
+                    "mensajeError",
+                    "El usuario seleccionado no existe"
+            );
+
+            return "redirect:/usuarios";
+        }
+
+        boolean esUsuarioActual =
+                principal != null
+                        && usuario.getNombreUsuario()
+                        .equalsIgnoreCase(principal.getName());
+
+        if (esUsuarioActual) {
+
+            redirectAttributes.addFlashAttribute(
+                    "mensajeError",
+                    "No puedes restablecer tu contraseña desde esta opción"
+            );
+
+            return "redirect:/usuarios";
+        }
+
+        if (nuevaContrasena == null
+                || nuevaContrasena.isBlank()) {
+
+            redirectAttributes.addFlashAttribute(
+                    "mensajeError",
+                    "La nueva contraseña es obligatoria"
+            );
+
+            return "redirect:/usuarios/restablecer-contrasena/" + id;
+        }
+
+        if (nuevaContrasena.length() < 8) {
+
+            redirectAttributes.addFlashAttribute(
+                    "mensajeError",
+                    "La nueva contraseña debe tener como mínimo 8 caracteres"
+            );
+
+            return "redirect:/usuarios/restablecer-contrasena/" + id;
+        }
+
+        if (nuevaContrasena.length() > 100) {
+
+            redirectAttributes.addFlashAttribute(
+                    "mensajeError",
+                    "La nueva contraseña no puede superar 100 caracteres"
+            );
+
+            return "redirect:/usuarios/restablecer-contrasena/" + id;
+        }
+
+        if (!nuevaContrasena.equals(confirmarContrasena)) {
+
+            redirectAttributes.addFlashAttribute(
+                    "mensajeError",
+                    "La contraseña y su confirmación no coinciden"
+            );
+
+            return "redirect:/usuarios/restablecer-contrasena/" + id;
+        }
+
+        usuario.setContrasena(
+                passwordEncoder.encode(nuevaContrasena)
+        );
+
+        usuarioRepository.save(usuario);
+
+        redirectAttributes.addFlashAttribute(
+                "mensajeExito",
+                "La contraseña de "
+                        + usuario.getNombreUsuario()
+                        + " fue restablecida correctamente"
         );
 
         return "redirect:/usuarios";

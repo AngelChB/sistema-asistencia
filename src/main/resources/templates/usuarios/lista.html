@@ -24,7 +24,7 @@
 
         .contenedor {
             width: 92%;
-            max-width: 1050px;
+            max-width: 1150px;
             margin: 40px auto;
             padding: 30px;
             background-color: white;
@@ -65,14 +65,24 @@
             background-color: #0d47a1;
         }
 
-        .mensaje-exito {
+        .mensaje-exito,
+        .mensaje-error {
             margin-top: 20px;
             padding: 14px;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+
+        .mensaje-exito {
             color: #1b5e20;
             background-color: #e8f5e9;
             border: 1px solid #a5d6a7;
-            border-radius: 6px;
-            font-weight: bold;
+        }
+
+        .mensaje-error {
+            color: #b71c1c;
+            background-color: #ffebee;
+            border: 1px solid #ef9a9a;
         }
 
         .resumen {
@@ -104,7 +114,7 @@
             font-size: 28px;
         }
 
-        .mensaje {
+        .mensaje-vacio {
             margin-top: 25px;
             padding: 15px;
             background-color: #fff3cd;
@@ -119,7 +129,7 @@
 
         table {
             width: 100%;
-            min-width: 650px;
+            min-width: 900px;
             margin-top: 25px;
             border-collapse: collapse;
         }
@@ -159,6 +169,77 @@
             background-color: #ffebee;
         }
 
+        .cuenta-actual {
+            display: inline-block;
+            margin-left: 7px;
+            padding: 4px 8px;
+            color: #0d47a1;
+            background-color: #e3f2fd;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .acciones-tabla {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .formulario-estado {
+            margin: 0;
+        }
+
+        .boton-restablecer {
+            display: inline-block;
+            padding: 8px 13px;
+            color: white;
+            background-color: #ef6c00;
+            border-radius: 5px;
+            font-size: 13px;
+            font-weight: bold;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .boton-restablecer:hover {
+            background-color: #e65100;
+        }
+
+        .boton-activar,
+        .boton-desactivar {
+            padding: 8px 13px;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .boton-activar {
+            background-color: #2e7d32;
+        }
+
+        .boton-activar:hover {
+            background-color: #1b5e20;
+        }
+
+        .boton-desactivar {
+            background-color: #c62828;
+        }
+
+        .boton-desactivar:hover {
+            background-color: #b71c1c;
+        }
+
+        .sin-accion {
+            color: #78909c;
+            font-size: 13px;
+            font-style: italic;
+        }
+
         .volver {
             display: inline-block;
             margin-top: 25px;
@@ -177,8 +258,8 @@
             }
 
             .encabezado {
-                align-items: stretch;
                 flex-direction: column;
+                align-items: stretch;
             }
 
             .boton-nuevo {
@@ -219,7 +300,13 @@
     <div class="mensaje-exito"
          th:if="${mensajeExito}"
          th:text="${mensajeExito}">
-        Usuario registrado correctamente.
+        Operación realizada correctamente.
+    </div>
+
+    <div class="mensaje-error"
+         th:if="${mensajeError}"
+         th:text="${mensajeError}">
+        No se pudo realizar la operación.
     </div>
 
     <div class="resumen">
@@ -246,11 +333,9 @@
 
     </div>
 
-    <div class="mensaje"
+    <div class="mensaje-vacio"
          th:if="${#lists.isEmpty(usuarios)}">
-
         No existen usuarios administradores registrados.
-
     </div>
 
     <div class="tabla-contenedor"
@@ -265,6 +350,7 @@
                 <th>Nombre de usuario</th>
                 <th>Rol</th>
                 <th>Estado</th>
+                <th>Acciones</th>
             </tr>
 
             </thead>
@@ -277,8 +363,18 @@
                     1
                 </td>
 
-                <td th:text="${usuario.nombreUsuario}">
-                    admin
+                <td>
+
+                    <span th:text="${usuario.nombreUsuario}">
+                        admin
+                    </span>
+
+                    <span class="cuenta-actual"
+                          th:if="${idUsuarioActual != null
+                                and usuario.idUsuario == idUsuarioActual}">
+                        Usa la opción Cambiar contraseña
+                    </span>
+
                 </td>
 
                 <td th:text="${usuario.rol}">
@@ -296,6 +392,47 @@
                                 : 'Inactivo'}">
                         Activo
                     </span>
+
+                </td>
+
+                <td>
+
+                    <span class="sin-accion"
+                          th:if="${idUsuarioActual != null
+                                and usuario.idUsuario == idUsuarioActual}">
+                        Usa la opción Cambiar contraseña
+                    </span>
+
+                    <div class="acciones-tabla"
+                         th:unless="${idUsuarioActual != null
+                                and usuario.idUsuario eq idUsuarioActual}">
+
+                        <a class="boton-restablecer"
+                           th:href="@{/usuarios/restablecer-contrasena/{id}(
+                            id=${usuario.idUsuario}
+                       )}">
+                            Restablecer contraseña
+                        </a>
+
+                        <form class="formulario-estado"
+                              th:action="@{/usuarios/cambiar-estado/{id}(
+                            id=${usuario.idUsuario}
+                      )}"
+                              method="post">
+
+                            <button type="submit"
+                                    th:class="${usuario.activo
+                                    ? 'boton-desactivar'
+                                    : 'boton-activar'}"
+                                    th:text="${usuario.activo
+                    ? 'Desactivar'
+                    : 'Activar'}">
+                                Desactivar
+                            </button>
+
+                        </form>
+
+                    </div>
 
                 </td>
 
