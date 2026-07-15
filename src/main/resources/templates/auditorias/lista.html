@@ -116,13 +116,45 @@
         }
 
         .boton-buscar,
-        .boton-limpiar {
+        .boton-limpiar,
+        .boton-csv {
             display: inline-block;
             padding: 11px 18px;
             border-radius: 6px;
             font-size: 15px;
             font-weight: bold;
             text-decoration: none;
+        }
+
+        .boton-buscar {
+            color: white;
+            background-color: #1565c0;
+            border: none;
+            cursor: pointer;
+        }
+
+        .boton-buscar:hover {
+            background-color: #0d47a1;
+        }
+
+        .boton-limpiar {
+            color: #263238;
+            background-color: #eceff1;
+            border: 1px solid #cfd8dc;
+        }
+
+        .boton-limpiar:hover {
+            background-color: #cfd8dc;
+        }
+
+        .boton-csv {
+            color: white;
+            background-color: #2e7d32;
+            border: 1px solid #2e7d32;
+        }
+
+        .boton-csv:hover {
+            background-color: #1b5e20;
         }
 
         .boton-buscar {
@@ -269,7 +301,8 @@
             }
 
             .boton-buscar,
-            .boton-limpiar {
+            .boton-limpiar,
+            .boton-csv {
                 width: 100%;
                 text-align: center;
             }
@@ -380,6 +413,14 @@
                 <a class="boton-limpiar"
                    th:href="@{/auditorias}">
                     Limpiar filtros
+                </a>
+
+                <a class="boton-csv"
+                   th:href="@{/auditorias/csv(
+                    administrador=${administradorFiltro},
+                    accion=${accionFiltro}
+                )}">
+                    Descargar CSV
                 </a>
 
             </div>
