@@ -1,14 +1,432 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
 <head>
     <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
     <title>Sistema de asistencia</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f8;
+            color: #263238;
+        }
+
+        .encabezado {
+            padding: 25px 5%;
+            background-color: #263238;
+            color: white;
+        }
+
+        .encabezado h1 {
+            margin: 0;
+            font-size: 28px;
+        }
+
+        .encabezado p {
+            margin: 8px 0 0;
+            color: #cfd8dc;
+        }
+
+        .contenedor {
+            width: 92%;
+            max-width: 1300px;
+            margin: 35px auto;
+        }
+
+        .seccion {
+            margin-bottom: 35px;
+        }
+
+        .seccion h2 {
+            margin-bottom: 18px;
+        }
+
+        .fecha {
+            display: inline-block;
+            padding: 9px 14px;
+            background-color: white;
+            border-radius: 6px;
+            box-shadow: 0 2px 7px rgba(0, 0, 0, 0.08);
+        }
+
+        .resumen-general {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(180px, 1fr));
+            gap: 18px;
+            margin-top: 20px;
+        }
+
+        .tarjeta {
+            padding: 22px;
+            background-color: white;
+            border-radius: 9px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            border-left: 6px solid #607d8b;
+        }
+
+        .tarjeta span {
+            display: block;
+            margin-bottom: 10px;
+            color: #546e7a;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .tarjeta strong {
+            font-size: 32px;
+            color: #263238;
+        }
+
+        .tarjeta.empleados {
+            border-left-color: #1565c0;
+        }
+
+        .tarjeta.areas {
+            border-left-color: #6a1b9a;
+        }
+
+        .tarjeta.horarios {
+            border-left-color: #00838f;
+        }
+
+        .tarjeta.asistencias {
+            border-left-color: #2e7d32;
+        }
+
+        .resumen-asistencias {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(160px, 1fr));
+            gap: 18px;
+        }
+
+        .estado {
+            padding: 20px;
+            background-color: white;
+            border-radius: 9px;
+            text-align: center;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+        }
+
+        .estado span {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: bold;
+            color: #455a64;
+        }
+
+        .estado strong {
+            font-size: 28px;
+        }
+
+        .presente {
+            border-top: 5px solid #2e7d32;
+        }
+
+        .tardanza {
+            border-top: 5px solid #ef6c00;
+        }
+
+        .falta {
+            border-top: 5px solid #c62828;
+        }
+
+        .justificado {
+            border-top: 5px solid #1565c0;
+        }
+
+        .modulos {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(180px, 1fr));
+            gap: 18px;
+        }
+
+        .modulo {
+            display: block;
+            padding: 25px;
+            background-color: white;
+            border-radius: 9px;
+            text-decoration: none;
+            color: #263238;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .modulo:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.14);
+        }
+
+        .modulo h3 {
+            margin-top: 0;
+            margin-bottom: 10px;
+            color: #1565c0;
+        }
+
+        .modulo p {
+            margin-bottom: 0;
+            color: #546e7a;
+            line-height: 1.5;
+        }
+
+        .acciones-rapidas {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .boton {
+            display: inline-block;
+            padding: 11px 17px;
+            background-color: #1565c0;
+            color: white;
+            border-radius: 6px;
+            text-decoration: none;
+        }
+
+        .boton:hover {
+            background-color: #0d47a1;
+        }
+
+        .boton.verde {
+            background-color: #2e7d32;
+        }
+
+        .boton.verde:hover {
+            background-color: #1b5e20;
+        }
+
+        .pie {
+            margin-top: 40px;
+            padding: 20px;
+            text-align: center;
+            color: #607d8b;
+            font-size: 14px;
+        }
+
+        @media (max-width: 950px) {
+            .resumen-general,
+            .resumen-asistencias,
+            .modulos {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 600px) {
+            .resumen-general,
+            .resumen-asistencias,
+            .modulos {
+                grid-template-columns: 1fr;
+            }
+
+            .contenedor {
+                width: 94%;
+            }
+        }
+    </style>
 </head>
+
 <body>
 
-<h1>Sistema de asistencia laboral</h1>
+<header class="encabezado">
 
-<p>Mi primera aplicación con Spring Boot y Thymeleaf.</p>
+    <h1>Sistema de asistencia laboral</h1>
+
+    <p>
+        Panel de administración y control de empleados
+    </p>
+
+</header>
+
+<main class="contenedor">
+
+    <section class="seccion">
+
+        <div class="fecha">
+            Fecha actual:
+            <strong th:text="${fechaActual}">
+                2026-07-14
+            </strong>
+        </div>
+
+        <div class="resumen-general">
+
+            <div class="tarjeta empleados">
+                <span>Empleados activos</span>
+
+                <strong th:text="${empleadosActivos}">
+                    0
+                </strong>
+            </div>
+
+            <div class="tarjeta areas">
+                <span>Áreas activas</span>
+
+                <strong th:text="${areasActivas}">
+                    0
+                </strong>
+            </div>
+
+            <div class="tarjeta horarios">
+                <span>Horarios activos</span>
+
+                <strong th:text="${horariosActivos}">
+                    0
+                </strong>
+            </div>
+
+            <div class="tarjeta asistencias">
+                <span>Asistencias registradas hoy</span>
+
+                <strong th:text="${asistenciasHoy}">
+                    0
+                </strong>
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="seccion">
+
+        <h2>Resumen de asistencias de hoy</h2>
+
+        <div class="resumen-asistencias">
+
+            <div class="estado presente">
+                <span>Presentes</span>
+
+                <strong th:text="${presentesHoy}">
+                    0
+                </strong>
+            </div>
+
+            <div class="estado tardanza">
+                <span>Tardanzas</span>
+
+                <strong th:text="${tardanzasHoy}">
+                    0
+                </strong>
+            </div>
+
+            <div class="estado falta">
+                <span>Faltas</span>
+
+                <strong th:text="${faltasHoy}">
+                    0
+                </strong>
+            </div>
+
+            <div class="estado justificado">
+                <span>Justificados</span>
+
+                <strong th:text="${justificadosHoy}">
+                    0
+                </strong>
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="seccion">
+
+        <h2>Módulos del sistema</h2>
+
+        <div class="modulos">
+
+            <a class="modulo"
+               th:href="@{/areas}">
+
+                <h3>Áreas</h3>
+
+                <p>
+                    Registra, modifica y administra las áreas de trabajo.
+                </p>
+
+            </a>
+
+            <a class="modulo"
+               th:href="@{/horarios}">
+
+                <h3>Horarios</h3>
+
+                <p>
+                    Configura las horas de entrada, salida y tolerancia.
+                </p>
+
+            </a>
+
+            <a class="modulo"
+               th:href="@{/empleados}">
+
+                <h3>Empleados</h3>
+
+                <p>
+                    Administra empleados, áreas y horarios asignados.
+                </p>
+
+            </a>
+
+            <a class="modulo"
+               th:href="@{/asistencias}">
+
+                <h3>Asistencias</h3>
+
+                <p>
+                    Registra y consulta asistencias, tardanzas y faltas.
+                </p>
+
+            </a>
+
+        </div>
+
+    </section>
+
+    <section class="seccion">
+
+        <h2>Acciones rápidas</h2>
+
+        <div class="acciones-rapidas">
+
+            <a class="boton"
+               th:href="@{/empleados/nuevo}">
+                Registrar empleado
+            </a>
+
+            <a class="boton"
+               th:href="@{/horarios/nuevo}">
+                Registrar horario
+            </a>
+
+            <a class="boton verde"
+               th:href="@{/asistencias/nueva}">
+                Registrar asistencia
+            </a>
+
+            <a class="boton"
+               th:href="@{/asistencias(fecha=${fechaActual})}">
+                Ver asistencias de hoy
+            </a>
+
+        </div>
+
+    </section>
+
+</main>
+
+<footer class="pie">
+    Sistema de asistencia laboral
+</footer>
 
 </body>
 </html>
