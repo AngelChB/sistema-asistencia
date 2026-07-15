@@ -254,6 +254,7 @@
         .fecha {
             white-space: nowrap;
         }
+
         .paginacion {
             display: flex;
             justify-content: center;
@@ -327,6 +328,7 @@
                 flex-direction: column;
                 align-items: stretch;
             }
+
             .paginacion {
                 flex-direction: column;
                 align-items: stretch;
@@ -435,6 +437,26 @@
                     <option value="CONTRASEÑA CAMBIADA"
                             th:selected="${accionFiltro == 'CONTRASEÑA CAMBIADA'}">
                         Contraseña cambiada
+                    </option>
+
+                    <option value="EMPLEADO CREADO"
+                            th:selected="${accionFiltro == 'EMPLEADO CREADO'}">
+                        Empleado creado
+                    </option>
+
+                    <option value="EMPLEADO ACTUALIZADO"
+                            th:selected="${accionFiltro == 'EMPLEADO ACTUALIZADO'}">
+                        Empleado actualizado
+                    </option>
+
+                    <option value="EMPLEADO ACTIVADO"
+                            th:selected="${accionFiltro == 'EMPLEADO ACTIVADO'}">
+                        Empleado activado
+                    </option>
+
+                    <option value="EMPLEADO DESACTIVADO"
+                            th:selected="${accionFiltro == 'EMPLEADO DESACTIVADO'}">
+                        Empleado desactivado
                     </option>
 
                 </select>
@@ -553,7 +575,7 @@
 
                     <span class="accion"
                           th:text="${auditoria.accion}">
-                        USUARIO CREADO
+                        EMPLEADO CREADO
                     </span>
 
                 </td>
@@ -585,35 +607,38 @@
         <a class="boton-pagina"
            th:if="${tieneAnterior}"
            th:href="@{/auditorias(
-            administrador=${administradorFiltro},
-            accion=${accionFiltro},
-            fechaInicio=${fechaInicioFiltro},
-            fechaFin=${fechaFinFiltro},
-            pagina=${paginaActual - 1}
-       )}">
+                administrador=${administradorFiltro},
+                accion=${accionFiltro},
+                fechaInicio=${fechaInicioFiltro},
+                fechaFin=${fechaFinFiltro},
+                pagina=${paginaActual - 1}
+           )}">
             ← Anterior
         </a>
 
         <span class="informacion-pagina">
-        Página
-        <strong th:text="${paginaActual + 1}">
-            1
-        </strong>
-        de
-        <strong th:text="${totalPaginas}">
-            1
-        </strong>
-    </span>
+            Página
+
+            <strong th:text="${paginaActual + 1}">
+                1
+            </strong>
+
+            de
+
+            <strong th:text="${totalPaginas}">
+                1
+            </strong>
+        </span>
 
         <a class="boton-pagina"
            th:if="${tieneSiguiente}"
            th:href="@{/auditorias(
-            administrador=${administradorFiltro},
-            accion=${accionFiltro},
-            fechaInicio=${fechaInicioFiltro},
-            fechaFin=${fechaFinFiltro},
-            pagina=${paginaActual + 1}
-       )}">
+                administrador=${administradorFiltro},
+                accion=${accionFiltro},
+                fechaInicio=${fechaInicioFiltro},
+                fechaFin=${fechaFinFiltro},
+                pagina=${paginaActual + 1}
+           )}">
             Siguiente →
         </a>
 
