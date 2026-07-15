@@ -2,7 +2,6 @@ package com.asistencia.sistema.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.web.SecurityFilterChain;
 
@@ -16,8 +15,9 @@ public class SeguridadConfig {
         http
                 .authorizeHttpRequests(autorizacion -> autorizacion
 
-                        // La marcación debe funcionar sin iniciar sesión.
+                        // Rutas públicas
                         .requestMatchers(
+                                "/login",
                                 "/marcacion",
                                 "/marcacion/**",
                                 "/error",
@@ -28,21 +28,27 @@ public class SeguridadConfig {
                         )
                         .permitAll()
 
-                        // El resto del sistema requiere administrador.
+                        // Todo lo demás requiere iniciar sesión
                         .anyRequest()
                         .hasRole("ADMIN")
                 )
 
-                // Por ahora utilizaremos la pantalla de login de Spring.
                 .formLogin(formulario -> formulario
+                        .loginPage("/login")
+                        .loginProcessingUrl("/login")
                         .defaultSuccessUrl("/", true)
+                        .failureUrl("/login?error")
+                        .permitAll()
                 )
 
                 .logout(cerrarSesion -> cerrarSesion
+                        .logoutUrl("/logout")
                         .logoutSuccessUrl("/login?logout")
-                )
-
-                .httpBasic(Customizer.withDefaults());
+                        .invalidateHttpSession(true)
+                        .clearAuthentication(true)
+                        .deleteCookies("JSESSIONID")
+                        .permitAll()
+                );
 
         return http.build();
     }
