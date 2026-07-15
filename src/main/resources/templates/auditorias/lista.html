@@ -64,6 +64,88 @@
             background-color: #0d47a1;
         }
 
+        .filtros {
+            margin-top: 25px;
+            padding: 20px;
+            background-color: #f5f7f9;
+            border: 1px solid #dfe4e8;
+            border-radius: 8px;
+        }
+
+        .filtros h2 {
+            margin-top: 0;
+            margin-bottom: 18px;
+            font-size: 20px;
+        }
+
+        .filtros-formulario {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(220px, 1fr));
+            gap: 15px;
+        }
+
+        .campo label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: bold;
+        }
+
+        .campo input,
+        .campo select {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #b0bec5;
+            border-radius: 6px;
+            background-color: white;
+            font-size: 15px;
+        }
+
+        .campo input:focus,
+        .campo select:focus {
+            border-color: #1565c0;
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(21, 101, 192, 0.15);
+        }
+
+        .acciones-filtro {
+            display: flex;
+            align-items: end;
+            flex-wrap: wrap;
+            gap: 10px;
+            grid-column: 1 / -1;
+        }
+
+        .boton-buscar,
+        .boton-limpiar {
+            display: inline-block;
+            padding: 11px 18px;
+            border-radius: 6px;
+            font-size: 15px;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .boton-buscar {
+            color: white;
+            background-color: #1565c0;
+            border: none;
+            cursor: pointer;
+        }
+
+        .boton-buscar:hover {
+            background-color: #0d47a1;
+        }
+
+        .boton-limpiar {
+            color: #263238;
+            background-color: #eceff1;
+            border: 1px solid #cfd8dc;
+        }
+
+        .boton-limpiar:hover {
+            background-color: #cfd8dc;
+        }
+
         .resumen {
             display: grid;
             grid-template-columns: minmax(200px, 320px);
@@ -106,7 +188,7 @@
 
         table {
             width: 100%;
-            min-width: 900px;
+            min-width: 950px;
             border-collapse: collapse;
         }
 
@@ -143,7 +225,7 @@
         }
 
         .detalle {
-            min-width: 280px;
+            min-width: 300px;
             line-height: 1.4;
         }
 
@@ -162,7 +244,7 @@
             text-decoration: underline;
         }
 
-        @media (max-width: 600px) {
+        @media (max-width: 700px) {
             .contenedor {
                 width: 96%;
                 padding: 20px;
@@ -174,6 +256,20 @@
             }
 
             .boton-panel {
+                width: 100%;
+                text-align: center;
+            }
+
+            .filtros-formulario {
+                grid-template-columns: 1fr;
+            }
+
+            .acciones-filtro {
+                grid-column: auto;
+            }
+
+            .boton-buscar,
+            .boton-limpiar {
                 width: 100%;
                 text-align: center;
             }
@@ -208,11 +304,95 @@
 
     </div>
 
+    <section class="filtros">
+
+        <h2>Buscar registros</h2>
+
+        <form class="filtros-formulario"
+              th:action="@{/auditorias}"
+              method="get">
+
+            <div class="campo">
+
+                <label for="administrador">
+                    Administrador
+                </label>
+
+                <input id="administrador"
+                       type="text"
+                       name="administrador"
+                       maxlength="50"
+                       placeholder="Ejemplo: admin"
+                       th:value="${administradorFiltro}">
+
+            </div>
+
+            <div class="campo">
+
+                <label for="accion">
+                    Tipo de acción
+                </label>
+
+                <select id="accion"
+                        name="accion">
+
+                    <option value=""
+                            th:selected="${accionFiltro == ''}">
+                        Todas las acciones
+                    </option>
+
+                    <option value="USUARIO CREADO"
+                            th:selected="${accionFiltro == 'USUARIO CREADO'}">
+                        Usuario creado
+                    </option>
+
+                    <option value="USUARIO ACTIVADO"
+                            th:selected="${accionFiltro == 'USUARIO ACTIVADO'}">
+                        Usuario activado
+                    </option>
+
+                    <option value="USUARIO DESACTIVADO"
+                            th:selected="${accionFiltro == 'USUARIO DESACTIVADO'}">
+                        Usuario desactivado
+                    </option>
+
+                    <option value="CONTRASEÑA RESTABLECIDA"
+                            th:selected="${accionFiltro == 'CONTRASEÑA RESTABLECIDA'}">
+                        Contraseña restablecida
+                    </option>
+
+                    <option value="CONTRASEÑA CAMBIADA"
+                            th:selected="${accionFiltro == 'CONTRASEÑA CAMBIADA'}">
+                        Contraseña cambiada
+                    </option>
+
+                </select>
+
+            </div>
+
+            <div class="acciones-filtro">
+
+                <button class="boton-buscar"
+                        type="submit">
+                    Buscar
+                </button>
+
+                <a class="boton-limpiar"
+                   th:href="@{/auditorias}">
+                    Limpiar filtros
+                </a>
+
+            </div>
+
+        </form>
+
+    </section>
+
     <div class="resumen">
 
         <div class="tarjeta">
 
-            <span>Total de registros</span>
+            <span>Registros encontrados</span>
 
             <strong th:text="${totalAuditorias}">
                 0
@@ -224,7 +404,7 @@
 
     <div class="mensaje-vacio"
          th:if="${#lists.isEmpty(auditorias)}">
-        Todavía no existen acciones registradas en la auditoría.
+        No se encontraron registros de auditoría con los filtros seleccionados.
     </div>
 
     <div class="tabla-contenedor"
@@ -260,7 +440,7 @@
 
                     <span class="accion"
                           th:text="${auditoria.accion}">
-                        ACCIÓN
+                        USUARIO CREADO
                     </span>
 
                 </td>
@@ -272,9 +452,9 @@
 
                 <td class="fecha"
                     th:text="${#temporals.format(
-                    auditoria.fechaHora,
-                    'dd/MM/yyyy HH:mm:ss'
-                )}">
+                        auditoria.fechaHora,
+                        'dd/MM/yyyy HH:mm:ss'
+                    )}">
                     15/07/2026 19:30:00
                 </td>
 
