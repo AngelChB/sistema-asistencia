@@ -2,6 +2,7 @@ package com.asistencia.sistema.controller;
 
 import com.asistencia.sistema.model.Usuario;
 import com.asistencia.sistema.repository.UsuarioRepository;
+import com.asistencia.sistema.service.AuditoriaService;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -16,13 +17,16 @@ public class CuentaController {
 
     private final UsuarioRepository usuarioRepository;
     private final PasswordEncoder passwordEncoder;
+    private final AuditoriaService auditoriaService;
 
     public CuentaController(
             UsuarioRepository usuarioRepository,
-            PasswordEncoder passwordEncoder) {
+            PasswordEncoder passwordEncoder,
+            AuditoriaService auditoriaService) {
 
         this.usuarioRepository = usuarioRepository;
         this.passwordEncoder = passwordEncoder;
+        this.auditoriaService = auditoriaService;
     }
 
     @GetMapping("/cuenta/cambiar-contrasena")
@@ -147,6 +151,14 @@ public class CuentaController {
         );
 
         usuarioRepository.save(usuario);
+
+        auditoriaService.registrar(
+                principal.getName(),
+                "CONTRASEÑA CAMBIADA",
+                "El administrador "
+                        + usuario.getNombreUsuario()
+                        + " cambió la contraseña de su propia cuenta"
+        );
 
         redirectAttributes.addFlashAttribute(
                 "mensajeExito",
