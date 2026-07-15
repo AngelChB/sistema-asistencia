@@ -18,4 +18,6 @@ public interface HorarioRepository
             String nombre,
             Long idHorario
     );
+
+    long countByActivoTrue();
 }

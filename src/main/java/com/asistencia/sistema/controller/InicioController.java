@@ -1,13 +1,98 @@
 package com.asistencia.sistema.controller;
 
+import com.asistencia.sistema.model.EstadoAsistencia;
+import com.asistencia.sistema.repository.AreaRepository;
+import com.asistencia.sistema.repository.AsistenciaRepository;
+import com.asistencia.sistema.repository.EmpleadoRepository;
+import com.asistencia.sistema.repository.HorarioRepository;
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+
+import java.time.LocalDate;
 
 @Controller
 public class InicioController {
 
+    private final EmpleadoRepository empleadoRepository;
+    private final AreaRepository areaRepository;
+    private final HorarioRepository horarioRepository;
+    private final AsistenciaRepository asistenciaRepository;
+
+    public InicioController(
+            EmpleadoRepository empleadoRepository,
+            AreaRepository areaRepository,
+            HorarioRepository horarioRepository,
+            AsistenciaRepository asistenciaRepository) {
+
+        this.empleadoRepository = empleadoRepository;
+        this.areaRepository = areaRepository;
+        this.horarioRepository = horarioRepository;
+        this.asistenciaRepository = asistenciaRepository;
+    }
+
     @GetMapping("/")
-    public String mostrarInicio() {
+    public String mostrarInicio(Model model) {
+
+        LocalDate fechaActual = LocalDate.now();
+
+        model.addAttribute(
+                "fechaActual",
+                fechaActual
+        );
+
+        model.addAttribute(
+                "empleadosActivos",
+                empleadoRepository.countByActivoTrue()
+        );
+
+        model.addAttribute(
+                "areasActivas",
+                areaRepository.countByActivoTrue()
+        );
+
+        model.addAttribute(
+                "horariosActivos",
+                horarioRepository.countByActivoTrue()
+        );
+
+        model.addAttribute(
+                "asistenciasHoy",
+                asistenciaRepository.countByFecha(fechaActual)
+        );
+
+        model.addAttribute(
+                "presentesHoy",
+                asistenciaRepository.countByFechaAndEstado(
+                        fechaActual,
+                        EstadoAsistencia.PRESENTE
+                )
+        );
+
+        model.addAttribute(
+                "tardanzasHoy",
+                asistenciaRepository.countByFechaAndEstado(
+                        fechaActual,
+                        EstadoAsistencia.TARDANZA
+                )
+        );
+
+        model.addAttribute(
+                "faltasHoy",
+                asistenciaRepository.countByFechaAndEstado(
+                        fechaActual,
+                        EstadoAsistencia.FALTA
+                )
+        );
+
+        model.addAttribute(
+                "justificadosHoy",
+                asistenciaRepository.countByFechaAndEstado(
+                        fechaActual,
+                        EstadoAsistencia.JUSTIFICADO
+                )
+        );
+
         return "inicio";
     }
 }

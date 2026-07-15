@@ -1,6 +1,7 @@
 package com.asistencia.sistema.repository;
 
 import com.asistencia.sistema.model.Asistencia;
+import com.asistencia.sistema.model.EstadoAsistencia;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.time.LocalDate;
@@ -33,5 +34,12 @@ public interface AsistenciaRepository
             Long idEmpleado,
             LocalDate fecha,
             Long idAsistencia
+    );
+
+    long countByFecha(LocalDate fecha);
+
+    long countByFechaAndEstado(
+            LocalDate fecha,
+            EstadoAsistencia estado
     );
 }

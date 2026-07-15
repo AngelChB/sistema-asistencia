@@ -25,4 +25,6 @@ public interface EmpleadoRepository
     List<Empleado> findByActivoTrueOrderByApellidosAscNombresAsc();
 
     List<Empleado> findAllByOrderByApellidosAscNombresAsc();
+
+    long countByActivoTrue();
 }
