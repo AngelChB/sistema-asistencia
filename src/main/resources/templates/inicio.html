@@ -220,7 +220,6 @@
                 grid-template-columns: repeat(2, 1fr);
             }
         }
-
         @media (max-width: 600px) {
             .resumen-general,
             .resumen-asistencias,
@@ -232,6 +231,32 @@
                 width: 94%;
             }
         }
+        .encabezado-contenido {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .cerrar-sesion {
+            margin: 0;
+        }
+
+        .boton-salir {
+            padding: 10px 16px;
+            background-color: #c62828;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .boton-salir:hover {
+            background-color: #b71c1c;
+        }
+
     </style>
 </head>
 
@@ -239,11 +264,30 @@
 
 <header class="encabezado">
 
-    <h1>Sistema de asistencia laboral</h1>
+    <div class="encabezado-contenido">
 
-    <p>
-        Panel de administración y control de empleados
-    </p>
+        <div>
+
+            <h1>Sistema de asistencia laboral</h1>
+
+            <p>
+                Panel de administración y control de empleados
+            </p>
+
+        </div>
+
+        <form class="cerrar-sesion"
+              th:action="@{/logout}"
+              method="post">
+
+            <button class="boton-salir"
+                    type="submit">
+                Cerrar sesión
+            </button>
+
+        </form>
+
+    </div>
 
 </header>
 
@@ -362,23 +406,23 @@
         <div class="modulos">
 
             <a class="modulo"
-               th:href="@{/areas}">
+               th:href="@{/asistencias}">
 
-                <h3>Áreas</h3>
+                <h3>Asistencias</h3>
 
                 <p>
-                    Registra, modifica y administra las áreas de trabajo.
+                    Registra y consulta asistencias, tardanzas y faltas.
                 </p>
 
             </a>
 
             <a class="modulo"
-               th:href="@{/horarios}">
+               th:href="@{/marcacion}">
 
-                <h3>Horarios</h3>
+                <h3>Marcación por DNI</h3>
 
                 <p>
-                    Configura las horas de entrada, salida y tolerancia.
+                    Permite que los empleados registren su entrada y salida con su DNI.
                 </p>
 
             </a>
@@ -437,8 +481,13 @@
             </a>
 
             <a class="boton verde"
+               th:href="@{/marcacion}">
+                Abrir marcación por DNI
+            </a>
+
+            <a class="boton"
                th:href="@{/asistencias/nueva}">
-                Registrar asistencia
+                Registrar asistencia manual
             </a>
 
             <a class="boton"
