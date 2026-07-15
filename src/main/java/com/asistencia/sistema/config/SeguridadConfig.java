@@ -3,10 +3,19 @@ package com.asistencia.sistema.config;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.crypto.factory.PasswordEncoderFactories;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
 public class SeguridadConfig {
+
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+
+        return PasswordEncoderFactories
+                .createDelegatingPasswordEncoder();
+    }
 
     @Bean
     public SecurityFilterChain seguridad(
@@ -15,7 +24,6 @@ public class SeguridadConfig {
         http
                 .authorizeHttpRequests(autorizacion -> autorizacion
 
-                        // Rutas públicas
                         .requestMatchers(
                                 "/login",
                                 "/marcacion",
@@ -28,7 +36,6 @@ public class SeguridadConfig {
                         )
                         .permitAll()
 
-                        // Todo lo demás requiere iniciar sesión
                         .anyRequest()
                         .hasRole("ADMIN")
                 )

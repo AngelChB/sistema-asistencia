@@ -230,6 +230,19 @@
             .contenedor {
                 width: 94%;
             }
+            .encabezado-contenido {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .acciones-usuario {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .usuario-sesion {
+                text-align: left;
+            }
         }
         .encabezado-contenido {
             display: flex;
@@ -256,6 +269,24 @@
         .boton-salir:hover {
             background-color: #b71c1c;
         }
+        .acciones-usuario {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .usuario-sesion {
+            text-align: right;
+            color: #cfd8dc;
+            font-size: 14px;
+        }
+
+        .usuario-sesion strong {
+            display: block;
+            margin-top: 4px;
+            color: white;
+            font-size: 16px;
+        }
 
     </style>
 </head>
@@ -276,16 +307,30 @@
 
         </div>
 
-        <form class="cerrar-sesion"
-              th:action="@{/logout}"
-              method="post">
+        <div class="acciones-usuario">
 
-            <button class="boton-salir"
-                    type="submit">
-                Cerrar sesión
-            </button>
+            <div class="usuario-sesion">
 
-        </form>
+                Sesión iniciada como:
+
+                <strong th:text="${usuarioActual}">
+                    admin
+                </strong>
+
+            </div>
+
+            <form class="cerrar-sesion"
+                  th:action="@{/logout}"
+                  method="post">
+
+                <button class="boton-salir"
+                        type="submit">
+                    Cerrar sesión
+                </button>
+
+            </form>
+
+        </div>
 
     </div>
 

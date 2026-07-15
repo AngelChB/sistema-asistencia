@@ -9,6 +9,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
+import java.security.Principal;
 import java.time.LocalDate;
 
 @Controller
@@ -32,13 +33,22 @@ public class InicioController {
     }
 
     @GetMapping("/")
-    public String mostrarInicio(Model model) {
+    public String mostrarInicio(
+            Model model,
+            Principal principal) {
 
         LocalDate fechaActual = LocalDate.now();
 
         model.addAttribute(
                 "fechaActual",
                 fechaActual
+        );
+
+        model.addAttribute(
+                "usuarioActual",
+                principal != null
+                        ? principal.getName()
+                        : "Sin sesión"
         );
 
         model.addAttribute(
