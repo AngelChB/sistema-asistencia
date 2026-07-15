@@ -499,6 +499,21 @@
                         Horario desactivado
                     </option>
 
+                    <option value="ASISTENCIA REGISTRADA"
+                            th:selected="${accionFiltro == 'ASISTENCIA REGISTRADA'}">
+                        Asistencia registrada
+                    </option>
+
+                    <option value="ASISTENCIA ACTUALIZADA"
+                            th:selected="${accionFiltro == 'ASISTENCIA ACTUALIZADA'}">
+                        Asistencia actualizada
+                    </option>
+
+                    <option value="ASISTENCIA ELIMINADA"
+                            th:selected="${accionFiltro == 'ASISTENCIA ELIMINADA'}">
+                        Asistencia eliminada
+                    </option>
+
                 </select>
 
             </div>
