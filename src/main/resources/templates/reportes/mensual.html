@@ -211,6 +211,18 @@
                 grid-template-columns: 1fr;
             }
         }
+        .descargar {
+            display: inline-block;
+            padding: 11px 18px;
+            background-color: #2e7d32;
+            color: white;
+            border-radius: 5px;
+            text-decoration: none;
+        }
+
+        .descargar:hover {
+            background-color: #1b5e20;
+        }
     </style>
 </head>
 
@@ -277,6 +289,17 @@
                 type="submit">
             Generar reporte
         </button>
+
+        <a class="descargar"
+           th:href="${idEmpleadoSeleccionado != null
+        ? '/reportes/mensual/csv?mes='
+          + mesSeleccionado
+          + '&idEmpleado='
+          + idEmpleadoSeleccionado
+        : '/reportes/mensual/csv?mes='
+          + mesSeleccionado}">
+            Descargar CSV
+        </a>
 
         <a class="limpiar"
            th:href="@{/reportes/mensual}">
