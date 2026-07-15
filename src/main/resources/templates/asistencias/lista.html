@@ -125,10 +125,12 @@
             font-weight: bold;
         }
 
-        .filtros input {
+        .filtros input,
+        .filtros select {
             padding: 9px;
             border: 1px solid #cccccc;
             border-radius: 5px;
+            background-color: white;
         }
 
         .buscar {
@@ -223,13 +225,38 @@
           method="get">
 
         <label for="fechaFiltro">
-            Filtrar por fecha
+            Fecha
         </label>
 
         <input id="fechaFiltro"
                type="date"
                name="fecha"
                th:value="${fechaFiltro}">
+
+        <label for="idEmpleadoFiltro">
+            Empleado
+        </label>
+
+        <select id="idEmpleadoFiltro"
+                name="idEmpleado">
+
+            <option value="">
+                Todos los empleados
+            </option>
+
+            <option th:each="empleado : ${empleadosFiltro}"
+                    th:value="${empleado.idEmpleado}"
+                    th:text="${empleado.apellidos
+                        + ', '
+                        + empleado.nombres
+                        + ' - DNI: '
+                        + empleado.dni}"
+                    th:selected="${idEmpleadoFiltro != null
+                        and empleado.idEmpleado == idEmpleadoFiltro}">
+                Empleado
+            </option>
+
+        </select>
 
         <button class="buscar"
                 type="submit">
@@ -238,7 +265,7 @@
 
         <a class="limpiar"
            th:href="@{/asistencias}">
-            Limpiar filtro
+            Limpiar filtros
         </a>
 
     </form>

@@ -15,6 +15,15 @@ public interface AsistenciaRepository
             LocalDate fecha
     );
 
+    List<Asistencia> findByEmpleado_IdEmpleadoOrderByFechaDescIdAsistenciaDesc(
+            Long idEmpleado
+    );
+
+    List<Asistencia> findByEmpleado_IdEmpleadoAndFechaOrderByIdAsistenciaDesc(
+            Long idEmpleado,
+            LocalDate fecha
+    );
+
     boolean existsByEmpleado_IdEmpleadoAndFecha(
             Long idEmpleado,
             LocalDate fecha

@@ -38,45 +38,58 @@ public class AsistenciaController {
             @RequestParam(required = false)
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
             LocalDate fecha,
+
+            @RequestParam(required = false)
+            Long idEmpleado,
+
             Model model) {
 
         List<Asistencia> asistencias;
 
-        if (fecha == null) {
+        if (fecha != null && idEmpleado != null) {
 
-            asistencias =
-                    asistenciaRepository
-                            .findAllByOrderByFechaDescIdAsistenciaDesc();
+            asistencias = asistenciaRepository
+                    .findByEmpleado_IdEmpleadoAndFechaOrderByIdAsistenciaDesc(
+                            idEmpleado,
+                            fecha
+                    );
+
+        } else if (fecha != null) {
+
+            asistencias = asistenciaRepository
+                    .findByFechaOrderByIdAsistenciaDesc(fecha);
+
+        } else if (idEmpleado != null) {
+
+            asistencias = asistenciaRepository
+                    .findByEmpleado_IdEmpleadoOrderByFechaDescIdAsistenciaDesc(
+                            idEmpleado
+                    );
 
         } else {
 
-            asistencias =
-                    asistenciaRepository
-                            .findByFechaOrderByIdAsistenciaDesc(fecha);
+            asistencias = asistenciaRepository
+                    .findAllByOrderByFechaDescIdAsistenciaDesc();
         }
 
         long presentes = asistencias.stream()
                 .filter(asistencia ->
-                        asistencia.getEstado()
-                                == EstadoAsistencia.PRESENTE)
+                        asistencia.getEstado() == EstadoAsistencia.PRESENTE)
                 .count();
 
         long tardanzas = asistencias.stream()
                 .filter(asistencia ->
-                        asistencia.getEstado()
-                                == EstadoAsistencia.TARDANZA)
+                        asistencia.getEstado() == EstadoAsistencia.TARDANZA)
                 .count();
 
         long faltas = asistencias.stream()
                 .filter(asistencia ->
-                        asistencia.getEstado()
-                                == EstadoAsistencia.FALTA)
+                        asistencia.getEstado() == EstadoAsistencia.FALTA)
                 .count();
 
         long justificados = asistencias.stream()
                 .filter(asistencia ->
-                        asistencia.getEstado()
-                                == EstadoAsistencia.JUSTIFICADO)
+                        asistencia.getEstado() == EstadoAsistencia.JUSTIFICADO)
                 .count();
 
         model.addAttribute(
@@ -87,6 +100,16 @@ public class AsistenciaController {
         model.addAttribute(
                 "fechaFiltro",
                 fecha
+        );
+
+        model.addAttribute(
+                "idEmpleadoFiltro",
+                idEmpleado
+        );
+
+        model.addAttribute(
+                "empleadosFiltro",
+                empleadoRepository.findAllByOrderByApellidosAscNombresAsc()
         );
 
         model.addAttribute(
