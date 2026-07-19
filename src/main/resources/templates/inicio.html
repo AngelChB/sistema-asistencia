@@ -474,6 +474,22 @@
             font-size: 14px;
         }
 
+        .boton-registrar-asistencia {
+            display: inline-block;
+            padding: 9px 13px;
+            color: white;
+            background-color: #1565c0;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: bold;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .boton-registrar-asistencia:hover {
+            background-color: #0d47a1;
+        }
+
         @media (max-width: 1050px) {
             .encabezado-contenido {
                 align-items: flex-start;
@@ -538,6 +554,16 @@
                 width: 100%;
                 text-align: center;
             }
+
+            .mensaje-exito {
+                margin-bottom: 25px;
+                padding: 15px 18px;
+                color: #1b5e20;
+                background-color: #e8f5e9;
+                border: 1px solid #a5d6a7;
+                border-radius: 7px;
+                font-weight: bold;
+            }
         }
     </style>
 </head>
@@ -593,6 +619,12 @@
 </header>
 
 <main class="contenedor">
+
+    <div class="mensaje-exito"
+         th:if="${mensajeExito}"
+         th:text="${mensajeExito}">
+        La asistencia fue registrada correctamente.
+    </div>
 
     <section class="seccion">
 
@@ -751,6 +783,7 @@
                     <th>Área</th>
                     <th>Horario</th>
                     <th>Estado</th>
+                    <th>Acción</th>
                 </tr>
 
                 </thead>
@@ -758,6 +791,18 @@
                 <tbody>
 
                 <tr th:each="empleado : ${listaEmpleadosPendientesHoy}">
+
+                    <td>
+
+                        <a class="boton-registrar-asistencia"
+                           th:href="@{/asistencias/nueva(
+                            idEmpleado=${empleado.idEmpleado},
+                            origen='panel'
+                       )}">
+                            Registrar asistencia
+                        </a>
+
+                    </td>
 
                     <td class="nombre-pendiente"
                         th:text="${empleado.apellidos + ', ' + empleado.nombres}">

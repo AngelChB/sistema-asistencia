@@ -128,6 +128,10 @@
         <input type="hidden"
                th:field="*{idAsistencia}">
 
+        <input type="hidden"
+               name="origen"
+               th:value="${origen}">
+
         <label for="idEmpleado">
             Empleado
         </label>
@@ -256,7 +260,9 @@
         </button>
 
         <a class="cancelar"
-           th:href="@{/asistencias}">
+           th:href="${origen == 'panel'
+        ? '/'
+        : '/asistencias'}">
             Cancelar
         </a>
 

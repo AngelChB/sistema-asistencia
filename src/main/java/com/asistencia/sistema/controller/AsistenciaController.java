@@ -16,12 +16,13 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-
 import java.security.Principal;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
 
 @Controller
 public class AsistenciaController {
@@ -64,7 +65,9 @@ public class AsistenciaController {
         } else if (fecha != null) {
 
             asistencias = asistenciaRepository
-                    .findByFechaOrderByIdAsistenciaDesc(fecha);
+                    .findByFechaOrderByIdAsistenciaDesc(
+                            fecha
+                    );
 
         } else if (idEmpleado != null) {
 
@@ -153,9 +156,17 @@ public class AsistenciaController {
     }
 
     @GetMapping("/asistencias/nueva")
-    public String mostrarFormulario(Model model) {
+    public String mostrarFormulario(
+            @RequestParam(required = false)
+            Long idEmpleado,
 
-        Asistencia asistencia = new Asistencia();
+            @RequestParam(required = false)
+            String origen,
+
+            Model model) {
+
+        Asistencia asistencia =
+                new Asistencia();
 
         asistencia.setFecha(
                 LocalDate.now()
@@ -164,6 +175,30 @@ public class AsistenciaController {
         model.addAttribute(
                 "asistencia",
                 asistencia
+        );
+
+        if (idEmpleado != null) {
+
+            empleadoRepository
+                    .findById(idEmpleado)
+                    .filter(empleado ->
+                            Boolean.TRUE.equals(
+                                    empleado.getActivo()
+                            )
+                    )
+                    .ifPresent(empleado ->
+                            model.addAttribute(
+                                    "idEmpleadoSeleccionado",
+                                    empleado.getIdEmpleado()
+                            )
+                    );
+        }
+
+        model.addAttribute(
+                "origen",
+                "panel".equalsIgnoreCase(origen)
+                        ? "panel"
+                        : ""
         );
 
         cargarDatosFormulario(model);
@@ -176,11 +211,15 @@ public class AsistenciaController {
             @PathVariable Long id,
             Model model) {
 
-        Asistencia asistencia = asistenciaRepository
-                .findById(id)
-                .orElseThrow(() -> new IllegalArgumentException(
-                        "No existe una asistencia con el ID: " + id
-                ));
+        Asistencia asistencia =
+                asistenciaRepository
+                        .findById(id)
+                        .orElseThrow(() ->
+                                new IllegalArgumentException(
+                                        "No existe una asistencia con el ID: "
+                                                + id
+                                )
+                        );
 
         model.addAttribute(
                 "asistencia",
@@ -189,7 +228,9 @@ public class AsistenciaController {
 
         model.addAttribute(
                 "idEmpleadoSeleccionado",
-                asistencia.getEmpleado().getIdEmpleado()
+                asistencia
+                        .getEmpleado()
+                        .getIdEmpleado()
         );
 
         cargarDatosFormulario(model);
@@ -208,7 +249,11 @@ public class AsistenciaController {
             @RequestParam(required = false)
             Long idEmpleado,
 
+            @RequestParam(required = false)
+            String origen,
+
             Principal principal,
+            RedirectAttributes redirectAttributes,
             Model model) {
 
         boolean esNueva =
@@ -217,11 +262,16 @@ public class AsistenciaController {
         if (!esNueva) {
 
             asistenciaRepository
-                    .findById(asistencia.getIdAsistencia())
-                    .orElseThrow(() -> new IllegalArgumentException(
-                            "No existe una asistencia con el ID: "
-                                    + asistencia.getIdAsistencia()
-                    ));
+                    .findById(
+                            asistencia.getIdAsistencia()
+                    )
+                    .orElseThrow(() ->
+                            new IllegalArgumentException(
+                                    "No existe una asistencia con el ID: "
+                                            + asistencia
+                                            .getIdAsistencia()
+                            )
+                    );
         }
 
         Empleado empleado = null;
@@ -319,8 +369,11 @@ public class AsistenciaController {
 
         if (asistencia.getHoraEntrada() != null
                 && asistencia.getHoraSalida() != null
-                && !asistencia.getHoraSalida()
-                .isAfter(asistencia.getHoraEntrada())) {
+                && !asistencia
+                .getHoraSalida()
+                .isAfter(
+                        asistencia.getHoraEntrada()
+                )) {
 
             resultado.rejectValue(
                     "horaSalida",
@@ -331,20 +384,27 @@ public class AsistenciaController {
 
         if (empleado != null
                 && empleado.getHorario() != null
+                && empleado.getHorario().getHoraEntrada() != null
                 && asistencia.getHoraEntrada() != null
                 && (asistencia.getEstado()
                 == EstadoAsistencia.PRESENTE
                 || asistencia.getEstado()
                 == EstadoAsistencia.TARDANZA)) {
 
-            LocalTime horaLimite = empleado
-                    .getHorario()
-                    .getHoraEntrada()
-                    .plusMinutes(
-                            empleado
-                                    .getHorario()
-                                    .getToleranciaMinutos()
-                    );
+            int tolerancia =
+                    empleado
+                            .getHorario()
+                            .getToleranciaMinutos() == null
+                            ? 0
+                            : empleado
+                            .getHorario()
+                            .getToleranciaMinutos();
+
+            LocalTime horaLimite =
+                    empleado
+                            .getHorario()
+                            .getHoraEntrada()
+                            .plusMinutes(tolerancia);
 
             if (asistencia
                     .getHoraEntrada()
@@ -371,6 +431,13 @@ public class AsistenciaController {
                     idEmpleado
             );
 
+            model.addAttribute(
+                    "origen",
+                    "panel".equalsIgnoreCase(origen)
+                            ? "panel"
+                            : ""
+            );
+
             return "asistencias/formulario";
         }
 
@@ -386,7 +453,9 @@ public class AsistenciaController {
         asistencia.setEmpleado(empleado);
 
         Asistencia asistenciaGuardada =
-                asistenciaRepository.save(asistencia);
+                asistenciaRepository.save(
+                        asistencia
+                );
 
         if (esNueva) {
 
@@ -394,7 +463,8 @@ public class AsistenciaController {
                     obtenerUsuarioActual(principal),
                     "ASISTENCIA REGISTRADA",
                     "Se registró una asistencia con ID "
-                            + asistenciaGuardada.getIdAsistencia()
+                            + asistenciaGuardada
+                            .getIdAsistencia()
                             + ". "
                             + obtenerDescripcionAsistencia(
                             asistenciaGuardada
@@ -407,12 +477,23 @@ public class AsistenciaController {
                     obtenerUsuarioActual(principal),
                     "ASISTENCIA ACTUALIZADA",
                     "Se actualizó la asistencia con ID "
-                            + asistenciaGuardada.getIdAsistencia()
+                            + asistenciaGuardada
+                            .getIdAsistencia()
                             + ". "
                             + obtenerDescripcionAsistencia(
                             asistenciaGuardada
                     )
             );
+        }
+
+        if ("panel".equalsIgnoreCase(origen)) {
+
+            redirectAttributes.addFlashAttribute(
+                    "mensajeExito",
+                    "La asistencia fue registrada correctamente"
+            );
+
+            return "redirect:/";
         }
 
         return "redirect:/asistencias";
@@ -423,16 +504,24 @@ public class AsistenciaController {
             @PathVariable Long id,
             Principal principal) {
 
-        Asistencia asistencia = asistenciaRepository
-                .findById(id)
-                .orElseThrow(() -> new IllegalArgumentException(
-                        "No existe una asistencia con el ID: " + id
-                ));
+        Asistencia asistencia =
+                asistenciaRepository
+                        .findById(id)
+                        .orElseThrow(() ->
+                                new IllegalArgumentException(
+                                        "No existe una asistencia con el ID: "
+                                                + id
+                                )
+                        );
 
         String descripcion =
-                obtenerDescripcionAsistencia(asistencia);
+                obtenerDescripcionAsistencia(
+                        asistencia
+                );
 
-        asistenciaRepository.delete(asistencia);
+        asistenciaRepository.delete(
+                asistencia
+        );
 
         auditoriaService.registrar(
                 obtenerUsuarioActual(principal),
@@ -446,7 +535,8 @@ public class AsistenciaController {
         return "redirect:/asistencias";
     }
 
-    private void cargarDatosFormulario(Model model) {
+    private void cargarDatosFormulario(
+            Model model) {
 
         model.addAttribute(
                 "empleados",
@@ -479,11 +569,15 @@ public class AsistenciaController {
         StringBuilder descripcion =
                 new StringBuilder();
 
-        descripcion.append("Empleado: ");
+        descripcion.append(
+                "Empleado: "
+        );
 
         if (asistencia.getEmpleado() == null) {
 
-            descripcion.append("Sin empleado");
+            descripcion.append(
+                    "Sin empleado"
+            );
 
         } else {
 
@@ -497,7 +591,9 @@ public class AsistenciaController {
                     .getEmpleado()
                     .getIdEmpleado() != null) {
 
-                descripcion.append(" (ID ");
+                descripcion.append(
+                        " (ID "
+                );
 
                 descripcion.append(
                         asistencia
@@ -505,7 +601,9 @@ public class AsistenciaController {
                                 .getIdEmpleado()
                 );
 
-                descripcion.append(")");
+                descripcion.append(
+                        ")"
+                );
             }
         }
 
@@ -516,7 +614,9 @@ public class AsistenciaController {
                             "dd/MM/yyyy"
                     );
 
-            descripcion.append(", fecha: ");
+            descripcion.append(
+                    ", fecha: "
+            );
 
             descripcion.append(
                     asistencia
@@ -527,10 +627,14 @@ public class AsistenciaController {
 
         if (asistencia.getEstado() != null) {
 
-            descripcion.append(", estado: ");
+            descripcion.append(
+                    ", estado: "
+            );
 
             descripcion.append(
-                    asistencia.getEstado().name()
+                    asistencia
+                            .getEstado()
+                            .name()
             );
         }
 
@@ -541,7 +645,9 @@ public class AsistenciaController {
 
         if (asistencia.getHoraEntrada() != null) {
 
-            descripcion.append(", entrada: ");
+            descripcion.append(
+                    ", entrada: "
+            );
 
             descripcion.append(
                     asistencia
@@ -552,7 +658,9 @@ public class AsistenciaController {
 
         if (asistencia.getHoraSalida() != null) {
 
-            descripcion.append(", salida: ");
+            descripcion.append(
+                    ", salida: "
+            );
 
             descripcion.append(
                     asistencia
@@ -570,15 +678,20 @@ public class AsistenciaController {
         String nombres =
                 empleado.getNombres() == null
                         ? ""
-                        : empleado.getNombres().trim();
+                        : empleado
+                        .getNombres()
+                        .trim();
 
         String apellidos =
                 empleado.getApellidos() == null
                         ? ""
-                        : empleado.getApellidos().trim();
+                        : empleado
+                        .getApellidos()
+                        .trim();
 
         String nombreCompleto =
-                (nombres + " " + apellidos).trim();
+                (nombres + " " + apellidos)
+                        .trim();
 
         return nombreCompleto.isBlank()
                 ? "Empleado sin nombre"
