@@ -11,6 +11,7 @@ import jakarta.persistence.Table;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.PastOrPresent;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
@@ -30,42 +31,93 @@ public class Empleado {
             regexp = "\\d{8}",
             message = "El DNI debe contener exactamente 8 números"
     )
-    @Column(nullable = false, unique = true, length = 8)
+    @Column(
+            name = "dni",
+            nullable = false,
+            unique = true,
+            length = 8
+    )
     private String dni;
 
     @NotBlank(message = "Los nombres son obligatorios")
-    @Size(max = 100, message = "Los nombres no pueden superar los 100 caracteres")
-    @Column(nullable = false, length = 100)
+    @Size(
+            max = 100,
+            message = "Los nombres no pueden superar los 100 caracteres"
+    )
+    @Column(
+            name = "nombres",
+            nullable = false,
+            length = 100
+    )
     private String nombres;
 
     @NotBlank(message = "Los apellidos son obligatorios")
-    @Size(max = 100, message = "Los apellidos no pueden superar los 100 caracteres")
-    @Column(nullable = false, length = 100)
+    @Size(
+            max = 100,
+            message = "Los apellidos no pueden superar los 100 caracteres"
+    )
+    @Column(
+            name = "apellidos",
+            nullable = false,
+            length = 100
+    )
     private String apellidos;
 
     @NotBlank(message = "El correo es obligatorio")
     @Email(message = "Ingrese un correo válido")
-    @Size(max = 150, message = "El correo no puede superar los 150 caracteres")
-    @Column(nullable = false, unique = true, length = 150)
+    @Size(
+            max = 150,
+            message = "El correo no puede superar los 150 caracteres"
+    )
+    @Column(
+            name = "correo",
+            nullable = false,
+            unique = true,
+            length = 150
+    )
     private String correo;
 
-    @Size(max = 20, message = "El teléfono no puede superar los 20 caracteres")
-    @Column(length = 20)
+    @Size(
+            max = 20,
+            message = "El teléfono no puede superar los 20 caracteres"
+    )
+    @Column(
+            name = "telefono",
+            length = 20
+    )
     private String telefono;
 
     @NotNull(message = "La fecha de ingreso es obligatoria")
-    @Column(name = "fecha_ingreso", nullable = false)
+    @PastOrPresent(
+            message = "La fecha de ingreso no puede ser futura"
+    )
+    @Column(
+            name = "fecha_ingreso",
+            nullable = false
+    )
     private LocalDate fechaIngreso;
 
-    @Column(nullable = false)
+    @NotNull(message = "El estado del empleado es obligatorio")
+    @Column(
+            name = "activo",
+            nullable = false
+    )
     private Boolean activo = true;
 
-    @ManyToOne
-    @JoinColumn(name = "id_area", nullable = false)
+    @NotNull(message = "El área es obligatoria")
+    @ManyToOne(optional = false)
+    @JoinColumn(
+            name = "id_area",
+            nullable = false
+    )
     private Area area;
 
-    @ManyToOne
-    @JoinColumn(name = "id_horario")
+    @NotNull(message = "El horario es obligatorio")
+    @ManyToOne(optional = false)
+    @JoinColumn(
+            name = "id_horario",
+            nullable = false
+    )
     private Horario horario;
 
     public Empleado() {
@@ -142,9 +194,11 @@ public class Empleado {
     public void setArea(Area area) {
         this.area = area;
     }
+
     public Horario getHorario() {
         return horario;
     }
+
     public void setHorario(Horario horario) {
         this.horario = horario;
     }
