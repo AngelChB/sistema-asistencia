@@ -2,8 +2,10 @@ package com.asistencia.sistema.controller;
 
 import com.asistencia.sistema.model.Area;
 import com.asistencia.sistema.repository.AreaRepository;
+import com.asistencia.sistema.repository.EmpleadoRepository;
 import com.asistencia.sistema.service.AuditoriaService;
 import jakarta.validation.Valid;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -19,29 +21,35 @@ import java.security.Principal;
 public class AreaController {
 
     private final AreaRepository areaRepository;
+    private final EmpleadoRepository empleadoRepository;
     private final AuditoriaService auditoriaService;
 
     public AreaController(
             AreaRepository areaRepository,
+            EmpleadoRepository empleadoRepository,
             AuditoriaService auditoriaService) {
 
         this.areaRepository = areaRepository;
+        this.empleadoRepository = empleadoRepository;
         this.auditoriaService = auditoriaService;
     }
 
     @GetMapping("/areas")
-    public String listarAreas(Model model) {
+    public String listarAreas(
+            Model model) {
 
         model.addAttribute(
                 "areas",
-                areaRepository.findAll()
+                areaRepository
+                        .findAllByOrderByNombreAsc()
         );
 
         return "areas/lista";
     }
 
     @GetMapping("/areas/nueva")
-    public String mostrarFormulario(Model model) {
+    public String mostrarFormulario(
+            Model model) {
 
         model.addAttribute(
                 "area",
@@ -56,14 +64,15 @@ public class AreaController {
             @PathVariable Long id,
             Model model) {
 
-        Area area = areaRepository
-                .findById(id)
-                .orElseThrow(() ->
-                        new IllegalArgumentException(
-                                "No existe un área con el ID: "
-                                        + id
-                        )
-                );
+        Area area =
+                areaRepository
+                        .findById(id)
+                        .orElseThrow(() ->
+                                new IllegalArgumentException(
+                                        "No existe un área con el ID: "
+                                                + id
+                                )
+                        );
 
         model.addAttribute(
                 "area",
@@ -92,17 +101,28 @@ public class AreaController {
 
         if (!esNueva) {
 
-            areaAnterior = areaRepository
-                    .findById(
-                            area.getIdArea()
-                    )
-                    .orElseThrow(() ->
-                            new IllegalArgumentException(
-                                    "No existe un área con el ID: "
-                                            + area.getIdArea()
+            areaAnterior =
+                    areaRepository
+                            .findById(
+                                    area.getIdArea()
                             )
-                    );
+                            .orElseThrow(() ->
+                                    new IllegalArgumentException(
+                                            "No existe un área con el ID: "
+                                                    + area.getIdArea()
+                                    )
+                            );
         }
+
+        normalizarDatosArea(
+                area
+        );
+
+        validarNombreDuplicado(
+                area,
+                esNueva,
+                resultado
+        );
 
         if (resultado.hasErrors()) {
 
@@ -111,7 +131,9 @@ public class AreaController {
 
         if (esNueva) {
 
-            area.setActivo(true);
+            area.setActivo(
+                    true
+            );
 
         } else {
 
@@ -120,10 +142,29 @@ public class AreaController {
             );
         }
 
-        Area areaGuardada =
-                areaRepository.save(
-                        area
-                );
+        Area areaGuardada;
+
+        try {
+
+            /*
+             * saveAndFlush permite detectar inmediatamente
+             * una posible violación de la restricción única.
+             */
+            areaGuardada =
+                    areaRepository.saveAndFlush(
+                            area
+                    );
+
+        } catch (DataIntegrityViolationException excepcion) {
+
+            resultado.rejectValue(
+                    "nombre",
+                    "area.nombre.duplicado",
+                    "Ya existe un área registrada con este nombre"
+            );
+
+            return "areas/formulario";
+        }
 
         if (esNueva) {
 
@@ -167,26 +208,43 @@ public class AreaController {
             Principal principal,
             RedirectAttributes redirectAttributes) {
 
-        Area area = areaRepository
-                .findById(id)
-                .orElseThrow(() ->
-                        new IllegalArgumentException(
-                                "No existe un área con el ID: "
-                                        + id
-                        )
-                );
+        Area area =
+                areaRepository
+                        .findById(id)
+                        .orElseThrow(() ->
+                                new IllegalArgumentException(
+                                        "No existe un área con el ID: "
+                                                + id
+                                )
+                        );
 
         boolean estabaActiva =
                 Boolean.TRUE.equals(
                         area.getActivo()
                 );
 
+        /*
+         * No permite desactivar el área mientras tenga
+         * empleados activos asignados.
+         */
+        if (estabaActiva
+                && empleadoRepository
+                .existsByArea_IdAreaAndActivoTrue(id)) {
+
+            redirectAttributes.addFlashAttribute(
+                    "mensajeError",
+                    "No se puede desactivar el área porque tiene empleados activos asignados."
+            );
+
+            return "redirect:/areas";
+        }
+
         area.setActivo(
                 !estabaActiva
         );
 
         Area areaGuardada =
-                areaRepository.save(
+                areaRepository.saveAndFlush(
                         area
                 );
 
@@ -226,6 +284,88 @@ public class AreaController {
         return "redirect:/areas";
     }
 
+    private void validarNombreDuplicado(
+            Area area,
+            boolean esNueva,
+            BindingResult resultado) {
+
+        if (resultado.hasFieldErrors("nombre")) {
+            return;
+        }
+
+        if (area.getNombre() == null
+                || area.getNombre().isBlank()) {
+
+            resultado.rejectValue(
+                    "nombre",
+                    "area.nombre.obligatorio",
+                    "El nombre del área es obligatorio"
+            );
+
+            return;
+        }
+
+        boolean nombreDuplicado;
+
+        if (esNueva) {
+
+            nombreDuplicado =
+                    areaRepository
+                            .existsByNombreIgnoreCase(
+                                    area.getNombre()
+                            );
+
+        } else {
+
+            nombreDuplicado =
+                    areaRepository
+                            .existsByNombreIgnoreCaseAndIdAreaNot(
+                                    area.getNombre(),
+                                    area.getIdArea()
+                            );
+        }
+
+        if (nombreDuplicado) {
+
+            resultado.rejectValue(
+                    "nombre",
+                    "area.nombre.duplicado",
+                    "Ya existe un área registrada con este nombre"
+            );
+        }
+    }
+
+    private void normalizarDatosArea(
+            Area area) {
+
+        area.setNombre(
+                normalizarTexto(
+                        area.getNombre()
+                )
+        );
+
+        area.setDescripcion(
+                normalizarTexto(
+                        area.getDescripcion()
+                )
+        );
+    }
+
+    private String normalizarTexto(
+            String valor) {
+
+        if (valor == null) {
+            return null;
+        }
+
+        String valorLimpio =
+                valor.strip();
+
+        return valorLimpio.isBlank()
+                ? null
+                : valorLimpio;
+    }
+
     private String obtenerUsuarioActual(
             Principal principal) {
 
@@ -248,6 +388,6 @@ public class AreaController {
             return "Sin nombre";
         }
 
-        return area.getNombre().trim();
+        return area.getNombre().strip();
     }
 }
