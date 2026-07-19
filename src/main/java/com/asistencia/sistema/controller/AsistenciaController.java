@@ -337,6 +337,15 @@ public class AsistenciaController {
                         "empleado.sinHorario",
                         "El empleado no tiene un horario laboral asignado"
                 );
+
+            } else if (!Boolean.TRUE.equals(
+                    empleado.getHorario().getActivo())) {
+
+                resultado.rejectValue(
+                        "empleado",
+                        "empleado.horarioInactivo",
+                        "El horario asignado al empleado está inactivo"
+                );
             }
         }
 
@@ -390,29 +399,20 @@ public class AsistenciaController {
             }
         }
 
-        if (asistencia.getHoraEntrada() != null
-                && asistencia.getHoraSalida() != null
-                && !asistencia
-                .getHoraSalida()
-                .isAfter(
-                        asistencia.getHoraEntrada()
-                )) {
-
-            resultado.rejectValue(
-                    "horaSalida",
-                    "horaSalida.invalida",
-                    "La hora de salida debe ser posterior a la hora de entrada"
-            );
-        }
-
+        /*
+         * Calcula automáticamente si corresponde
+         * PRESENTE o TARDANZA.
+         */
         if (empleado != null
                 && empleado.getHorario() != null
                 && empleado.getHorario().getHoraEntrada() != null
                 && asistencia.getHoraEntrada() != null
-                && (asistencia.getEstado()
-                == EstadoAsistencia.PRESENTE
-                || asistencia.getEstado()
-                == EstadoAsistencia.TARDANZA)) {
+                && (
+                asistencia.getEstado()
+                        == EstadoAsistencia.PRESENTE
+                        || asistencia.getEstado()
+                        == EstadoAsistencia.TARDANZA
+        )) {
 
             int tolerancia =
                     empleado
@@ -464,6 +464,10 @@ public class AsistenciaController {
             return "asistencias/formulario";
         }
 
+        /*
+         * Las faltas y justificaciones no deben
+         * conservar horas de entrada o salida.
+         */
         if (asistencia.getEstado()
                 == EstadoAsistencia.FALTA
                 || asistencia.getEstado()
@@ -473,7 +477,9 @@ public class AsistenciaController {
             asistencia.setHoraSalida(null);
         }
 
-        asistencia.setEmpleado(empleado);
+        asistencia.setEmpleado(
+                empleado
+        );
 
         Asistencia asistenciaGuardada =
                 asistenciaRepository.save(

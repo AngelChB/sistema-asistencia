@@ -36,7 +36,10 @@ public class Asistencia {
     @Column(name = "id_asistencia")
     private Long idAsistencia;
 
-    @NotNull(message = "El empleado es obligatorio")
+    /*
+     * El empleado se valida y asigna desde AsistenciaController
+     * utilizando el parámetro idEmpleado.
+     */
     @ManyToOne(optional = false)
     @JoinColumn(
             name = "id_empleado",
@@ -81,9 +84,19 @@ public class Asistencia {
     }
 
     @AssertTrue(
-            message = "La hora de salida requiere una hora de entrada válida"
+            message = "La hora de salida debe ser posterior a la hora de entrada"
     )
     public boolean isHorarioMarcacionValido() {
+
+        /*
+         * Las faltas y justificaciones no utilizan horas.
+         * El controlador las limpiará antes de guardar.
+         */
+        if (estado == EstadoAsistencia.FALTA
+                || estado == EstadoAsistencia.JUSTIFICADO) {
+
+            return true;
+        }
 
         if (horaSalida == null) {
             return true;
