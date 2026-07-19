@@ -11,9 +11,11 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
 import jakarta.validation.constraints.PastOrPresent;
+import jakarta.validation.constraints.Size;
+
 import java.time.LocalDate;
 import java.time.LocalTime;
 
@@ -34,13 +36,20 @@ public class Asistencia {
     @Column(name = "id_asistencia")
     private Long idAsistencia;
 
-    @ManyToOne
-    @JoinColumn(name = "id_empleado", nullable = false)
+    @NotNull(message = "El empleado es obligatorio")
+    @ManyToOne(optional = false)
+    @JoinColumn(
+            name = "id_empleado",
+            nullable = false
+    )
     private Empleado empleado;
 
     @NotNull(message = "La fecha es obligatoria")
     @PastOrPresent(message = "La fecha no puede ser futura")
-    @Column(nullable = false)
+    @Column(
+            name = "fecha",
+            nullable = false
+    )
     private LocalDate fecha;
 
     @Column(name = "hora_entrada")
@@ -51,17 +60,40 @@ public class Asistencia {
 
     @NotNull(message = "El estado es obligatorio")
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20)
+    @Column(
+            name = "estado",
+            nullable = false,
+            length = 20
+    )
     private EstadoAsistencia estado;
 
     @Size(
             max = 250,
             message = "La observación no puede superar los 250 caracteres"
     )
-    @Column(length = 250)
+    @Column(
+            name = "observacion",
+            length = 250
+    )
     private String observacion;
 
     public Asistencia() {
+    }
+
+    @AssertTrue(
+            message = "La hora de salida requiere una hora de entrada válida"
+    )
+    public boolean isHorarioMarcacionValido() {
+
+        if (horaSalida == null) {
+            return true;
+        }
+
+        if (horaEntrada == null) {
+            return false;
+        }
+
+        return horaSalida.isAfter(horaEntrada);
     }
 
     public Long getIdAsistencia() {
