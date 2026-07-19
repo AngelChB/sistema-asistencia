@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org">
 
 <head>
     <meta charset="UTF-8">
@@ -11,17 +12,17 @@
 
     <style>
         body {
+            margin: 0;
             font-family: Arial, sans-serif;
             background-color: #f4f6f8;
-            margin: 0;
         }
 
         .contenedor {
             width: 94%;
             max-width: 1450px;
             margin: 40px auto;
-            background-color: white;
             padding: 30px;
+            background-color: white;
             border-radius: 10px;
             box-shadow: 0 3px 12px rgba(0, 0, 0, 0.10);
             box-sizing: border-box;
@@ -32,6 +33,17 @@
             color: #263238;
         }
 
+        .mensaje-exito {
+            margin-top: 20px;
+            margin-bottom: 20px;
+            padding: 15px 18px;
+            color: #1b5e20;
+            background-color: #e8f5e9;
+            border: 1px solid #a5d6a7;
+            border-radius: 7px;
+            font-weight: bold;
+        }
+
         .tabla-contenedor {
             width: 100%;
             overflow-x: auto;
@@ -40,21 +52,21 @@
         table {
             width: 100%;
             min-width: 1250px;
-            border-collapse: collapse;
             margin-top: 25px;
+            border-collapse: collapse;
         }
 
         th,
         td {
-            border: 1px solid #dddddd;
             padding: 11px;
+            border: 1px solid #dddddd;
             text-align: left;
             vertical-align: middle;
         }
 
         th {
-            background-color: #263238;
             color: white;
+            background-color: #263238;
             white-space: nowrap;
         }
 
@@ -73,10 +85,10 @@
             display: inline-block;
             margin-top: 10px;
             padding: 10px 16px;
-            background-color: #1565c0;
             color: white;
-            text-decoration: none;
+            background-color: #1565c0;
             border-radius: 5px;
+            text-decoration: none;
         }
 
         .boton-nuevo:hover {
@@ -112,18 +124,38 @@
             text-decoration: underline;
         }
 
+        .formulario-estado {
+            display: inline;
+        }
+
         .estado {
             margin-left: 8px;
             padding: 7px 11px;
+            color: white;
+            background-color: #546e7a;
             border: none;
             border-radius: 4px;
-            background-color: #546e7a;
-            color: white;
             cursor: pointer;
         }
 
         .estado:hover {
             background-color: #37474f;
+        }
+
+        .estado.activar {
+            background-color: #2e7d32;
+        }
+
+        .estado.activar:hover {
+            background-color: #1b5e20;
+        }
+
+        .estado.desactivar {
+            background-color: #c62828;
+        }
+
+        .estado.desactivar:hover {
+            background-color: #b71c1c;
         }
 
         .volver {
@@ -135,6 +167,13 @@
 
         .volver:hover {
             text-decoration: underline;
+        }
+
+        @media (max-width: 700px) {
+            .contenedor {
+                width: 96%;
+                padding: 20px;
+            }
         }
     </style>
 </head>
@@ -148,6 +187,12 @@
     <p>
         Listado de empleados registrados en el sistema.
     </p>
+
+    <div class="mensaje-exito"
+         th:if="${mensajeExito}"
+         th:text="${mensajeExito}">
+        La operación fue realizada correctamente.
+    </div>
 
     <a class="boton-nuevo"
        th:href="@{/empleados/nuevo}">
@@ -165,6 +210,7 @@
         <table>
 
             <thead>
+
             <tr>
                 <th>ID</th>
                 <th>DNI</th>
@@ -178,6 +224,7 @@
                 <th>Estado</th>
                 <th>Acciones</th>
             </tr>
+
             </thead>
 
             <tbody>
@@ -212,6 +259,7 @@
                 </td>
 
                 <td>
+
                     <span th:if="${empleado.area != null}"
                           th:text="${empleado.area.nombre}">
                         Sistemas
@@ -220,9 +268,11 @@
                     <span th:unless="${empleado.area != null}">
                         Sin área
                     </span>
+
                 </td>
 
                 <td>
+
                     <span th:if="${empleado.horario != null}"
                           th:text="${empleado.horario.nombre
                                   + ' | '
@@ -236,6 +286,7 @@
                           th:unless="${empleado.horario != null}">
                         Sin horario
                     </span>
+
                 </td>
 
                 <td th:text="${empleado.fechaIngreso}">
@@ -243,6 +294,7 @@
                 </td>
 
                 <td>
+
                     <span class="activo"
                           th:if="${empleado.activo}">
                         Activo
@@ -252,6 +304,7 @@
                           th:unless="${empleado.activo}">
                         Inactivo
                     </span>
+
                 </td>
 
                 <td class="acciones">
@@ -262,16 +315,20 @@
                         Editar
                     </a>
 
-                    <form th:action="@{/empleados/cambiar-estado/{id}
-                                     (id=${empleado.idEmpleado})}"
+                    <form class="formulario-estado"
+                          th:action="@{/empleados/cambiar-estado/{id}
+               (id=${empleado.idEmpleado})}"
                           method="post"
-                          style="display: inline;">
+                          onsubmit="return confirm('¿Está seguro de cambiar el estado de este empleado?');">
 
                         <button type="submit"
                                 class="estado"
+                                th:classappend="${empleado.activo
+                    ? ' desactivar'
+                    : ' activar'}"
                                 th:text="${empleado.activo
-                                        ? 'Desactivar'
-                                        : 'Activar'}">
+                    ? 'Desactivar'
+                    : 'Activar'}">
                             Cambiar estado
                         </button>
 

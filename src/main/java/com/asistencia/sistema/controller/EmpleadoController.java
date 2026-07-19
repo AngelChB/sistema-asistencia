@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.security.Principal;
 
@@ -70,9 +71,12 @@ public class EmpleadoController {
 
         Empleado empleado = empleadoRepository
                 .findById(id)
-                .orElseThrow(() -> new IllegalArgumentException(
-                        "No existe un empleado con el ID: " + id
-                ));
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "No existe un empleado con el ID: "
+                                        + id
+                        )
+                );
 
         model.addAttribute(
                 "empleado",
@@ -99,6 +103,9 @@ public class EmpleadoController {
             Long idHorario,
 
             Principal principal,
+
+            RedirectAttributes redirectAttributes,
+
             Model model) {
 
         boolean esNuevo =
@@ -109,7 +116,9 @@ public class EmpleadoController {
         if (!esNuevo) {
 
             empleadoAnterior = empleadoRepository
-                    .findById(empleado.getIdEmpleado())
+                    .findById(
+                            empleado.getIdEmpleado()
+                    )
                     .orElse(null);
 
             if (empleadoAnterior == null) {
@@ -279,18 +288,15 @@ public class EmpleadoController {
 
         } else {
 
-            /*
-             * Al editar, conservamos el estado actual.
-             * La activación y desactivación se realiza
-             * desde el botón correspondiente.
-             */
             empleado.setActivo(
                     empleadoAnterior.getActivo()
             );
         }
 
         Empleado empleadoGuardado =
-                empleadoRepository.save(empleado);
+                empleadoRepository.save(
+                        empleado
+                );
 
         if (esNuevo) {
 
@@ -298,9 +304,17 @@ public class EmpleadoController {
                     obtenerUsuarioActual(principal),
                     "EMPLEADO CREADO",
                     "Se registró al empleado "
-                            + obtenerNombreCompleto(empleadoGuardado)
+                            + obtenerNombreCompleto(
+                            empleadoGuardado
+                    )
                             + " con ID "
-                            + empleadoGuardado.getIdEmpleado()
+                            + empleadoGuardado
+                            .getIdEmpleado()
+            );
+
+            redirectAttributes.addFlashAttribute(
+                    "mensajeExito",
+                    "El empleado fue registrado correctamente."
             );
 
         } else {
@@ -309,9 +323,17 @@ public class EmpleadoController {
                     obtenerUsuarioActual(principal),
                     "EMPLEADO ACTUALIZADO",
                     "Se actualizaron los datos del empleado "
-                            + obtenerNombreCompleto(empleadoGuardado)
+                            + obtenerNombreCompleto(
+                            empleadoGuardado
+                    )
                             + " con ID "
-                            + empleadoGuardado.getIdEmpleado()
+                            + empleadoGuardado
+                            .getIdEmpleado()
+            );
+
+            redirectAttributes.addFlashAttribute(
+                    "mensajeExito",
+                    "El empleado fue actualizado correctamente."
             );
         }
 
@@ -321,22 +343,30 @@ public class EmpleadoController {
     @PostMapping("/empleados/cambiar-estado/{id}")
     public String cambiarEstado(
             @PathVariable Long id,
-            Principal principal) {
+            Principal principal,
+            RedirectAttributes redirectAttributes) {
 
         Empleado empleado = empleadoRepository
                 .findById(id)
-                .orElseThrow(() -> new IllegalArgumentException(
-                        "No existe un empleado con el ID: " + id
-                ));
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "No existe un empleado con el ID: "
+                                        + id
+                        )
+                );
 
         boolean estabaActivo =
                 Boolean.TRUE.equals(
                         empleado.getActivo()
                 );
 
-        empleado.setActivo(!estabaActivo);
+        empleado.setActivo(
+                !estabaActivo
+        );
 
-        empleadoRepository.save(empleado);
+        empleadoRepository.save(
+                empleado
+        );
 
         if (estabaActivo) {
 
@@ -344,9 +374,16 @@ public class EmpleadoController {
                     obtenerUsuarioActual(principal),
                     "EMPLEADO DESACTIVADO",
                     "Se desactivó al empleado "
-                            + obtenerNombreCompleto(empleado)
+                            + obtenerNombreCompleto(
+                            empleado
+                    )
                             + " con ID "
                             + empleado.getIdEmpleado()
+            );
+
+            redirectAttributes.addFlashAttribute(
+                    "mensajeExito",
+                    "El empleado fue desactivado correctamente."
             );
 
         } else {
@@ -355,16 +392,24 @@ public class EmpleadoController {
                     obtenerUsuarioActual(principal),
                     "EMPLEADO ACTIVADO",
                     "Se activó al empleado "
-                            + obtenerNombreCompleto(empleado)
+                            + obtenerNombreCompleto(
+                            empleado
+                    )
                             + " con ID "
                             + empleado.getIdEmpleado()
+            );
+
+            redirectAttributes.addFlashAttribute(
+                    "mensajeExito",
+                    "El empleado fue activado correctamente."
             );
         }
 
         return "redirect:/empleados";
     }
 
-    private void cargarDatosFormulario(Model model) {
+    private void cargarDatosFormulario(
+            Model model) {
 
         model.addAttribute(
                 "areas",
@@ -398,15 +443,20 @@ public class EmpleadoController {
         String nombres =
                 empleado.getNombres() == null
                         ? ""
-                        : empleado.getNombres().trim();
+                        : empleado
+                        .getNombres()
+                        .trim();
 
         String apellidos =
                 empleado.getApellidos() == null
                         ? ""
-                        : empleado.getApellidos().trim();
+                        : empleado
+                        .getApellidos()
+                        .trim();
 
         String nombreCompleto =
-                (nombres + " " + apellidos).trim();
+                (nombres + " " + apellidos)
+                        .trim();
 
         return nombreCompleto.isBlank()
                 ? "Empleado"
