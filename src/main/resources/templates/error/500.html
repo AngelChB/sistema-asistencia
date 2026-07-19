@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Error interno</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            padding: 25px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f8;
+            color: #263238;
+        }
+
+        .contenedor {
+            width: 100%;
+            max-width: 560px;
+            padding: 40px;
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+            text-align: center;
+        }
+
+        .codigo {
+            margin: 0;
+            color: #c62828;
+            font-size: 80px;
+            font-weight: bold;
+        }
+
+        h1 {
+            margin: 10px 0;
+        }
+
+        p {
+            color: #607d8b;
+            line-height: 1.6;
+        }
+
+        .boton {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 12px 20px;
+            color: white;
+            background-color: #1565c0;
+            border-radius: 6px;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .boton:hover {
+            background-color: #0d47a1;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="contenedor">
+
+    <div class="codigo">
+        500
+    </div>
+
+    <h1>Ocurrió un error interno</h1>
+
+    <p>
+        No se pudo completar la operación. Regresa al panel e inténtalo nuevamente.
+    </p>
+
+    <a class="boton"
+       th:href="@{/}">
+        Volver al panel principal
+    </a>
+
+</div>
+
+</body>
+</html>
