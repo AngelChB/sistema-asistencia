@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org">
 
 <head>
     <meta charset="UTF-8">
@@ -16,6 +17,11 @@
 
         body {
             margin: 0;
+            min-height: 100vh;
+            padding: 30px 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             font-family: Arial, sans-serif;
             background-color: #f4f6f8;
             color: #263238;
@@ -24,7 +30,6 @@
         .contenedor {
             width: 90%;
             max-width: 600px;
-            margin: 60px auto;
             padding: 35px;
             background-color: white;
             border-radius: 12px;
@@ -34,19 +39,61 @@
 
         h1 {
             margin-top: 0;
+            margin-bottom: 12px;
             color: #263238;
         }
 
+        .descripcion {
+            margin-top: 0;
+            color: #546e7a;
+            line-height: 1.5;
+        }
+
         .fecha-hora {
-            margin: 20px 0;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin: 24px 0;
+        }
+
+        .dato-tiempo {
             padding: 15px;
             background-color: #eceff1;
             border-radius: 7px;
         }
 
-        .fecha-hora span {
+        .dato-tiempo span {
             display: block;
-            margin: 5px;
+            margin-bottom: 6px;
+            color: #546e7a;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .dato-tiempo strong {
+            color: #263238;
+            font-size: 18px;
+        }
+
+        .exito,
+        .error {
+            margin: 20px 0;
+            padding: 14px;
+            border-radius: 6px;
+            font-weight: bold;
+            line-height: 1.4;
+        }
+
+        .exito {
+            color: #1b5e20;
+            background-color: #e8f5e9;
+            border: 1px solid #a5d6a7;
+        }
+
+        .error {
+            color: #b71c1c;
+            background-color: #ffebee;
+            border: 1px solid #ef9a9a;
         }
 
         label {
@@ -65,14 +112,20 @@
             font-size: 20px;
             text-align: center;
             letter-spacing: 3px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #1565c0;
+            box-shadow: 0 0 0 3px rgba(21, 101, 192, 0.15);
         }
 
         button {
             width: 100%;
             margin-top: 20px;
             padding: 14px;
-            background-color: #1565c0;
             color: white;
+            background-color: #1565c0;
             border: none;
             border-radius: 6px;
             font-size: 16px;
@@ -84,87 +137,106 @@
             background-color: #0d47a1;
         }
 
-        .exito,
-        .error {
-            margin-top: 20px;
-            padding: 14px;
-            border-radius: 6px;
-            font-weight: bold;
-        }
-
-        .exito {
-            color: #1b5e20;
-            background-color: #e8f5e9;
-            border: 1px solid #a5d6a7;
-        }
-
-        .error {
-            color: #b71c1c;
-            background-color: #ffebee;
-            border: 1px solid #ef9a9a;
+        button:disabled {
+            background-color: #90a4ae;
+            cursor: not-allowed;
         }
 
         .ayuda {
-            margin-top: 14px;
+            margin-top: 16px;
             color: #607d8b;
             font-size: 14px;
             line-height: 1.5;
         }
 
-        .volver {
+        .acceso-panel {
             display: inline-block;
             margin-top: 25px;
             color: #1565c0;
+            font-weight: bold;
             text-decoration: none;
         }
 
-        .volver:hover {
+        .acceso-panel:hover {
             text-decoration: underline;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 20px 0;
+                align-items: flex-start;
+            }
+
+            .contenedor {
+                width: 94%;
+                padding: 25px 20px;
+            }
+
+            h1 {
+                font-size: 25px;
+            }
+
+            .fecha-hora {
+                grid-template-columns: 1fr;
+            }
         }
     </style>
 </head>
 
 <body>
 
-<div class="contenedor">
+<main class="contenedor">
 
     <h1>Marcación de asistencia</h1>
 
-    <p>
-        Ingresa tu DNI para registrar entrada o salida.
+    <p class="descripcion">
+        Ingresa tu DNI para registrar tu entrada o salida.
     </p>
 
     <div class="fecha-hora">
 
-        <span>
-            Fecha:
-            <strong th:text="${fechaActual}">
-                2026-07-14
-            </strong>
-        </span>
+        <div class="dato-tiempo">
 
-        <span>
-            Hora:
-            <strong th:text="${horaActual}">
+            <span>Fecha</span>
+
+            <strong id="fechaActual"
+                    th:text="${fechaActual}">
+                2026-07-19
+            </strong>
+
+        </div>
+
+        <div class="dato-tiempo">
+
+            <span>Hora</span>
+
+            <strong id="horaActual"
+                    th:text="${horaActual}">
                 08:00
             </strong>
-        </span>
+
+        </div>
 
     </div>
 
     <div class="exito"
+         role="status"
+         aria-live="polite"
          th:if="${mensajeExito}"
          th:text="${mensajeExito}">
-        Marcación registrada.
+        Marcación registrada correctamente.
     </div>
 
     <div class="error"
+         role="alert"
+         aria-live="assertive"
          th:if="${mensajeError}"
          th:text="${mensajeError}">
-        No se pudo registrar.
+        No se pudo registrar la marcación.
     </div>
 
-    <form th:action="@{/marcacion}"
+    <form id="formularioMarcacion"
+          th:action="@{/marcacion}"
           method="post">
 
         <label for="dni">
@@ -174,30 +246,102 @@
         <input id="dni"
                type="text"
                name="dni"
+               inputmode="numeric"
+               minlength="8"
                maxlength="8"
                pattern="[0-9]{8}"
                placeholder="12345678"
                autocomplete="off"
+               autocapitalize="off"
+               spellcheck="false"
+               aria-describedby="ayudaDni"
                autofocus
                required>
 
-        <button type="submit">
+        <button id="botonMarcacion"
+                type="submit">
             Registrar marcación
         </button>
 
     </form>
 
-    <p class="ayuda">
+    <p id="ayudaDni"
+       class="ayuda">
         La primera marcación registra la entrada.
         La segunda marcación registra la salida.
     </p>
 
-    <a class="volver"
+    <a class="acceso-panel"
        th:href="@{/}">
-        ← Volver al panel principal
+        Ingresar al panel administrativo
     </a>
 
-</div>
+</main>
+
+<script>
+    const campoDni =
+        document.getElementById("dni");
+
+    const formulario =
+        document.getElementById("formularioMarcacion");
+
+    const botonMarcacion =
+        document.getElementById("botonMarcacion");
+
+    const elementoFecha =
+        document.getElementById("fechaActual");
+
+    const elementoHora =
+        document.getElementById("horaActual");
+
+    campoDni.addEventListener("input", () => {
+
+        campoDni.value =
+            campoDni.value
+                .replace(/\D/g, "")
+                .slice(0, 8);
+    });
+
+    formulario.addEventListener("submit", () => {
+
+        botonMarcacion.disabled = true;
+        botonMarcacion.textContent =
+            "Procesando marcación...";
+    });
+
+    function actualizarFechaHora() {
+
+        const ahora = new Date();
+
+        elementoFecha.textContent =
+            ahora.toLocaleDateString(
+                "es-PE",
+                {
+                    day: "2-digit",
+                    month: "2-digit",
+                    year: "numeric"
+                }
+            );
+
+        elementoHora.textContent =
+            ahora.toLocaleTimeString(
+                "es-PE",
+                {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    second: "2-digit",
+                    hour12: false
+                }
+            );
+    }
+
+    actualizarFechaHora();
+
+    setInterval(
+        actualizarFechaHora,
+        1000
+    );
+</script>
 
 </body>
 </html>
