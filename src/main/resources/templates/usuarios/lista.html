@@ -416,9 +416,10 @@
 
                         <form class="formulario-estado"
                               th:action="@{/usuarios/cambiar-estado/{id}(
-                            id=${usuario.idUsuario}
-                      )}"
-                              method="post">
+                                id=${usuario.idUsuario}
+                              )}"
+                              method="post"
+                              onsubmit="return confirm('¿Está seguro de cambiar el estado de este administrador?');">
 
                             <button type="submit"
                                     th:class="${usuario.activo
