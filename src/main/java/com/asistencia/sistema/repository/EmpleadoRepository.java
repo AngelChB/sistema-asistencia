@@ -30,6 +30,10 @@ public interface EmpleadoRepository
             Long idEmpleado
     );
 
+    boolean existsByArea_IdAreaAndActivoTrue(
+            Long idArea
+    );
+
     List<Empleado> findByActivoTrueOrderByApellidosAscNombresAsc();
 
     List<Empleado> findAllByOrderByApellidosAscNombresAsc();
