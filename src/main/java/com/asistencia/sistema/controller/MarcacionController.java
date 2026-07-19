@@ -43,7 +43,8 @@ public class MarcacionController {
     }
 
     @GetMapping("/marcacion")
-    public String mostrarMarcacion(Model model) {
+    public String mostrarMarcacion(
+            Model model) {
 
         model.addAttribute(
                 "fechaActual",
@@ -88,9 +89,12 @@ public class MarcacionController {
             return "redirect:/marcacion";
         }
 
-        Empleado empleado = empleadoRepository
-                .findByDniAndActivoTrue(dniLimpio)
-                .orElse(null);
+        Empleado empleado =
+                empleadoRepository
+                        .findByDniAndActivoTrue(
+                                dniLimpio
+                        )
+                        .orElse(null);
 
         if (empleado == null) {
 
@@ -108,7 +112,8 @@ public class MarcacionController {
             return "redirect:/marcacion";
         }
 
-        Horario horario = empleado.getHorario();
+        Horario horario =
+                empleado.getHorario();
 
         if (horario == null) {
 
@@ -127,7 +132,8 @@ public class MarcacionController {
             return "redirect:/marcacion";
         }
 
-        if (!Boolean.TRUE.equals(horario.getActivo())) {
+        if (!Boolean.TRUE.equals(
+                horario.getActivo())) {
 
             registrarMarcacionRechazada(
                     principal,
@@ -167,16 +173,17 @@ public class MarcacionController {
         LocalTime horaActual =
                 obtenerHoraActual();
 
-        Asistencia asistencia = asistenciaRepository
-                .findByEmpleado_IdEmpleadoAndFecha(
-                        empleado.getIdEmpleado(),
-                        fechaActual
-                )
-                .orElse(null);
+        Asistencia asistencia =
+                asistenciaRepository
+                        .findByEmpleado_IdEmpleadoAndFecha(
+                                empleado.getIdEmpleado(),
+                                fechaActual
+                        )
+                        .orElse(null);
 
         /*
          * Primera marcación del día:
-         * se registra la entrada.
+         * registra la hora de entrada.
          */
         if (asistencia == null) {
 
@@ -201,9 +208,7 @@ public class MarcacionController {
 
                 redirectAttributes.addFlashAttribute(
                         "mensajeExito",
-                        "Entrada registrada correctamente para "
-                                + obtenerNombreCompleto(empleado)
-                                + " a las "
+                        "Entrada registrada correctamente a las "
                                 + formatearHora(horaActual)
                 );
 
@@ -211,9 +216,7 @@ public class MarcacionController {
 
                 /*
                  * Puede ocurrir cuando dos solicitudes intentan
-                 * registrar la primera marcación al mismo tiempo.
-                 * SQL Server conserva solamente un registro gracias
-                 * a la restricción única empleado + fecha.
+                 * registrar simultáneamente la primera marcación.
                  */
                 LOGGER.warn(
                         "Se detectó una marcación simultánea. "
@@ -243,10 +246,11 @@ public class MarcacionController {
         }
 
         /*
-         * No se permite marcar cuando la asistencia
-         * está registrada como falta o justificada.
+         * No permite marcar cuando la asistencia está
+         * registrada como falta o justificada.
          */
-        if (asistencia.getEstado() == EstadoAsistencia.FALTA
+        if (asistencia.getEstado()
+                == EstadoAsistencia.FALTA
                 || asistencia.getEstado()
                 == EstadoAsistencia.JUSTIFICADO) {
 
@@ -271,7 +275,7 @@ public class MarcacionController {
 
         /*
          * Si existe la asistencia, pero no tiene entrada,
-         * se completa la hora de entrada.
+         * completa la hora de entrada.
          */
         if (asistencia.getHoraEntrada() == null) {
 
@@ -287,7 +291,7 @@ public class MarcacionController {
             );
 
             Asistencia asistenciaGuardada =
-                    asistenciaRepository.save(
+                    asistenciaRepository.saveAndFlush(
                             asistencia
                     );
 
@@ -302,9 +306,7 @@ public class MarcacionController {
 
             redirectAttributes.addFlashAttribute(
                     "mensajeExito",
-                    "Entrada registrada correctamente para "
-                            + obtenerNombreCompleto(empleado)
-                            + " a las "
+                    "Entrada registrada correctamente a las "
                             + formatearHora(horaActual)
             );
 
@@ -313,7 +315,7 @@ public class MarcacionController {
 
         /*
          * Si existe entrada, pero todavía no existe salida,
-         * se registra la hora de salida.
+         * registra la hora de salida.
          */
         if (asistencia.getHoraSalida() == null) {
 
@@ -343,7 +345,7 @@ public class MarcacionController {
             );
 
             Asistencia asistenciaGuardada =
-                    asistenciaRepository.save(
+                    asistenciaRepository.saveAndFlush(
                             asistencia
                     );
 
@@ -358,9 +360,7 @@ public class MarcacionController {
 
             redirectAttributes.addFlashAttribute(
                     "mensajeExito",
-                    "Salida registrada correctamente para "
-                            + obtenerNombreCompleto(empleado)
-                            + " a las "
+                    "Salida registrada correctamente a las "
                             + formatearHora(horaActual)
             );
 
@@ -416,9 +416,8 @@ public class MarcacionController {
         );
 
         /*
-         * saveAndFlush obliga a ejecutar inmediatamente
-         * el INSERT y permite capturar aquí una posible
-         * violación de la restricción única.
+         * Ejecuta inmediatamente el INSERT para detectar
+         * una posible marcación simultánea.
          */
         return asistenciaRepository.saveAndFlush(
                 asistencia
@@ -435,7 +434,8 @@ public class MarcacionController {
                         : 0;
 
         LocalTime horaLimite =
-                horario.getHoraEntrada()
+                horario
+                        .getHoraEntrada()
                         .plusMinutes(tolerancia);
 
         if (horaEntrada.isAfter(horaLimite)) {
@@ -572,7 +572,9 @@ public class MarcacionController {
             );
 
             detalle.append(
-                    asistencia.getEstado().name()
+                    asistencia
+                            .getEstado()
+                            .name()
             );
         }
 
@@ -631,7 +633,26 @@ public class MarcacionController {
             return "SISTEMA";
         }
 
-        return principal.getName().trim();
+        String usuario =
+                principal.getName()
+                        .replace("\r", "")
+                        .replace("\n", "")
+                        .trim();
+
+        if (usuario.isBlank()) {
+
+            return "SISTEMA";
+        }
+
+        if (usuario.length() > 50) {
+
+            return usuario.substring(
+                    0,
+                    50
+            );
+        }
+
+        return usuario;
     }
 
     private String enmascararDni(

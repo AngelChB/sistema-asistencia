@@ -137,7 +137,6 @@ public class SeguridadConfig {
                                 .requestMatchers(
                                         "/login",
                                         "/marcacion",
-                                        "/marcacion/**",
                                         "/error",
                                         "/favicon.ico",
                                         "/css/**",
