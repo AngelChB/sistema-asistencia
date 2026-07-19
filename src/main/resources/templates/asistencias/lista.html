@@ -1,8 +1,10 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org">
 
 <head>
     <meta charset="UTF-8">
+
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
@@ -52,6 +54,17 @@
             background-color: #f5f5f5;
         }
 
+        .mensaje-exito {
+            margin-top: 20px;
+            margin-bottom: 20px;
+            padding: 15px 18px;
+            color: #1b5e20;
+            background-color: #e8f5e9;
+            border: 1px solid #a5d6a7;
+            border-radius: 7px;
+            font-weight: bold;
+        }
+
         .mensaje {
             margin-top: 25px;
             padding: 15px;
@@ -65,9 +78,11 @@
             color: #1565c0;
             text-decoration: none;
         }
+
         .volver:hover {
             text-decoration: underline;
         }
+
         .boton-nuevo {
             display: inline-block;
             margin-top: 10px;
@@ -81,14 +96,17 @@
         .boton-nuevo:hover {
             background-color: #0d47a1;
         }
+
         .editar {
             color: #1565c0;
             text-decoration: none;
             font-weight: bold;
         }
+
         .editar:hover {
             text-decoration: underline;
         }
+
         .acciones {
             white-space: nowrap;
         }
@@ -111,6 +129,7 @@
         .eliminar:hover {
             text-decoration: underline;
         }
+
         .filtros {
             display: flex;
             align-items: center;
@@ -121,6 +140,7 @@
             background-color: #f5f5f5;
             border-radius: 6px;
         }
+
         .filtros label {
             font-weight: bold;
         }
@@ -154,6 +174,7 @@
         .limpiar:hover {
             text-decoration: underline;
         }
+
         .resumen {
             display: grid;
             grid-template-columns: repeat(5, minmax(130px, 1fr));
@@ -202,6 +223,12 @@
             .resumen {
                 grid-template-columns: repeat(2, 1fr);
             }
+
+            .contenedor {
+                width: 95%;
+                padding: 20px;
+                overflow-x: auto;
+            }
         }
     </style>
 </head>
@@ -216,7 +243,14 @@
         Listado de asistencias registradas en el sistema.
     </p>
 
-    <a class="boton-nuevo" href="/asistencias/nueva">
+    <div class="mensaje-exito"
+         th:if="${mensajeExito}"
+         th:text="${mensajeExito}">
+        La operación fue realizada correctamente.
+    </div>
+
+    <a class="boton-nuevo"
+       th:href="@{/asistencias/nueva}">
         Registrar asistencia
     </a>
 
@@ -252,7 +286,9 @@
                         + ' - DNI: '
                         + empleado.dni}"
                     th:selected="${idEmpleadoFiltro != null
-                        and empleado.idEmpleado == idEmpleadoFiltro}">
+                        and idEmpleadoFiltro.equals(
+                            empleado.idEmpleado
+                        )}">
                 Empleado
             </option>
 
@@ -273,53 +309,63 @@
     <div class="resumen">
 
         <div class="tarjeta total">
-        <span class="titulo-tarjeta">
-            Total
-        </span>
+
+            <span class="titulo-tarjeta">
+                Total
+            </span>
 
             <strong th:text="${totalAsistencias}">
                 0
             </strong>
+
         </div>
 
         <div class="tarjeta presente">
-        <span class="titulo-tarjeta">
-            Presentes
-        </span>
+
+            <span class="titulo-tarjeta">
+                Presentes
+            </span>
 
             <strong th:text="${totalPresentes}">
                 0
             </strong>
+
         </div>
 
         <div class="tarjeta tardanza">
-        <span class="titulo-tarjeta">
-            Tardanzas
-        </span>
+
+            <span class="titulo-tarjeta">
+                Tardanzas
+            </span>
 
             <strong th:text="${totalTardanzas}">
                 0
             </strong>
+
         </div>
 
         <div class="tarjeta falta">
-        <span class="titulo-tarjeta">
-            Faltas
-        </span>
+
+            <span class="titulo-tarjeta">
+                Faltas
+            </span>
 
             <strong th:text="${totalFaltas}">
                 0
             </strong>
+
         </div>
 
         <div class="tarjeta justificado">
-        <span class="titulo-tarjeta">
-            Justificados
-        </span>
+
+            <span class="titulo-tarjeta">
+                Justificados
+            </span>
 
             <strong th:text="${totalJustificados}">
                 0
             </strong>
+
         </div>
 
     </div>
@@ -335,6 +381,7 @@
     <table th:unless="${#lists.isEmpty(asistencias)}">
 
         <thead>
+
         <tr>
             <th>ID</th>
             <th>DNI</th>
@@ -347,55 +394,74 @@
             <th>Observación</th>
             <th>Acciones</th>
         </tr>
+
         </thead>
 
         <tbody>
 
         <tr th:each="asistencia : ${asistencias}">
 
-            <td th:text="${asistencia.idAsistencia}"></td>
+            <td th:text="${asistencia.idAsistencia}">
+                1
+            </td>
 
-            <td th:text="${asistencia.empleado.dni}"></td>
+            <td th:text="${asistencia.empleado.dni}">
+                12345678
+            </td>
 
             <td th:text="${asistencia.empleado.nombres
                     + ' '
                     + asistencia.empleado.apellidos}">
+                Nombre del empleado
             </td>
 
-            <td th:text="${asistencia.empleado.area.nombre}"></td>
+            <td th:text="${asistencia.empleado.area != null
+                    ? asistencia.empleado.area.nombre
+                    : 'Sin área'}">
+                Sistemas
+            </td>
 
-            <td th:text="${asistencia.fecha}"></td>
+            <td th:text="${asistencia.fecha}">
+                2026-07-19
+            </td>
 
             <td th:text="${asistencia.horaEntrada != null
                     ? asistencia.horaEntrada
                     : '-'}">
+                08:00
             </td>
 
             <td th:text="${asistencia.horaSalida != null
                     ? asistencia.horaSalida
                     : '-'}">
+                17:00
             </td>
 
-            <td th:text="${asistencia.estado}"></td>
+            <td th:text="${asistencia.estado}">
+                PRESENTE
+            </td>
 
             <td th:text="${asistencia.observacion != null
                     and !asistencia.observacion.isEmpty()
                     ? asistencia.observacion
                     : '-'}">
+                Sin observación
             </td>
 
             <td class="acciones">
 
                 <a class="editar"
                    th:href="@{/asistencias/editar/{id}
-                (id=${asistencia.idAsistencia})}">
+                    (id=${asistencia.idAsistencia})}">
                     Editar
                 </a>
 
                 <form th:action="@{/asistencias/eliminar/{id}
-                     (id=${asistencia.idAsistencia})}"
+                        (id=${asistencia.idAsistencia})}"
                       method="post"
-                      onsubmit="return confirm('¿Está seguro de eliminar esta asistencia?');">
+                      onsubmit="return confirm(
+                        '¿Está seguro de eliminar esta asistencia?'
+                      );">
 
                     <button class="eliminar"
                             type="submit">
@@ -405,13 +471,15 @@
                 </form>
 
             </td>
+
         </tr>
 
         </tbody>
 
     </table>
 
-    <a class="volver" href="/">
+    <a class="volver"
+       th:href="@{/}">
         ← Volver al inicio
     </a>
 

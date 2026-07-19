@@ -105,6 +105,16 @@
             margin: 35px auto;
         }
 
+        .mensaje-exito {
+            margin-bottom: 25px;
+            padding: 15px 18px;
+            color: #1b5e20;
+            background-color: #e8f5e9;
+            border: 1px solid #a5d6a7;
+            border-radius: 7px;
+            font-weight: bold;
+        }
+
         .seccion {
             margin-bottom: 35px;
         }
@@ -466,14 +476,6 @@
             background-color: #4a148c;
         }
 
-        .pie {
-            margin-top: 40px;
-            padding: 20px;
-            text-align: center;
-            color: #607d8b;
-            font-size: 14px;
-        }
-
         .boton-registrar-asistencia {
             display: inline-block;
             padding: 9px 13px;
@@ -488,6 +490,14 @@
 
         .boton-registrar-asistencia:hover {
             background-color: #0d47a1;
+        }
+
+        .pie {
+            margin-top: 40px;
+            padding: 20px;
+            text-align: center;
+            color: #607d8b;
+            font-size: 14px;
         }
 
         @media (max-width: 1050px) {
@@ -553,16 +563,6 @@
             .boton-historial {
                 width: 100%;
                 text-align: center;
-            }
-
-            .mensaje-exito {
-                margin-bottom: 25px;
-                padding: 15px 18px;
-                color: #1b5e20;
-                background-color: #e8f5e9;
-                border: 1px solid #a5d6a7;
-                border-radius: 7px;
-                font-weight: bold;
             }
         }
     </style>
@@ -633,7 +633,7 @@
             Fecha actual:
 
             <strong th:text="${fechaActual}">
-                2026-07-14
+                2026-07-19
             </strong>
 
         </div>
@@ -752,13 +752,13 @@
 
             <span class="cantidad-pendientes">
 
-            Pendientes:
+                Pendientes:
 
-            <strong th:text="${empleadosPendientesHoy}">
-                0
-            </strong>
+                <strong th:text="${empleadosPendientesHoy}">
+                    0
+                </strong>
 
-        </span>
+            </span>
 
         </div>
 
@@ -793,7 +793,9 @@
                 <tr th:each="empleado : ${listaEmpleadosPendientesHoy}">
 
                     <td class="nombre-pendiente"
-                        th:text="${empleado.apellidos + ', ' + empleado.nombres}">
+                        th:text="${empleado.apellidos
+                            + ', '
+                            + empleado.nombres}">
                         Apellidos, Nombres
                     </td>
 
@@ -802,22 +804,22 @@
                     </td>
 
                     <td th:text="${empleado.area != null
-        ? empleado.area.nombre
-        : 'Sin área'}">
+                        ? empleado.area.nombre
+                        : 'Sin área'}">
                         Sistemas
                     </td>
 
                     <td th:text="${empleado.horario != null
-        ? empleado.horario.nombre
-        : 'Sin horario'}">
+                        ? empleado.horario.nombre
+                        : 'Sin horario'}">
                         Horario administrativo
                     </td>
 
                     <td>
 
-        <span class="estado-pendiente">
-            Sin asistencia
-        </span>
+                        <span class="estado-pendiente">
+                            Sin asistencia
+                        </span>
 
                     </td>
 
@@ -825,9 +827,9 @@
 
                         <a class="boton-registrar-asistencia"
                            th:href="@{/asistencias/nueva(
-                idEmpleado=${empleado.idEmpleado},
-                origen='panel'
-           )}">
+                                idEmpleado=${empleado.idEmpleado},
+                                origen='panel'
+                           )}">
                             Registrar asistencia
                         </a>
 

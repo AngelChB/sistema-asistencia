@@ -16,13 +16,13 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
 import java.security.Principal;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
-import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-
 
 @Controller
 public class AsistenciaController {
@@ -188,8 +188,6 @@ public class AsistenciaController {
             );
         }
 
-
-
         model.addAttribute(
                 "asistencia",
                 asistencia
@@ -251,6 +249,11 @@ public class AsistenciaController {
                         .getIdEmpleado()
         );
 
+        model.addAttribute(
+                "origen",
+                ""
+        );
+
         cargarDatosFormulario(model);
 
         return "asistencias/formulario";
@@ -271,7 +274,9 @@ public class AsistenciaController {
             String origen,
 
             Principal principal,
+
             RedirectAttributes redirectAttributes,
+
             Model model) {
 
         boolean esNueva =
@@ -508,10 +513,25 @@ public class AsistenciaController {
 
             redirectAttributes.addFlashAttribute(
                     "mensajeExito",
-                    "La asistencia fue registrada correctamente"
+                    "La asistencia fue registrada correctamente."
             );
 
             return "redirect:/";
+        }
+
+        if (esNueva) {
+
+            redirectAttributes.addFlashAttribute(
+                    "mensajeExito",
+                    "La asistencia fue registrada correctamente."
+            );
+
+        } else {
+
+            redirectAttributes.addFlashAttribute(
+                    "mensajeExito",
+                    "La asistencia fue actualizada correctamente."
+            );
         }
 
         return "redirect:/asistencias";
@@ -520,7 +540,8 @@ public class AsistenciaController {
     @PostMapping("/asistencias/eliminar/{id}")
     public String eliminarAsistencia(
             @PathVariable Long id,
-            Principal principal) {
+            Principal principal,
+            RedirectAttributes redirectAttributes) {
 
         Asistencia asistencia =
                 asistenciaRepository
@@ -548,6 +569,11 @@ public class AsistenciaController {
                         + id
                         + ". "
                         + descripcion
+        );
+
+        redirectAttributes.addFlashAttribute(
+                "mensajeExito",
+                "La asistencia fue eliminada correctamente."
         );
 
         return "redirect:/asistencias";
