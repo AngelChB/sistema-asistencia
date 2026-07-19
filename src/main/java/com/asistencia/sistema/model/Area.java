@@ -6,11 +6,21 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 @Entity
-@Table(name = "areas")
+@Table(
+        name = "areas",
+        uniqueConstraints = {
+                @UniqueConstraint(
+                        name = "uk_area_nombre",
+                        columnNames = "nombre"
+                )
+        }
+)
 public class Area {
 
     @Id
@@ -19,15 +29,33 @@ public class Area {
     private Long idArea;
 
     @NotBlank(message = "El nombre del área es obligatorio")
-    @Size(max = 100, message = "El nombre no puede superar los 100 caracteres")
-    @Column(nullable = false, unique = true, length = 100)
+    @Size(
+            max = 100,
+            message = "El nombre no puede superar los 100 caracteres"
+    )
+    @Column(
+            name = "nombre",
+            nullable = false,
+            unique = true,
+            length = 100
+    )
     private String nombre;
 
-    @Size(max = 250, message = "La descripción no puede superar los 250 caracteres")
-    @Column(length = 250)
+    @Size(
+            max = 250,
+            message = "La descripción no puede superar los 250 caracteres"
+    )
+    @Column(
+            name = "descripcion",
+            length = 250
+    )
     private String descripcion;
 
-    @Column(nullable = false)
+    @NotNull(message = "El estado del área es obligatorio")
+    @Column(
+            name = "activo",
+            nullable = false
+    )
     private Boolean activo = true;
 
     public Area() {
