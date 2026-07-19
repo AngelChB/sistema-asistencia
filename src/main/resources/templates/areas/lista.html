@@ -1,27 +1,31 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org">
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
 
     <title>Áreas de trabajo</title>
 
     <style>
         body {
+            margin: 0;
             font-family: Arial, sans-serif;
             background-color: #f4f6f8;
-            margin: 0;
         }
 
         .contenedor {
             width: 85%;
             max-width: 1000px;
             margin: 40px auto;
-            background-color: white;
             padding: 30px;
+            background-color: white;
             border-radius: 10px;
             box-shadow: 0 3px 12px rgba(0, 0, 0, 0.10);
+            box-sizing: border-box;
         }
 
         h1 {
@@ -29,14 +33,25 @@
             color: #263238;
         }
 
+        .mensaje-exito {
+            margin-top: 20px;
+            margin-bottom: 20px;
+            padding: 15px 18px;
+            color: #1b5e20;
+            background-color: #e8f5e9;
+            border: 1px solid #a5d6a7;
+            border-radius: 7px;
+            font-weight: bold;
+        }
+
         .boton-nuevo {
             display: inline-block;
             margin-top: 10px;
             padding: 10px 16px;
-            background-color: #1565c0;
             color: white;
-            text-decoration: none;
+            background-color: #1565c0;
             border-radius: 5px;
+            text-decoration: none;
         }
 
         .boton-nuevo:hover {
@@ -45,20 +60,21 @@
 
         table {
             width: 100%;
-            border-collapse: collapse;
             margin-top: 25px;
+            border-collapse: collapse;
         }
 
         th,
         td {
-            border: 1px solid #dddddd;
             padding: 12px;
+            border: 1px solid #dddddd;
             text-align: left;
+            vertical-align: middle;
         }
 
         th {
-            background-color: #263238;
             color: white;
+            background-color: #263238;
         }
 
         tr:nth-child(even) {
@@ -72,6 +88,16 @@
             border-radius: 6px;
         }
 
+        .activo {
+            color: #2e7d32;
+            font-weight: bold;
+        }
+
+        .inactivo {
+            color: #c62828;
+            font-weight: bold;
+        }
+
         .editar {
             color: #1565c0;
             text-decoration: none;
@@ -82,24 +108,61 @@
             text-decoration: underline;
         }
 
+        .formulario-estado {
+            display: inline;
+        }
+
+        .estado {
+            margin-left: 10px;
+            padding: 7px 12px;
+            color: white;
+            background-color: #546e7a;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .estado:hover {
+            background-color: #37474f;
+        }
+
+        .estado.activar {
+            background-color: #2e7d32;
+        }
+
+        .estado.activar:hover {
+            background-color: #1b5e20;
+        }
+
+        .estado.desactivar {
+            background-color: #c62828;
+        }
+
+        .estado.desactivar:hover {
+            background-color: #b71c1c;
+        }
+
         .volver {
             display: inline-block;
             margin-top: 20px;
             color: #1565c0;
             text-decoration: none;
         }
-        .estado {
-            margin-left: 10px;
-            padding: 7px 12px;
-            border: none;
-            border-radius: 4px;
-            background-color: #546e7a;
-            color: white;
-            cursor: pointer;
+
+        .volver:hover {
+            text-decoration: underline;
         }
 
-        .estado:hover {
-            background-color: #37474f;
+        @media (max-width: 700px) {
+            .contenedor {
+                width: 95%;
+                padding: 20px;
+                overflow-x: auto;
+            }
+
+            table {
+                min-width: 700px;
+            }
         }
     </style>
 </head>
@@ -110,19 +173,30 @@
 
     <h1>Áreas de trabajo</h1>
 
-    <p>Listado de áreas registradas en el sistema.</p>
+    <p>
+        Listado de áreas registradas en el sistema.
+    </p>
 
-    <a class="boton-nuevo" href="/areas/nueva">
+    <div class="mensaje-exito"
+         th:if="${mensajeExito}"
+         th:text="${mensajeExito}">
+        La operación fue realizada correctamente.
+    </div>
+
+    <a class="boton-nuevo"
+       th:href="@{/areas/nueva}">
         Registrar nueva área
     </a>
 
-    <div class="mensaje" th:if="${#lists.isEmpty(areas)}">
+    <div class="mensaje"
+         th:if="${#lists.isEmpty(areas)}">
         Todavía no existen áreas registradas.
     </div>
 
     <table th:unless="${#lists.isEmpty(areas)}">
 
         <thead>
+
         <tr>
             <th>ID</th>
             <th>Nombre</th>
@@ -130,37 +204,69 @@
             <th>Estado</th>
             <th>Acciones</th>
         </tr>
+
         </thead>
 
         <tbody>
 
         <tr th:each="area : ${areas}">
 
-            <td th:text="${area.idArea}"></td>
+            <td th:text="${area.idArea}">
+                1
+            </td>
 
-            <td th:text="${area.nombre}"></td>
+            <td th:text="${area.nombre}">
+                Sistemas
+            </td>
 
-            <td th:text="${area.descripcion}"></td>
-
-            <td th:text="${area.activo ? 'Activo' : 'Inactivo'}"></td>
+            <td th:text="${area.descripcion != null
+                    and !area.descripcion.isEmpty()
+                    ? area.descripcion
+                    : '-'}">
+                Descripción
+            </td>
 
             <td>
+
+                <span class="activo"
+                      th:if="${area.activo}">
+                    Activo
+                </span>
+
+                <span class="inactivo"
+                      th:unless="${area.activo}">
+                    Inactivo
+                </span>
+
+            </td>
+
+            <td>
+
                 <a class="editar"
-                   th:href="@{/areas/editar/{id}(id=${area.idArea})}">
+                   th:href="@{/areas/editar/{id}
+                            (id=${area.idArea})}">
                     Editar
                 </a>
 
-                <form th:action="@{/areas/cambiar-estado/{id}(id=${area.idArea})}"
+                <form class="formulario-estado"
+                      th:action="@{/areas/cambiar-estado/{id}
+                               (id=${area.idArea})}"
                       method="post"
-                      style="display: inline;">
+                      onsubmit="return confirm('¿Está seguro de cambiar el estado de esta área?');">
 
                     <button type="submit"
                             class="estado"
-                            th:text="${area.activo ? 'Desactivar' : 'Activar'}">
+                            th:classappend="${area.activo
+                                    ? ' desactivar'
+                                    : ' activar'}"
+                            th:text="${area.activo
+                                    ? 'Desactivar'
+                                    : 'Activar'}">
                         Cambiar estado
                     </button>
 
                 </form>
+
             </td>
 
         </tr>
@@ -169,7 +275,8 @@
 
     </table>
 
-    <a class="volver" href="/">
+    <a class="volver"
+       th:href="@{/}">
         ← Volver al inicio
     </a>
 

@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.security.Principal;
 
@@ -57,9 +58,12 @@ public class AreaController {
 
         Area area = areaRepository
                 .findById(id)
-                .orElseThrow(() -> new IllegalArgumentException(
-                        "No existe un área con el ID: " + id
-                ));
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "No existe un área con el ID: "
+                                        + id
+                        )
+                );
 
         model.addAttribute(
                 "area",
@@ -76,7 +80,10 @@ public class AreaController {
             Area area,
 
             BindingResult resultado,
-            Principal principal) {
+
+            Principal principal,
+
+            RedirectAttributes redirectAttributes) {
 
         boolean esNueva =
                 area.getIdArea() == null;
@@ -86,14 +93,19 @@ public class AreaController {
         if (!esNueva) {
 
             areaAnterior = areaRepository
-                    .findById(area.getIdArea())
-                    .orElseThrow(() -> new IllegalArgumentException(
-                            "No existe un área con el ID: "
-                                    + area.getIdArea()
-                    ));
+                    .findById(
+                            area.getIdArea()
+                    )
+                    .orElseThrow(() ->
+                            new IllegalArgumentException(
+                                    "No existe un área con el ID: "
+                                            + area.getIdArea()
+                            )
+                    );
         }
 
         if (resultado.hasErrors()) {
+
             return "areas/formulario";
         }
 
@@ -103,18 +115,15 @@ public class AreaController {
 
         } else {
 
-            /*
-             * Conservamos el estado actual del área.
-             * La activación o desactivación se realiza
-             * desde el botón de la lista.
-             */
             area.setActivo(
                     areaAnterior.getActivo()
             );
         }
 
         Area areaGuardada =
-                areaRepository.save(area);
+                areaRepository.save(
+                        area
+                );
 
         if (esNueva) {
 
@@ -127,6 +136,11 @@ public class AreaController {
                             + areaGuardada.getIdArea()
             );
 
+            redirectAttributes.addFlashAttribute(
+                    "mensajeExito",
+                    "El área fue registrada correctamente."
+            );
+
         } else {
 
             auditoriaService.registrar(
@@ -137,6 +151,11 @@ public class AreaController {
                             + " con ID "
                             + areaGuardada.getIdArea()
             );
+
+            redirectAttributes.addFlashAttribute(
+                    "mensajeExito",
+                    "El área fue actualizada correctamente."
+            );
         }
 
         return "redirect:/areas";
@@ -145,23 +164,31 @@ public class AreaController {
     @PostMapping("/areas/cambiar-estado/{id}")
     public String cambiarEstado(
             @PathVariable Long id,
-            Principal principal) {
+            Principal principal,
+            RedirectAttributes redirectAttributes) {
 
         Area area = areaRepository
                 .findById(id)
-                .orElseThrow(() -> new IllegalArgumentException(
-                        "No existe un área con el ID: " + id
-                ));
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "No existe un área con el ID: "
+                                        + id
+                        )
+                );
 
         boolean estabaActiva =
                 Boolean.TRUE.equals(
                         area.getActivo()
                 );
 
-        area.setActivo(!estabaActiva);
+        area.setActivo(
+                !estabaActiva
+        );
 
         Area areaGuardada =
-                areaRepository.save(area);
+                areaRepository.save(
+                        area
+                );
 
         if (estabaActiva) {
 
@@ -174,6 +201,11 @@ public class AreaController {
                             + areaGuardada.getIdArea()
             );
 
+            redirectAttributes.addFlashAttribute(
+                    "mensajeExito",
+                    "El área fue desactivada correctamente."
+            );
+
         } else {
 
             auditoriaService.registrar(
@@ -183,6 +215,11 @@ public class AreaController {
                             + obtenerNombreArea(areaGuardada)
                             + " con ID "
                             + areaGuardada.getIdArea()
+            );
+
+            redirectAttributes.addFlashAttribute(
+                    "mensajeExito",
+                    "El área fue activada correctamente."
             );
         }
 
