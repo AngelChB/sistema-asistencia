@@ -2,7 +2,10 @@ package com.asistencia.sistema.repository;
 
 import com.asistencia.sistema.model.Empleado;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -30,4 +33,21 @@ public interface EmpleadoRepository
     Optional<Empleado> findByDniAndActivoTrue(String dni);
 
     long countByActivoTrue();
+
+    @Query("""
+            SELECT COUNT(empleado)
+            FROM Empleado empleado
+            WHERE empleado.activo = true
+            AND NOT EXISTS (
+                SELECT asistencia.idAsistencia
+                FROM Asistencia asistencia
+                WHERE asistencia.empleado.idEmpleado =
+                      empleado.idEmpleado
+                AND asistencia.fecha = :fecha
+            )
+            """)
+    long countEmpleadosActivosSinAsistenciaEnFecha(
+            @Param("fecha")
+            LocalDate fecha
+    );
 }

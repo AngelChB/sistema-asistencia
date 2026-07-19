@@ -123,7 +123,7 @@
 
         .resumen-general {
             display: grid;
-            grid-template-columns: repeat(4, minmax(180px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
             gap: 18px;
             margin-top: 20px;
         }
@@ -163,6 +163,10 @@
 
         .tarjeta.asistencias {
             border-left-color: #2e7d32;
+        }
+
+        .tarjeta.pendientes {
+            border-left-color: #ef6c00;
         }
 
         .resumen-asistencias {
@@ -553,6 +557,16 @@
                 <span>Asistencias registradas hoy</span>
 
                 <strong th:text="${asistenciasHoy}">
+                    0
+                </strong>
+
+            </div>
+
+            <div class="tarjeta pendientes">
+
+                <span>Pendientes de marcar hoy</span>
+
+                <strong th:text="${empleadosPendientesHoy}">
                     0
                 </strong>
 
