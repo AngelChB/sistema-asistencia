@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org">
 
 <head>
     <meta charset="UTF-8">
@@ -15,9 +16,9 @@
 
     <style>
         body {
+            margin: 0;
             font-family: Arial, sans-serif;
             background-color: #f4f6f8;
-            margin: 0;
         }
 
         .contenedor {
@@ -61,8 +62,8 @@
         button {
             margin-top: 25px;
             padding: 12px 20px;
-            background-color: #1565c0;
             color: white;
+            background-color: #1565c0;
             border: none;
             border-radius: 5px;
             cursor: pointer;
@@ -90,6 +91,15 @@
             border-radius: 6px;
         }
 
+        .informacion-panel {
+            margin-bottom: 20px;
+            padding: 14px;
+            color: #0d47a1;
+            background-color: #e3f2fd;
+            border: 1px solid #90caf9;
+            border-radius: 6px;
+        }
+
         .error {
             margin-top: 6px;
             margin-bottom: 0;
@@ -97,6 +107,7 @@
             font-size: 14px;
             font-weight: bold;
         }
+
         .ayuda {
             margin-top: 6px;
             color: #666666;
@@ -115,6 +126,12 @@
         Registrar asistencia
     </h1>
 
+    <div class="informacion-panel"
+         th:if="${origen == 'panel'}">
+        El empleado, la fecha, la hora de entrada y el estado fueron
+        completados automáticamente desde el panel principal.
+    </div>
+
     <div class="advertencia"
          th:if="${#lists.isEmpty(empleados)}">
         No existen empleados activos. Primero debes registrar o activar un empleado.
@@ -126,7 +143,8 @@
           th:unless="${#lists.isEmpty(empleados)}">
 
         <input type="hidden"
-               th:field="*{idAsistencia}">
+               name="idAsistencia"
+               th:value="${asistencia.idAsistencia}">
 
         <input type="hidden"
                name="origen"
@@ -140,20 +158,22 @@
                 name="idEmpleado"
                 required>
 
-            <option value="">
+            <option value=""
+                    th:selected="${idEmpleadoSeleccionado == null}">
                 Seleccione un empleado
             </option>
 
-            <option th:each="empleado : ${empleados}"
-                    th:value="${empleado.idEmpleado}"
-                    th:text="${empleado.apellidos
+            <option th:each="empleadoDisponible : ${empleados}"
+                    th:value="${empleadoDisponible.idEmpleado}"
+                    th:text="${empleadoDisponible.apellidos
                             + ', '
-                            + empleado.nombres
+                            + empleadoDisponible.nombres
                             + ' - DNI: '
-                            + empleado.dni}"
+                            + empleadoDisponible.dni}"
                     th:selected="${idEmpleadoSeleccionado != null
-                            and empleado.idEmpleado
-                            == idEmpleadoSeleccionado}">
+                            and idEmpleadoSeleccionado.equals(
+                                empleadoDisponible.idEmpleado
+                            )}">
                 Empleado
             </option>
 
@@ -171,7 +191,13 @@
 
         <input id="fecha"
                type="date"
-               th:field="*{fecha}"
+               name="fecha"
+               th:value="${asistencia.fecha != null
+                    ? #temporals.format(
+                        asistencia.fecha,
+                        'yyyy-MM-dd'
+                      )
+                    : ''}"
                required>
 
         <p class="error"
@@ -186,7 +212,13 @@
 
         <input id="horaEntrada"
                type="time"
-               th:field="*{horaEntrada}">
+               name="horaEntrada"
+               th:value="${asistencia.horaEntrada != null
+                    ? #temporals.format(
+                        asistencia.horaEntrada,
+                        'HH:mm'
+                      )
+                    : ''}">
 
         <p class="error"
            th:if="${#fields.hasErrors('horaEntrada')}"
@@ -200,7 +232,13 @@
 
         <input id="horaSalida"
                type="time"
-               th:field="*{horaSalida}">
+               name="horaSalida"
+               th:value="${asistencia.horaSalida != null
+                    ? #temporals.format(
+                        asistencia.horaSalida,
+                        'HH:mm'
+                      )
+                    : ''}">
 
         <p class="error"
            th:if="${#fields.hasErrors('horaSalida')}"
@@ -213,16 +251,20 @@
         </label>
 
         <select id="estado"
-                th:field="*{estado}"
+                name="estado"
                 required>
 
-            <option value="">
+            <option value=""
+                    th:selected="${asistencia.estado == null}">
                 Seleccione un estado
             </option>
 
-            <option th:each="estado : ${estados}"
-                    th:value="${estado}"
-                    th:text="${estado}">
+            <option th:each="estadoDisponible : ${estados}"
+                    th:value="${estadoDisponible}"
+                    th:text="${estadoDisponible}"
+                    th:selected="${asistencia.estado != null
+                            and asistencia.estado
+                            == estadoDisponible}">
                 Estado
             </option>
 
@@ -235,7 +277,8 @@
         </p>
 
         <p class="ayuda">
-            Al registrar una entrada, el sistema determinará automáticamente si corresponde a PRESENTE o TARDANZA según el horario del empleado.
+            Al guardar, el sistema determinará automáticamente si corresponde
+            PRESENTE o TARDANZA según el horario y la tolerancia del empleado.
         </p>
 
         <label for="observacion">
@@ -243,8 +286,9 @@
         </label>
 
         <textarea id="observacion"
-                  th:field="*{observacion}"
-                  maxlength="250"></textarea>
+                  name="observacion"
+                  maxlength="250"
+                  th:text="${asistencia.observacion}"></textarea>
 
         <p class="error"
            th:if="${#fields.hasErrors('observacion')}"
@@ -261,8 +305,8 @@
 
         <a class="cancelar"
            th:href="${origen == 'panel'
-        ? '/'
-        : '/asistencias'}">
+                    ? '/'
+                    : '/asistencias'}">
             Cancelar
         </a>
 

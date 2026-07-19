@@ -792,18 +792,6 @@
 
                 <tr th:each="empleado : ${listaEmpleadosPendientesHoy}">
 
-                    <td>
-
-                        <a class="boton-registrar-asistencia"
-                           th:href="@{/asistencias/nueva(
-                            idEmpleado=${empleado.idEmpleado},
-                            origen='panel'
-                       )}">
-                            Registrar asistencia
-                        </a>
-
-                    </td>
-
                     <td class="nombre-pendiente"
                         th:text="${empleado.apellidos + ', ' + empleado.nombres}">
                         Apellidos, Nombres
@@ -814,22 +802,34 @@
                     </td>
 
                     <td th:text="${empleado.area != null
-                    ? empleado.area.nombre
-                    : 'Sin área'}">
+        ? empleado.area.nombre
+        : 'Sin área'}">
                         Sistemas
                     </td>
 
                     <td th:text="${empleado.horario != null
-                    ? empleado.horario.nombre
-                    : 'Sin horario'}">
+        ? empleado.horario.nombre
+        : 'Sin horario'}">
                         Horario administrativo
                     </td>
 
                     <td>
 
-                    <span class="estado-pendiente">
-                        Sin asistencia
-                    </span>
+        <span class="estado-pendiente">
+            Sin asistencia
+        </span>
+
+                    </td>
+
+                    <td>
+
+                        <a class="boton-registrar-asistencia"
+                           th:href="@{/asistencias/nueva(
+                idEmpleado=${empleado.idEmpleado},
+                origen='panel'
+           )}">
+                            Registrar asistencia
+                        </a>
 
                     </td>
 

@@ -172,6 +172,24 @@ public class AsistenciaController {
                 LocalDate.now()
         );
 
+        boolean vieneDelPanel =
+                "panel".equalsIgnoreCase(origen);
+
+        if (vieneDelPanel) {
+
+            asistencia.setHoraEntrada(
+                    LocalTime.now()
+                            .withSecond(0)
+                            .withNano(0)
+            );
+
+            asistencia.setEstado(
+                    EstadoAsistencia.PRESENTE
+            );
+        }
+
+
+
         model.addAttribute(
                 "asistencia",
                 asistencia
@@ -196,7 +214,7 @@ public class AsistenciaController {
 
         model.addAttribute(
                 "origen",
-                "panel".equalsIgnoreCase(origen)
+                vieneDelPanel
                         ? "panel"
                         : ""
         );
