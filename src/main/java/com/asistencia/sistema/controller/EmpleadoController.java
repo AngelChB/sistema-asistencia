@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.security.Principal;
+import java.util.Locale;
 
 @Controller
 public class EmpleadoController {
@@ -45,7 +46,8 @@ public class EmpleadoController {
 
         model.addAttribute(
                 "empleados",
-                empleadoRepository.findAll()
+                empleadoRepository
+                        .findAllByOrderByApellidosAscNombresAsc()
         );
 
         return "empleados/lista";
@@ -69,18 +71,33 @@ public class EmpleadoController {
             @PathVariable Long id,
             Model model) {
 
-        Empleado empleado = empleadoRepository
-                .findById(id)
-                .orElseThrow(() ->
-                        new IllegalArgumentException(
-                                "No existe un empleado con el ID: "
-                                        + id
-                        )
-                );
+        Empleado empleado =
+                empleadoRepository
+                        .findById(id)
+                        .orElseThrow(() ->
+                                new IllegalArgumentException(
+                                        "No existe un empleado con el ID: "
+                                                + id
+                                )
+                        );
 
         model.addAttribute(
                 "empleado",
                 empleado
+        );
+
+        model.addAttribute(
+                "idAreaSeleccionada",
+                empleado.getArea() == null
+                        ? null
+                        : empleado.getArea().getIdArea()
+        );
+
+        model.addAttribute(
+                "idHorarioSeleccionado",
+                empleado.getHorario() == null
+                        ? null
+                        : empleado.getHorario().getIdHorario()
         );
 
         cargarDatosFormulario(model);
@@ -115,155 +132,54 @@ public class EmpleadoController {
 
         if (!esNuevo) {
 
-            empleadoAnterior = empleadoRepository
-                    .findById(
-                            empleado.getIdEmpleado()
-                    )
-                    .orElse(null);
-
-            if (empleadoAnterior == null) {
-
-                throw new IllegalArgumentException(
-                        "No existe un empleado con el ID: "
-                                + empleado.getIdEmpleado()
-                );
-            }
+            empleadoAnterior =
+                    empleadoRepository
+                            .findById(
+                                    empleado.getIdEmpleado()
+                            )
+                            .orElseThrow(() ->
+                                    new IllegalArgumentException(
+                                            "No existe un empleado con el ID: "
+                                                    + empleado.getIdEmpleado()
+                                    )
+                            );
         }
 
-        Area area = null;
-        Horario horario = null;
+        normalizarDatosEmpleado(
+                empleado
+        );
 
-        if (idArea == null) {
-
-            resultado.rejectValue(
-                    "area",
-                    "area.obligatoria",
-                    "Debe seleccionar un área"
-            );
-
-        } else {
-
-            area = areaRepository
-                    .findById(idArea)
-                    .orElse(null);
-
-            if (area == null) {
-
-                resultado.rejectValue(
-                        "area",
-                        "area.invalida",
-                        "El área seleccionada no existe"
+        Area area =
+                validarArea(
+                        idArea,
+                        resultado
                 );
 
-            } else if (!Boolean.TRUE.equals(
-                    area.getActivo())) {
-
-                resultado.rejectValue(
-                        "area",
-                        "area.inactiva",
-                        "El área seleccionada está inactiva"
-                );
-            }
-        }
-
-        if (idHorario == null) {
-
-            resultado.rejectValue(
-                    "horario",
-                    "horario.obligatorio",
-                    "Debe seleccionar un horario"
-            );
-
-        } else {
-
-            horario = horarioRepository
-                    .findById(idHorario)
-                    .orElse(null);
-
-            if (horario == null) {
-
-                resultado.rejectValue(
-                        "horario",
-                        "horario.invalido",
-                        "El horario seleccionado no existe"
+        Horario horario =
+                validarHorario(
+                        idHorario,
+                        resultado
                 );
 
-            } else if (!Boolean.TRUE.equals(
-                    horario.getActivo())) {
+        empleado.setArea(
+                area
+        );
 
-                resultado.rejectValue(
-                        "horario",
-                        "horario.inactivo",
-                        "El horario seleccionado está inactivo"
-                );
-            }
-        }
+        empleado.setHorario(
+                horario
+        );
 
-        if (!resultado.hasFieldErrors("dni")) {
+        validarDniDuplicado(
+                empleado,
+                esNuevo,
+                resultado
+        );
 
-            boolean dniDuplicado;
-
-            if (esNuevo) {
-
-                dniDuplicado =
-                        empleadoRepository.existsByDni(
-                                empleado.getDni()
-                        );
-
-            } else {
-
-                dniDuplicado =
-                        empleadoRepository
-                                .existsByDniAndIdEmpleadoNot(
-                                        empleado.getDni(),
-                                        empleado.getIdEmpleado()
-                                );
-            }
-
-            if (dniDuplicado) {
-
-                resultado.rejectValue(
-                        "dni",
-                        "dni.duplicado",
-                        "Ya existe un empleado registrado con este DNI"
-                );
-            }
-        }
-
-        if (!resultado.hasFieldErrors("correo")) {
-
-            boolean correoDuplicado;
-
-            if (esNuevo) {
-
-                correoDuplicado =
-                        empleadoRepository
-                                .existsByCorreoIgnoreCase(
-                                        empleado.getCorreo()
-                                );
-
-            } else {
-
-                correoDuplicado =
-                        empleadoRepository
-                                .existsByCorreoIgnoreCaseAndIdEmpleadoNot(
-                                        empleado.getCorreo(),
-                                        empleado.getIdEmpleado()
-                                );
-            }
-
-            if (correoDuplicado) {
-
-                resultado.rejectValue(
-                        "correo",
-                        "correo.duplicado",
-                        "Ya existe un empleado registrado con este correo"
-                );
-            }
-        }
-
-        empleado.setArea(area);
-        empleado.setHorario(horario);
+        validarCorreoDuplicado(
+                empleado,
+                esNuevo,
+                resultado
+        );
 
         if (resultado.hasErrors()) {
 
@@ -284,7 +200,9 @@ public class EmpleadoController {
 
         if (esNuevo) {
 
-            empleado.setActivo(true);
+            empleado.setActivo(
+                    true
+            );
 
         } else {
 
@@ -298,19 +216,13 @@ public class EmpleadoController {
                         empleado
                 );
 
-        if (esNuevo) {
+        registrarAuditoriaGuardado(
+                empleadoGuardado,
+                esNuevo,
+                principal
+        );
 
-            auditoriaService.registrar(
-                    obtenerUsuarioActual(principal),
-                    "EMPLEADO CREADO",
-                    "Se registró al empleado "
-                            + obtenerNombreCompleto(
-                            empleadoGuardado
-                    )
-                            + " con ID "
-                            + empleadoGuardado
-                            .getIdEmpleado()
-            );
+        if (esNuevo) {
 
             redirectAttributes.addFlashAttribute(
                     "mensajeExito",
@@ -318,18 +230,6 @@ public class EmpleadoController {
             );
 
         } else {
-
-            auditoriaService.registrar(
-                    obtenerUsuarioActual(principal),
-                    "EMPLEADO ACTUALIZADO",
-                    "Se actualizaron los datos del empleado "
-                            + obtenerNombreCompleto(
-                            empleadoGuardado
-                    )
-                            + " con ID "
-                            + empleadoGuardado
-                            .getIdEmpleado()
-            );
 
             redirectAttributes.addFlashAttribute(
                     "mensajeExito",
@@ -346,19 +246,51 @@ public class EmpleadoController {
             Principal principal,
             RedirectAttributes redirectAttributes) {
 
-        Empleado empleado = empleadoRepository
-                .findById(id)
-                .orElseThrow(() ->
-                        new IllegalArgumentException(
-                                "No existe un empleado con el ID: "
-                                        + id
-                        )
-                );
+        Empleado empleado =
+                empleadoRepository
+                        .findById(id)
+                        .orElseThrow(() ->
+                                new IllegalArgumentException(
+                                        "No existe un empleado con el ID: "
+                                                + id
+                                )
+                        );
 
         boolean estabaActivo =
                 Boolean.TRUE.equals(
                         empleado.getActivo()
                 );
+
+        /*
+         * Para activar nuevamente al empleado,
+         * su área y horario deben continuar activos.
+         */
+        if (!estabaActivo) {
+
+            if (empleado.getArea() == null
+                    || !Boolean.TRUE.equals(
+                    empleado.getArea().getActivo())) {
+
+                redirectAttributes.addFlashAttribute(
+                        "mensajeError",
+                        "No se puede activar al empleado porque su área está inactiva."
+                );
+
+                return "redirect:/empleados";
+            }
+
+            if (empleado.getHorario() == null
+                    || !Boolean.TRUE.equals(
+                    empleado.getHorario().getActivo())) {
+
+                redirectAttributes.addFlashAttribute(
+                        "mensajeError",
+                        "No se puede activar al empleado porque su horario está inactivo."
+                );
+
+                return "redirect:/empleados";
+            }
+        }
 
         empleado.setActivo(
                 !estabaActivo
@@ -374,9 +306,7 @@ public class EmpleadoController {
                     obtenerUsuarioActual(principal),
                     "EMPLEADO DESACTIVADO",
                     "Se desactivó al empleado "
-                            + obtenerNombreCompleto(
-                            empleado
-                    )
+                            + obtenerNombreCompleto(empleado)
                             + " con ID "
                             + empleado.getIdEmpleado()
             );
@@ -392,9 +322,7 @@ public class EmpleadoController {
                     obtenerUsuarioActual(principal),
                     "EMPLEADO ACTIVADO",
                     "Se activó al empleado "
-                            + obtenerNombreCompleto(
-                            empleado
-                    )
+                            + obtenerNombreCompleto(empleado)
                             + " con ID "
                             + empleado.getIdEmpleado()
             );
@@ -406,6 +334,268 @@ public class EmpleadoController {
         }
 
         return "redirect:/empleados";
+    }
+
+    private Area validarArea(
+            Long idArea,
+            BindingResult resultado) {
+
+        if (idArea == null) {
+
+            resultado.rejectValue(
+                    "area",
+                    "area.obligatoria",
+                    "Debe seleccionar un área"
+            );
+
+            return null;
+        }
+
+        Area area =
+                areaRepository
+                        .findById(idArea)
+                        .orElse(null);
+
+        if (area == null) {
+
+            resultado.rejectValue(
+                    "area",
+                    "area.invalida",
+                    "El área seleccionada no existe"
+            );
+
+            return null;
+        }
+
+        if (!Boolean.TRUE.equals(
+                area.getActivo())) {
+
+            resultado.rejectValue(
+                    "area",
+                    "area.inactiva",
+                    "El área seleccionada está inactiva"
+            );
+
+            return null;
+        }
+
+        return area;
+    }
+
+    private Horario validarHorario(
+            Long idHorario,
+            BindingResult resultado) {
+
+        if (idHorario == null) {
+
+            resultado.rejectValue(
+                    "horario",
+                    "horario.obligatorio",
+                    "Debe seleccionar un horario"
+            );
+
+            return null;
+        }
+
+        Horario horario =
+                horarioRepository
+                        .findById(idHorario)
+                        .orElse(null);
+
+        if (horario == null) {
+
+            resultado.rejectValue(
+                    "horario",
+                    "horario.invalido",
+                    "El horario seleccionado no existe"
+            );
+
+            return null;
+        }
+
+        if (!Boolean.TRUE.equals(
+                horario.getActivo())) {
+
+            resultado.rejectValue(
+                    "horario",
+                    "horario.inactivo",
+                    "El horario seleccionado está inactivo"
+            );
+
+            return null;
+        }
+
+        return horario;
+    }
+
+    private void validarDniDuplicado(
+            Empleado empleado,
+            boolean esNuevo,
+            BindingResult resultado) {
+
+        if (resultado.hasFieldErrors("dni")
+                || empleado.getDni() == null) {
+
+            return;
+        }
+
+        boolean dniDuplicado;
+
+        if (esNuevo) {
+
+            dniDuplicado =
+                    empleadoRepository.existsByDni(
+                            empleado.getDni()
+                    );
+
+        } else {
+
+            dniDuplicado =
+                    empleadoRepository
+                            .existsByDniAndIdEmpleadoNot(
+                                    empleado.getDni(),
+                                    empleado.getIdEmpleado()
+                            );
+        }
+
+        if (dniDuplicado) {
+
+            resultado.rejectValue(
+                    "dni",
+                    "dni.duplicado",
+                    "Ya existe un empleado registrado con este DNI"
+            );
+        }
+    }
+
+    private void validarCorreoDuplicado(
+            Empleado empleado,
+            boolean esNuevo,
+            BindingResult resultado) {
+
+        if (resultado.hasFieldErrors("correo")
+                || empleado.getCorreo() == null) {
+
+            return;
+        }
+
+        boolean correoDuplicado;
+
+        if (esNuevo) {
+
+            correoDuplicado =
+                    empleadoRepository
+                            .existsByCorreoIgnoreCase(
+                                    empleado.getCorreo()
+                            );
+
+        } else {
+
+            correoDuplicado =
+                    empleadoRepository
+                            .existsByCorreoIgnoreCaseAndIdEmpleadoNot(
+                                    empleado.getCorreo(),
+                                    empleado.getIdEmpleado()
+                            );
+        }
+
+        if (correoDuplicado) {
+
+            resultado.rejectValue(
+                    "correo",
+                    "correo.duplicado",
+                    "Ya existe un empleado registrado con este correo"
+            );
+        }
+    }
+
+    private void normalizarDatosEmpleado(
+            Empleado empleado) {
+
+        empleado.setDni(
+                normalizarTexto(
+                        empleado.getDni()
+                )
+        );
+
+        empleado.setNombres(
+                normalizarTexto(
+                        empleado.getNombres()
+                )
+        );
+
+        empleado.setApellidos(
+                normalizarTexto(
+                        empleado.getApellidos()
+                )
+        );
+
+        String correo =
+                normalizarTexto(
+                        empleado.getCorreo()
+                );
+
+        if (correo != null) {
+
+            correo =
+                    correo.toLowerCase(
+                            Locale.ROOT
+                    );
+        }
+
+        empleado.setCorreo(
+                correo
+        );
+
+        empleado.setTelefono(
+                normalizarTexto(
+                        empleado.getTelefono()
+                )
+        );
+    }
+
+    private String normalizarTexto(
+            String valor) {
+
+        if (valor == null) {
+            return null;
+        }
+
+        String valorLimpio =
+                valor.trim();
+
+        return valorLimpio.isBlank()
+                ? null
+                : valorLimpio;
+    }
+
+    private void registrarAuditoriaGuardado(
+            Empleado empleado,
+            boolean esNuevo,
+            Principal principal) {
+
+        if (esNuevo) {
+
+            auditoriaService.registrar(
+                    obtenerUsuarioActual(principal),
+                    "EMPLEADO CREADO",
+                    "Se registró al empleado "
+                            + obtenerNombreCompleto(empleado)
+                            + " con ID "
+                            + empleado.getIdEmpleado()
+            );
+
+        } else {
+
+            auditoriaService.registrar(
+                    obtenerUsuarioActual(principal),
+                    "EMPLEADO ACTUALIZADO",
+                    "Se actualizaron los datos del empleado "
+                            + obtenerNombreCompleto(empleado)
+                            + " con ID "
+                            + empleado.getIdEmpleado()
+            );
+        }
     }
 
     private void cargarDatosFormulario(
@@ -443,16 +633,12 @@ public class EmpleadoController {
         String nombres =
                 empleado.getNombres() == null
                         ? ""
-                        : empleado
-                        .getNombres()
-                        .trim();
+                        : empleado.getNombres().trim();
 
         String apellidos =
                 empleado.getApellidos() == null
                         ? ""
-                        : empleado
-                        .getApellidos()
-                        .trim();
+                        : empleado.getApellidos().trim();
 
         String nombreCompleto =
                 (nombres + " " + apellidos)
