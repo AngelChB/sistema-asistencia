@@ -50,4 +50,24 @@ public interface EmpleadoRepository
             @Param("fecha")
             LocalDate fecha
     );
+
+    @Query("""
+            SELECT empleado
+            FROM Empleado empleado
+            WHERE empleado.activo = true
+            AND NOT EXISTS (
+                SELECT asistencia.idAsistencia
+                FROM Asistencia asistencia
+                WHERE asistencia.empleado.idEmpleado =
+                      empleado.idEmpleado
+                AND asistencia.fecha = :fecha
+            )
+            ORDER BY
+                empleado.apellidos ASC,
+                empleado.nombres ASC
+            """)
+    List<Empleado> findEmpleadosActivosSinAsistenciaEnFecha(
+            @Param("fecha")
+            LocalDate fecha
+    );
 }

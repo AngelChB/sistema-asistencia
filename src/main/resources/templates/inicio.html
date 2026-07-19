@@ -345,6 +345,92 @@
             border-radius: 7px;
         }
 
+        .encabezado-pendientes {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 18px;
+        }
+
+        .encabezado-pendientes h2 {
+            margin: 0;
+        }
+
+        .cantidad-pendientes {
+            padding: 8px 13px;
+            color: #e65100;
+            background-color: #fff3e0;
+            border: 1px solid #ffcc80;
+            border-radius: 18px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .tabla-pendientes-contenedor {
+            width: 100%;
+            max-height: 380px;
+            overflow: auto;
+            background-color: white;
+            border-radius: 9px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+        }
+
+        .tabla-pendientes {
+            width: 100%;
+            min-width: 800px;
+            border-collapse: collapse;
+        }
+
+        .tabla-pendientes th,
+        .tabla-pendientes td {
+            padding: 13px;
+            border-bottom: 1px solid #eceff1;
+            text-align: left;
+            vertical-align: middle;
+        }
+
+        .tabla-pendientes th {
+            position: sticky;
+            top: 0;
+            color: white;
+            background-color: #e65100;
+        }
+
+        .tabla-pendientes tbody tr:nth-child(even) {
+            background-color: #fff8f2;
+        }
+
+        .tabla-pendientes tbody tr:hover {
+            background-color: #fff3e0;
+        }
+
+        .nombre-pendiente {
+            font-weight: bold;
+            color: #37474f;
+        }
+
+        .estado-pendiente {
+            display: inline-block;
+            padding: 6px 10px;
+            color: #e65100;
+            background-color: #fff3e0;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .sin-pendientes {
+            padding: 18px;
+            color: #1b5e20;
+            background-color: #e8f5e9;
+            border: 1px solid #a5d6a7;
+            border-radius: 7px;
+            font-weight: bold;
+        }
+
         .acciones-rapidas {
             display: flex;
             flex-wrap: wrap;
@@ -621,6 +707,92 @@
                 </strong>
 
             </div>
+
+        </div>
+
+    </section>
+
+    <section class="seccion">
+
+        <div class="encabezado-pendientes">
+
+            <h2>Empleados pendientes de marcar hoy</h2>
+
+            <span class="cantidad-pendientes">
+
+            Pendientes:
+
+            <strong th:text="${empleadosPendientesHoy}">
+                0
+            </strong>
+
+        </span>
+
+        </div>
+
+        <div class="sin-pendientes"
+             th:if="${#lists.isEmpty(listaEmpleadosPendientesHoy)}">
+
+            Todos los empleados activos ya tienen una asistencia
+            registrada hoy.
+
+        </div>
+
+        <div class="tabla-pendientes-contenedor"
+             th:unless="${#lists.isEmpty(listaEmpleadosPendientesHoy)}">
+
+            <table class="tabla-pendientes">
+
+                <thead>
+
+                <tr>
+                    <th>Empleado</th>
+                    <th>DNI</th>
+                    <th>Área</th>
+                    <th>Horario</th>
+                    <th>Estado</th>
+                </tr>
+
+                </thead>
+
+                <tbody>
+
+                <tr th:each="empleado : ${listaEmpleadosPendientesHoy}">
+
+                    <td class="nombre-pendiente"
+                        th:text="${empleado.apellidos + ', ' + empleado.nombres}">
+                        Apellidos, Nombres
+                    </td>
+
+                    <td th:text="${empleado.dni}">
+                        12345678
+                    </td>
+
+                    <td th:text="${empleado.area != null
+                    ? empleado.area.nombre
+                    : 'Sin área'}">
+                        Sistemas
+                    </td>
+
+                    <td th:text="${empleado.horario != null
+                    ? empleado.horario.nombre
+                    : 'Sin horario'}">
+                        Horario administrativo
+                    </td>
+
+                    <td>
+
+                    <span class="estado-pendiente">
+                        Sin asistencia
+                    </span>
+
+                    </td>
+
+                </tr>
+
+                </tbody>
+
+            </table>
 
         </div>
 

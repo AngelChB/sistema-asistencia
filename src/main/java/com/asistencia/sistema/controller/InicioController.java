@@ -87,6 +87,14 @@ public class InicioController {
         );
 
         model.addAttribute(
+                "listaEmpleadosPendientesHoy",
+                empleadoRepository
+                        .findEmpleadosActivosSinAsistenciaEnFecha(
+                                fechaActual
+                        )
+        );
+
+        model.addAttribute(
                 "presentesHoy",
                 asistenciaRepository.countByFechaAndEstado(
                         fechaActual,
