@@ -34,6 +34,10 @@ public interface EmpleadoRepository
             Long idArea
     );
 
+    boolean existsByHorario_IdHorarioAndActivoTrue(
+            Long idHorario
+    );
+
     List<Empleado> findByActivoTrueOrderByApellidosAscNombresAsc();
 
     List<Empleado> findAllByOrderByApellidosAscNombresAsc();

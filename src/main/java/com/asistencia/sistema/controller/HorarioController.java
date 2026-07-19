@@ -1,9 +1,11 @@
 package com.asistencia.sistema.controller;
 
 import com.asistencia.sistema.model.Horario;
+import com.asistencia.sistema.repository.EmpleadoRepository;
 import com.asistencia.sistema.repository.HorarioRepository;
 import com.asistencia.sistema.service.AuditoriaService;
 import jakarta.validation.Valid;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -20,29 +22,35 @@ import java.time.format.DateTimeFormatter;
 public class HorarioController {
 
     private final HorarioRepository horarioRepository;
+    private final EmpleadoRepository empleadoRepository;
     private final AuditoriaService auditoriaService;
 
     public HorarioController(
             HorarioRepository horarioRepository,
+            EmpleadoRepository empleadoRepository,
             AuditoriaService auditoriaService) {
 
         this.horarioRepository = horarioRepository;
+        this.empleadoRepository = empleadoRepository;
         this.auditoriaService = auditoriaService;
     }
 
     @GetMapping("/horarios")
-    public String listarHorarios(Model model) {
+    public String listarHorarios(
+            Model model) {
 
         model.addAttribute(
                 "horarios",
-                horarioRepository.findAllByOrderByNombreAsc()
+                horarioRepository
+                        .findAllByOrderByNombreAsc()
         );
 
         return "horarios/lista";
     }
 
     @GetMapping("/horarios/nuevo")
-    public String mostrarFormulario(Model model) {
+    public String mostrarFormulario(
+            Model model) {
 
         model.addAttribute(
                 "horario",
@@ -57,14 +65,15 @@ public class HorarioController {
             @PathVariable Long id,
             Model model) {
 
-        Horario horario = horarioRepository
-                .findById(id)
-                .orElseThrow(() ->
-                        new IllegalArgumentException(
-                                "No existe un horario con el ID: "
-                                        + id
-                        )
-                );
+        Horario horario =
+                horarioRepository
+                        .findById(id)
+                        .orElseThrow(() ->
+                                new IllegalArgumentException(
+                                        "No existe un horario con el ID: "
+                                                + id
+                                )
+                        );
 
         model.addAttribute(
                 "horario",
@@ -93,65 +102,33 @@ public class HorarioController {
 
         if (!esNuevo) {
 
-            horarioAnterior = horarioRepository
-                    .findById(
-                            horario.getIdHorario()
-                    )
-                    .orElseThrow(() ->
-                            new IllegalArgumentException(
-                                    "No existe un horario con el ID: "
-                                            + horario.getIdHorario()
+            horarioAnterior =
+                    horarioRepository
+                            .findById(
+                                    horario.getIdHorario()
                             )
-                    );
+                            .orElseThrow(() ->
+                                    new IllegalArgumentException(
+                                            "No existe un horario con el ID: "
+                                                    + horario.getIdHorario()
+                                    )
+                            );
         }
 
-        if (!resultado.hasFieldErrors("nombre")) {
+        normalizarHorario(
+                horario
+        );
 
-            boolean nombreDuplicado;
+        validarNombreDuplicado(
+                horario,
+                esNuevo,
+                resultado
+        );
 
-            if (esNuevo) {
-
-                nombreDuplicado =
-                        horarioRepository
-                                .existsByNombreIgnoreCase(
-                                        horario.getNombre()
-                                );
-
-            } else {
-
-                nombreDuplicado =
-                        horarioRepository
-                                .existsByNombreIgnoreCaseAndIdHorarioNot(
-                                        horario.getNombre(),
-                                        horario.getIdHorario()
-                                );
-            }
-
-            if (nombreDuplicado) {
-
-                resultado.rejectValue(
-                        "nombre",
-                        "nombre.duplicado",
-                        "Ya existe un horario con este nombre"
-                );
-            }
-        }
-
-        if (horario.getHoraEntrada() != null
-                && horario.getHoraSalida() != null
-                && !horario
-                .getHoraSalida()
-                .isAfter(
-                        horario.getHoraEntrada()
-                )) {
-
-            resultado.rejectValue(
-                    "horaSalida",
-                    "horaSalida.invalida",
-                    "La hora de salida debe ser posterior a la hora de entrada"
-            );
-        }
-
+        /*
+         * La validación de entrada y salida se realiza
+         * en Horario.java mediante @AssertTrue.
+         */
         if (resultado.hasErrors()) {
 
             return "horarios/formulario";
@@ -159,7 +136,9 @@ public class HorarioController {
 
         if (esNuevo) {
 
-            horario.setActivo(true);
+            horario.setActivo(
+                    true
+            );
 
         } else {
 
@@ -168,10 +147,25 @@ public class HorarioController {
             );
         }
 
-        Horario horarioGuardado =
-                horarioRepository.save(
-                        horario
-                );
+        Horario horarioGuardado;
+
+        try {
+
+            horarioGuardado =
+                    horarioRepository.saveAndFlush(
+                            horario
+                    );
+
+        } catch (DataIntegrityViolationException excepcion) {
+
+            resultado.rejectValue(
+                    "nombre",
+                    "horario.nombre.duplicado",
+                    "Ya existe un horario registrado con este nombre"
+            );
+
+            return "horarios/formulario";
+        }
 
         if (esNuevo) {
 
@@ -219,26 +213,43 @@ public class HorarioController {
             Principal principal,
             RedirectAttributes redirectAttributes) {
 
-        Horario horario = horarioRepository
-                .findById(id)
-                .orElseThrow(() ->
-                        new IllegalArgumentException(
-                                "No existe un horario con el ID: "
-                                        + id
-                        )
-                );
+        Horario horario =
+                horarioRepository
+                        .findById(id)
+                        .orElseThrow(() ->
+                                new IllegalArgumentException(
+                                        "No existe un horario con el ID: "
+                                                + id
+                                )
+                        );
 
         boolean estabaActivo =
                 Boolean.TRUE.equals(
                         horario.getActivo()
                 );
 
+        /*
+         * No permite desactivar un horario mientras
+         * tenga empleados activos asignados.
+         */
+        if (estabaActivo
+                && empleadoRepository
+                .existsByHorario_IdHorarioAndActivoTrue(id)) {
+
+            redirectAttributes.addFlashAttribute(
+                    "mensajeError",
+                    "No se puede desactivar el horario porque tiene empleados activos asignados."
+            );
+
+            return "redirect:/horarios";
+        }
+
         horario.setActivo(
                 !estabaActivo
         );
 
         Horario horarioGuardado =
-                horarioRepository.save(
+                horarioRepository.saveAndFlush(
                         horario
                 );
 
@@ -282,6 +293,74 @@ public class HorarioController {
         return "redirect:/horarios";
     }
 
+    private void validarNombreDuplicado(
+            Horario horario,
+            boolean esNuevo,
+            BindingResult resultado) {
+
+        if (resultado.hasFieldErrors("nombre")) {
+            return;
+        }
+
+        if (horario.getNombre() == null
+                || horario.getNombre().isBlank()) {
+
+            resultado.rejectValue(
+                    "nombre",
+                    "horario.nombre.obligatorio",
+                    "El nombre del horario es obligatorio"
+            );
+
+            return;
+        }
+
+        boolean nombreDuplicado;
+
+        if (esNuevo) {
+
+            nombreDuplicado =
+                    horarioRepository
+                            .existsByNombreIgnoreCase(
+                                    horario.getNombre()
+                            );
+
+        } else {
+
+            nombreDuplicado =
+                    horarioRepository
+                            .existsByNombreIgnoreCaseAndIdHorarioNot(
+                                    horario.getNombre(),
+                                    horario.getIdHorario()
+                            );
+        }
+
+        if (nombreDuplicado) {
+
+            resultado.rejectValue(
+                    "nombre",
+                    "horario.nombre.duplicado",
+                    "Ya existe un horario registrado con este nombre"
+            );
+        }
+    }
+
+    private void normalizarHorario(
+            Horario horario) {
+
+        if (horario.getNombre() == null) {
+            return;
+        }
+
+        String nombreLimpio =
+                horario.getNombre().strip();
+
+        horario.setNombre(
+                nombreLimpio.isBlank()
+                        ? null
+                        : nombreLimpio
+        );
+    }
+
     private String obtenerUsuarioActual(
             Principal principal) {
 
@@ -302,7 +381,7 @@ public class HorarioController {
                 horario.getNombre() == null
                         || horario.getNombre().isBlank()
                         ? "Sin nombre"
-                        : horario.getNombre().trim();
+                        : horario.getNombre().strip();
 
         if (horario.getHoraEntrada() == null
                 || horario.getHoraSalida() == null) {
