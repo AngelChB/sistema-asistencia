@@ -244,6 +244,103 @@
             line-height: 1.5;
         }
 
+        .encabezado-actividad {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 18px;
+        }
+
+        .encabezado-actividad h2 {
+            margin: 0;
+        }
+
+        .boton-historial {
+            display: inline-block;
+            padding: 10px 16px;
+            color: white;
+            background-color: #6a1b9a;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .boton-historial:hover {
+            background-color: #4a148c;
+        }
+
+        .actividad-contenedor {
+            width: 100%;
+            overflow-x: auto;
+            background-color: white;
+            border-radius: 9px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+        }
+
+        .tabla-actividad {
+            width: 100%;
+            min-width: 950px;
+            border-collapse: collapse;
+        }
+
+        .tabla-actividad th,
+        .tabla-actividad td {
+            padding: 13px;
+            border-bottom: 1px solid #eceff1;
+            text-align: left;
+            vertical-align: middle;
+        }
+
+        .tabla-actividad th {
+            color: white;
+            background-color: #263238;
+        }
+
+        .tabla-actividad tbody tr:nth-child(even) {
+            background-color: #f7f8f9;
+        }
+
+        .tabla-actividad tbody tr:hover {
+            background-color: #eceff1;
+        }
+
+        .usuario-actividad {
+            font-weight: bold;
+            color: #37474f;
+        }
+
+        .accion-actividad {
+            display: inline-block;
+            padding: 6px 10px;
+            color: #4a148c;
+            background-color: #f3e5f5;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .detalle-actividad {
+            min-width: 330px;
+            max-width: 500px;
+            line-height: 1.4;
+        }
+
+        .fecha-actividad {
+            white-space: nowrap;
+        }
+
+        .sin-actividad {
+            padding: 18px;
+            color: #795548;
+            background-color: #fff8e1;
+            border: 1px solid #ffe082;
+            border-radius: 7px;
+        }
+
         .acciones-rapidas {
             display: flex;
             flex-wrap: wrap;
@@ -338,6 +435,16 @@
             .boton-cuenta,
             .boton-salir {
                 display: block;
+                width: 100%;
+                text-align: center;
+            }
+
+            .encabezado-actividad {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .boton-historial {
                 width: 100%;
                 text-align: center;
             }
@@ -598,6 +705,83 @@
                 </p>
 
             </a>
+
+        </div>
+
+    </section>
+
+    <section class="seccion">
+
+        <div class="encabezado-actividad">
+
+            <h2>Actividad reciente</h2>
+
+            <a class="boton-historial"
+               th:href="@{/auditorias}">
+                Ver historial completo
+            </a>
+
+        </div>
+
+        <div class="sin-actividad"
+             th:if="${#lists.isEmpty(ultimasAuditorias)}">
+            Todavía no existen acciones registradas en la auditoría.
+        </div>
+
+        <div class="actividad-contenedor"
+             th:unless="${#lists.isEmpty(ultimasAuditorias)}">
+
+            <table class="tabla-actividad">
+
+                <thead>
+
+                <tr>
+                    <th>Administrador</th>
+                    <th>Acción</th>
+                    <th>Detalle</th>
+                    <th>Fecha y hora</th>
+                </tr>
+
+                </thead>
+
+                <tbody>
+
+                <tr th:each="auditoria : ${ultimasAuditorias}">
+
+                    <td class="usuario-actividad"
+                        th:text="${auditoria.nombreUsuario}">
+                        admin
+                    </td>
+
+                    <td>
+
+                        <span class="accion-actividad"
+                              th:text="${auditoria.accion}">
+                            EMPLEADO ACTUALIZADO
+                        </span>
+
+                    </td>
+
+                    <td class="detalle-actividad"
+                        th:text="${auditoria.detalle}">
+                        Se actualizó la información de un empleado.
+                    </td>
+
+                    <td class="fecha-actividad"
+                        th:text="${auditoria.fechaHora != null
+                            ? #temporals.format(
+                                auditoria.fechaHora,
+                                'dd/MM/yyyy HH:mm:ss'
+                              )
+                            : 'Sin fecha'}">
+                        19/07/2026 23:30:00
+                    </td>
+
+                </tr>
+
+                </tbody>
+
+            </table>
 
         </div>
 

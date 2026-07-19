@@ -16,6 +16,9 @@ public interface AuditoriaRepository
     List<Auditoria>
     findAllByOrderByFechaHoraDescIdAuditoriaDesc();
 
+    List<Auditoria>
+    findTop5ByOrderByFechaHoraDescIdAuditoriaDesc();
+
     @Query("""
             SELECT auditoria
             FROM Auditoria auditoria

@@ -3,6 +3,7 @@ package com.asistencia.sistema.controller;
 import com.asistencia.sistema.model.EstadoAsistencia;
 import com.asistencia.sistema.repository.AreaRepository;
 import com.asistencia.sistema.repository.AsistenciaRepository;
+import com.asistencia.sistema.repository.AuditoriaRepository;
 import com.asistencia.sistema.repository.EmpleadoRepository;
 import com.asistencia.sistema.repository.HorarioRepository;
 import org.springframework.stereotype.Controller;
@@ -19,17 +20,20 @@ public class InicioController {
     private final AreaRepository areaRepository;
     private final HorarioRepository horarioRepository;
     private final AsistenciaRepository asistenciaRepository;
+    private final AuditoriaRepository auditoriaRepository;
 
     public InicioController(
             EmpleadoRepository empleadoRepository,
             AreaRepository areaRepository,
             HorarioRepository horarioRepository,
-            AsistenciaRepository asistenciaRepository) {
+            AsistenciaRepository asistenciaRepository,
+            AuditoriaRepository auditoriaRepository) {
 
         this.empleadoRepository = empleadoRepository;
         this.areaRepository = areaRepository;
         this.horarioRepository = horarioRepository;
         this.asistenciaRepository = asistenciaRepository;
+        this.auditoriaRepository = auditoriaRepository;
     }
 
     @GetMapping("/")
@@ -37,7 +41,8 @@ public class InicioController {
             Model model,
             Principal principal) {
 
-        LocalDate fechaActual = LocalDate.now();
+        LocalDate fechaActual =
+                LocalDate.now();
 
         model.addAttribute(
                 "fechaActual",
@@ -68,7 +73,9 @@ public class InicioController {
 
         model.addAttribute(
                 "asistenciasHoy",
-                asistenciaRepository.countByFecha(fechaActual)
+                asistenciaRepository.countByFecha(
+                        fechaActual
+                )
         );
 
         model.addAttribute(
@@ -101,6 +108,12 @@ public class InicioController {
                         fechaActual,
                         EstadoAsistencia.JUSTIFICADO
                 )
+        );
+
+        model.addAttribute(
+                "ultimasAuditorias",
+                auditoriaRepository
+                        .findTop5ByOrderByFechaHoraDescIdAuditoriaDesc()
         );
 
         return "inicio";
