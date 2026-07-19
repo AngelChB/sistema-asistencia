@@ -9,6 +9,7 @@ import com.asistencia.sistema.repository.EmpleadoRepository;
 import com.asistencia.sistema.service.AuditoriaService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -179,30 +180,64 @@ public class MarcacionController {
          */
         if (asistencia == null) {
 
-            Asistencia asistenciaGuardada =
-                    registrarEntrada(
-                            empleado,
-                            horario,
-                            fechaActual,
-                            horaActual
-                    );
+            try {
 
-            registrarAuditoriaSegura(
-                    principal,
-                    "ENTRADA REGISTRADA",
-                    crearDetalleMarcacion(
-                            asistenciaGuardada,
-                            "Se registró la entrada"
-                    )
-            );
+                Asistencia asistenciaGuardada =
+                        registrarEntrada(
+                                empleado,
+                                horario,
+                                fechaActual,
+                                horaActual
+                        );
 
-            redirectAttributes.addFlashAttribute(
-                    "mensajeExito",
-                    "Entrada registrada correctamente para "
-                            + obtenerNombreCompleto(empleado)
-                            + " a las "
-                            + formatearHora(horaActual)
-            );
+                registrarAuditoriaSegura(
+                        principal,
+                        "ENTRADA REGISTRADA",
+                        crearDetalleMarcacion(
+                                asistenciaGuardada,
+                                "Se registró la entrada"
+                        )
+                );
+
+                redirectAttributes.addFlashAttribute(
+                        "mensajeExito",
+                        "Entrada registrada correctamente para "
+                                + obtenerNombreCompleto(empleado)
+                                + " a las "
+                                + formatearHora(horaActual)
+                );
+
+            } catch (DataIntegrityViolationException excepcion) {
+
+                /*
+                 * Puede ocurrir cuando dos solicitudes intentan
+                 * registrar la primera marcación al mismo tiempo.
+                 * SQL Server conserva solamente un registro gracias
+                 * a la restricción única empleado + fecha.
+                 */
+                LOGGER.warn(
+                        "Se detectó una marcación simultánea. "
+                                + "Empleado ID: {}, fecha: {}",
+                        empleado.getIdEmpleado(),
+                        fechaActual
+                );
+
+                registrarMarcacionRechazada(
+                        principal,
+                        "Se detectó una marcación simultánea para "
+                                + obtenerNombreCompleto(empleado)
+                                + " (ID "
+                                + empleado.getIdEmpleado()
+                                + "), fecha: "
+                                + formatearFecha(fechaActual)
+                );
+
+                redirectAttributes.addFlashAttribute(
+                        "mensajeError",
+                        "La marcación ya fue procesada. "
+                                + "Vuelve a intentarlo para registrar la salida."
+                );
+            }
 
             return "redirect:/marcacion";
         }
@@ -380,7 +415,12 @@ public class MarcacionController {
                 "Marcación automática por DNI"
         );
 
-        return asistenciaRepository.save(
+        /*
+         * saveAndFlush obliga a ejecutar inmediatamente
+         * el INSERT y permite capturar aquí una posible
+         * violación de la restricción única.
+         */
+        return asistenciaRepository.saveAndFlush(
                 asistencia
         );
     }
@@ -435,10 +475,6 @@ public class MarcacionController {
 
         } catch (RuntimeException excepcion) {
 
-            /*
-             * Un error de auditoría no debe impedir
-             * que el empleado realice la marcación.
-             */
             LOGGER.error(
                     "No se pudo registrar la auditoría de marcación. "
                             + "Usuario: {}, acción: {}",
