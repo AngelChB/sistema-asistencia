@@ -1,23 +1,42 @@
 HELP.md
+
+### Maven ###
 target/
 .mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/
 
-### STS ###
-.apt_generated
-.classpath
-.factorypath
-.project
-.settings
-.springBeans
-.sts4-cache
+### Variables y archivos sensibles ###
+.env
+.env.*
+*.env
+secrets.properties
+credentials.properties
+application-local.properties
+application-secret.properties
+application-secrets.properties
+src/main/resources/application-local.properties
+src/main/resources/application-secret.properties
+src/main/resources/application-secrets.properties
+
+### Archivos de registro ###
+*.log
+logs/
 
 ### IntelliJ IDEA ###
-.idea
+.idea/
 *.iws
 *.iml
 *.ipr
+
+### STS ###
+.apt_generated/
+.classpath
+.factorypath
+.project
+.settings/
+.springBeans
+.sts4-cache/
 
 ### NetBeans ###
 /nbproject/private/
@@ -29,5 +48,10 @@ build/
 !**/src/main/**/build/
 !**/src/test/**/build/
 
-### VS Code ###
+### Visual Studio Code ###
 .vscode/
+
+### Sistema operativo ###
+.DS_Store
+Thumbs.db
+desktop.ini
