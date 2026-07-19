@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org">
 
 <head>
     <meta charset="UTF-8">
@@ -10,6 +11,10 @@
     <title>Horarios</title>
 
     <style>
+        * {
+            box-sizing: border-box;
+        }
+
         body {
             margin: 0;
             font-family: Arial, sans-serif;
@@ -31,8 +36,25 @@
             color: #263238;
         }
 
+        .mensaje-exito {
+            margin-top: 20px;
+            margin-bottom: 20px;
+            padding: 15px 18px;
+            color: #1b5e20;
+            background-color: #e8f5e9;
+            border: 1px solid #a5d6a7;
+            border-radius: 7px;
+            font-weight: bold;
+        }
+
+        .tabla-contenedor {
+            width: 100%;
+            overflow-x: auto;
+        }
+
         table {
             width: 100%;
+            min-width: 850px;
             margin-top: 25px;
             border-collapse: collapse;
         }
@@ -42,11 +64,13 @@
             padding: 12px;
             border: 1px solid #dddddd;
             text-align: left;
+            vertical-align: middle;
         }
 
         th {
-            background-color: #263238;
             color: white;
+            background-color: #263238;
+            white-space: nowrap;
         }
 
         tr:nth-child(even) {
@@ -74,10 +98,10 @@
             display: inline-block;
             margin-top: 10px;
             padding: 10px 16px;
-            background-color: #1565c0;
             color: white;
-            text-decoration: none;
+            background-color: #1565c0;
             border-radius: 5px;
+            text-decoration: none;
         }
 
         .boton-nuevo:hover {
@@ -88,7 +112,7 @@
             white-space: nowrap;
         }
 
-        .acciones form {
+        .formulario-estado {
             display: inline;
             margin-left: 10px;
         }
@@ -104,17 +128,30 @@
         }
 
         .cambiar-estado {
-            padding: 0;
-            background: none;
+            padding: 7px 11px;
+            color: white;
+            background-color: #546e7a;
             border: none;
-            color: #c62828;
+            border-radius: 4px;
             cursor: pointer;
             font-size: 14px;
             font-weight: bold;
         }
 
-        .cambiar-estado:hover {
-            text-decoration: underline;
+        .cambiar-estado.activar {
+            background-color: #2e7d32;
+        }
+
+        .cambiar-estado.activar:hover {
+            background-color: #1b5e20;
+        }
+
+        .cambiar-estado.desactivar {
+            background-color: #c62828;
+        }
+
+        .cambiar-estado.desactivar:hover {
+            background-color: #b71c1c;
         }
 
         .volver {
@@ -126,6 +163,13 @@
 
         .volver:hover {
             text-decoration: underline;
+        }
+
+        @media (max-width: 700px) {
+            .contenedor {
+                width: 95%;
+                padding: 20px;
+            }
         }
     </style>
 </head>
@@ -140,6 +184,12 @@
         Listado de horarios registrados en el sistema.
     </p>
 
+    <div class="mensaje-exito"
+         th:if="${mensajeExito}"
+         th:text="${mensajeExito}">
+        La operación fue realizada correctamente.
+    </div>
+
     <a class="boton-nuevo"
        th:href="@{/horarios/nuevo}">
         Registrar horario
@@ -150,85 +200,105 @@
         Todavía no existen horarios registrados.
     </div>
 
-    <table th:unless="${#lists.isEmpty(horarios)}">
+    <div class="tabla-contenedor"
+         th:unless="${#lists.isEmpty(horarios)}">
 
-        <thead>
-        <tr>
-            <th>ID</th>
-            <th>Nombre</th>
-            <th>Hora de entrada</th>
-            <th>Hora de salida</th>
-            <th>Tolerancia</th>
-            <th>Estado</th>
-            <th>Acciones</th>
-        </tr>
-        </thead>
+        <table>
 
-        <tbody>
+            <thead>
 
-        <tr th:each="horario : ${horarios}">
+            <tr>
+                <th>ID</th>
+                <th>Nombre</th>
+                <th>Hora de entrada</th>
+                <th>Hora de salida</th>
+                <th>Tolerancia</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+            </tr>
 
-            <td th:text="${horario.idHorario}">
-                1
-            </td>
+            </thead>
 
-            <td th:text="${horario.nombre}">
-                Horario administrativo
-            </td>
+            <tbody>
 
-            <td th:text="${horario.horaEntrada}">
-                08:00
-            </td>
+            <tr th:each="horario : ${horarios}">
 
-            <td th:text="${horario.horaSalida}">
-                17:00
-            </td>
+                <td th:text="${horario.idHorario}">
+                    1
+                </td>
 
-            <td th:text="${horario.toleranciaMinutos + ' minutos'}">
-                10 minutos
-            </td>
+                <td th:text="${horario.nombre}">
+                    Horario administrativo
+                </td>
 
-            <td>
-                <span class="activo"
-                      th:if="${horario.activo}">
-                    Activo
-                </span>
+                <td th:text="${horario.horaEntrada != null
+                        ? horario.horaEntrada
+                        : '-'}">
+                    08:00
+                </td>
 
-                <span class="inactivo"
-                      th:unless="${horario.activo}">
-                    Inactivo
-                </span>
-            </td>
+                <td th:text="${horario.horaSalida != null
+                        ? horario.horaSalida
+                        : '-'}">
+                    17:00
+                </td>
 
-            <td class="acciones">
+                <td th:text="${horario.toleranciaMinutos != null
+                        ? horario.toleranciaMinutos + ' minutos'
+                        : '0 minutos'}">
+                    10 minutos
+                </td>
 
-                <a class="editar"
-                   th:href="@{/horarios/editar/{id}
-                            (id=${horario.idHorario})}">
-                    Editar
-                </a>
+                <td>
 
-                <form th:action="@{/horarios/cambiar-estado/{id}
-                                 (id=${horario.idHorario})}"
-                      method="post">
+                    <span class="activo"
+                          th:if="${horario.activo}">
+                        Activo
+                    </span>
 
-                    <button class="cambiar-estado"
-                            type="submit"
-                            th:text="${horario.activo
-                                    ? 'Desactivar'
-                                    : 'Activar'}">
-                        Cambiar estado
-                    </button>
+                    <span class="inactivo"
+                          th:unless="${horario.activo}">
+                        Inactivo
+                    </span>
 
-                </form>
+                </td>
 
-            </td>
+                <td class="acciones">
 
-        </tr>
+                    <a class="editar"
+                       th:href="@{/horarios/editar/{id}
+                                (id=${horario.idHorario})}">
+                        Editar
+                    </a>
 
-        </tbody>
+                    <form class="formulario-estado"
+                          th:action="@{/horarios/cambiar-estado/{id}
+                                   (id=${horario.idHorario})}"
+                          method="post"
+                          onsubmit="return confirm('¿Está seguro de cambiar el estado de este horario?');">
 
-    </table>
+                        <button type="submit"
+                                class="cambiar-estado"
+                                th:classappend="${horario.activo
+                                        ? ' desactivar'
+                                        : ' activar'}"
+                                th:text="${horario.activo
+                                        ? 'Desactivar'
+                                        : 'Activar'}">
+                            Cambiar estado
+                        </button>
+
+                    </form>
+
+                </td>
+
+            </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
 
     <a class="volver"
        th:href="@{/}">

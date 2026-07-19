@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.security.Principal;
 import java.time.format.DateTimeFormatter;
@@ -58,9 +59,12 @@ public class HorarioController {
 
         Horario horario = horarioRepository
                 .findById(id)
-                .orElseThrow(() -> new IllegalArgumentException(
-                        "No existe un horario con el ID: " + id
-                ));
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "No existe un horario con el ID: "
+                                        + id
+                        )
+                );
 
         model.addAttribute(
                 "horario",
@@ -77,7 +81,10 @@ public class HorarioController {
             Horario horario,
 
             BindingResult resultado,
-            Principal principal) {
+
+            Principal principal,
+
+            RedirectAttributes redirectAttributes) {
 
         boolean esNuevo =
                 horario.getIdHorario() == null;
@@ -87,11 +94,15 @@ public class HorarioController {
         if (!esNuevo) {
 
             horarioAnterior = horarioRepository
-                    .findById(horario.getIdHorario())
-                    .orElseThrow(() -> new IllegalArgumentException(
-                            "No existe un horario con el ID: "
-                                    + horario.getIdHorario()
-                    ));
+                    .findById(
+                            horario.getIdHorario()
+                    )
+                    .orElseThrow(() ->
+                            new IllegalArgumentException(
+                                    "No existe un horario con el ID: "
+                                            + horario.getIdHorario()
+                            )
+                    );
         }
 
         if (!resultado.hasFieldErrors("nombre")) {
@@ -128,8 +139,11 @@ public class HorarioController {
 
         if (horario.getHoraEntrada() != null
                 && horario.getHoraSalida() != null
-                && !horario.getHoraSalida()
-                .isAfter(horario.getHoraEntrada())) {
+                && !horario
+                .getHoraSalida()
+                .isAfter(
+                        horario.getHoraEntrada()
+                )) {
 
             resultado.rejectValue(
                     "horaSalida",
@@ -139,6 +153,7 @@ public class HorarioController {
         }
 
         if (resultado.hasErrors()) {
+
             return "horarios/formulario";
         }
 
@@ -148,18 +163,15 @@ public class HorarioController {
 
         } else {
 
-            /*
-             * Se conserva el estado actual del horario.
-             * La activación y desactivación se realiza
-             * desde el botón de la lista.
-             */
             horario.setActivo(
                     horarioAnterior.getActivo()
             );
         }
 
         Horario horarioGuardado =
-                horarioRepository.save(horario);
+                horarioRepository.save(
+                        horario
+                );
 
         if (esNuevo) {
 
@@ -167,9 +179,16 @@ public class HorarioController {
                     obtenerUsuarioActual(principal),
                     "HORARIO CREADO",
                     "Se registró el horario "
-                            + obtenerDescripcionHorario(horarioGuardado)
+                            + obtenerDescripcionHorario(
+                            horarioGuardado
+                    )
                             + " con ID "
                             + horarioGuardado.getIdHorario()
+            );
+
+            redirectAttributes.addFlashAttribute(
+                    "mensajeExito",
+                    "El horario fue registrado correctamente."
             );
 
         } else {
@@ -178,9 +197,16 @@ public class HorarioController {
                     obtenerUsuarioActual(principal),
                     "HORARIO ACTUALIZADO",
                     "Se actualizaron los datos del horario "
-                            + obtenerDescripcionHorario(horarioGuardado)
+                            + obtenerDescripcionHorario(
+                            horarioGuardado
+                    )
                             + " con ID "
                             + horarioGuardado.getIdHorario()
+            );
+
+            redirectAttributes.addFlashAttribute(
+                    "mensajeExito",
+                    "El horario fue actualizado correctamente."
             );
         }
 
@@ -190,23 +216,31 @@ public class HorarioController {
     @PostMapping("/horarios/cambiar-estado/{id}")
     public String cambiarEstado(
             @PathVariable Long id,
-            Principal principal) {
+            Principal principal,
+            RedirectAttributes redirectAttributes) {
 
         Horario horario = horarioRepository
                 .findById(id)
-                .orElseThrow(() -> new IllegalArgumentException(
-                        "No existe un horario con el ID: " + id
-                ));
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "No existe un horario con el ID: "
+                                        + id
+                        )
+                );
 
         boolean estabaActivo =
                 Boolean.TRUE.equals(
                         horario.getActivo()
                 );
 
-        horario.setActivo(!estabaActivo);
+        horario.setActivo(
+                !estabaActivo
+        );
 
         Horario horarioGuardado =
-                horarioRepository.save(horario);
+                horarioRepository.save(
+                        horario
+                );
 
         if (estabaActivo) {
 
@@ -214,9 +248,16 @@ public class HorarioController {
                     obtenerUsuarioActual(principal),
                     "HORARIO DESACTIVADO",
                     "Se desactivó el horario "
-                            + obtenerDescripcionHorario(horarioGuardado)
+                            + obtenerDescripcionHorario(
+                            horarioGuardado
+                    )
                             + " con ID "
                             + horarioGuardado.getIdHorario()
+            );
+
+            redirectAttributes.addFlashAttribute(
+                    "mensajeExito",
+                    "El horario fue desactivado correctamente."
             );
 
         } else {
@@ -225,9 +266,16 @@ public class HorarioController {
                     obtenerUsuarioActual(principal),
                     "HORARIO ACTIVADO",
                     "Se activó el horario "
-                            + obtenerDescripcionHorario(horarioGuardado)
+                            + obtenerDescripcionHorario(
+                            horarioGuardado
+                    )
                             + " con ID "
                             + horarioGuardado.getIdHorario()
+            );
+
+            redirectAttributes.addFlashAttribute(
+                    "mensajeExito",
+                    "El horario fue activado correctamente."
             );
         }
 
@@ -263,13 +311,19 @@ public class HorarioController {
         }
 
         DateTimeFormatter formatoHora =
-                DateTimeFormatter.ofPattern("HH:mm");
+                DateTimeFormatter.ofPattern(
+                        "HH:mm"
+                );
 
         String horaEntrada =
-                horario.getHoraEntrada().format(formatoHora);
+                horario
+                        .getHoraEntrada()
+                        .format(formatoHora);
 
         String horaSalida =
-                horario.getHoraSalida().format(formatoHora);
+                horario
+                        .getHoraSalida()
+                        .format(formatoHora);
 
         return nombre
                 + " ("
