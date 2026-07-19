@@ -7,6 +7,8 @@ import com.asistencia.sistema.model.Horario;
 import com.asistencia.sistema.repository.AsistenciaRepository;
 import com.asistencia.sistema.repository.EmpleadoRepository;
 import com.asistencia.sistema.service.AuditoriaService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -21,6 +23,9 @@ import java.time.format.DateTimeFormatter;
 
 @Controller
 public class MarcacionController {
+
+    private static final Logger LOGGER =
+            LoggerFactory.getLogger(MarcacionController.class);
 
     private final EmpleadoRepository empleadoRepository;
     private final AsistenciaRepository asistenciaRepository;
@@ -60,9 +65,10 @@ public class MarcacionController {
             Principal principal,
             RedirectAttributes redirectAttributes) {
 
-        String dniLimpio = dni == null
-                ? ""
-                : dni.trim();
+        String dniLimpio =
+                dni == null
+                        ? ""
+                        : dni.trim();
 
         if (!dniLimpio.matches("\\d{8}")) {
 
@@ -120,6 +126,23 @@ public class MarcacionController {
             return "redirect:/marcacion";
         }
 
+        if (!Boolean.TRUE.equals(horario.getActivo())) {
+
+            registrarMarcacionRechazada(
+                    principal,
+                    "El empleado "
+                            + obtenerNombreCompleto(empleado)
+                            + " tiene un horario laboral inactivo"
+            );
+
+            redirectAttributes.addFlashAttribute(
+                    "mensajeError",
+                    "El horario laboral del empleado se encuentra inactivo"
+            );
+
+            return "redirect:/marcacion";
+        }
+
         if (horario.getHoraEntrada() == null) {
 
             registrarMarcacionRechazada(
@@ -137,8 +160,11 @@ public class MarcacionController {
             return "redirect:/marcacion";
         }
 
-        LocalDate fechaActual = LocalDate.now();
-        LocalTime horaActual = obtenerHoraActual();
+        LocalDate fechaActual =
+                LocalDate.now();
+
+        LocalTime horaActual =
+                obtenerHoraActual();
 
         Asistencia asistencia = asistenciaRepository
                 .findByEmpleado_IdEmpleadoAndFecha(
@@ -148,8 +174,8 @@ public class MarcacionController {
                 .orElse(null);
 
         /*
-         * Si todavía no existe una asistencia para el día,
-         * se registra una nueva entrada.
+         * Primera marcación del día:
+         * se registra la entrada.
          */
         if (asistencia == null) {
 
@@ -161,8 +187,8 @@ public class MarcacionController {
                             horaActual
                     );
 
-            auditoriaService.registrar(
-                    obtenerUsuarioActual(principal),
+            registrarAuditoriaSegura(
+                    principal,
                     "ENTRADA REGISTRADA",
                     crearDetalleMarcacion(
                             asistenciaGuardada,
@@ -182,8 +208,8 @@ public class MarcacionController {
         }
 
         /*
-         * No se permite realizar una marcación si el día
-         * está registrado como falta o justificado.
+         * No se permite marcar cuando la asistencia
+         * está registrada como falta o justificada.
          */
         if (asistencia.getEstado() == EstadoAsistencia.FALTA
                 || asistencia.getEstado()
@@ -209,12 +235,14 @@ public class MarcacionController {
         }
 
         /*
-         * Si la asistencia existe, pero no tiene entrada,
+         * Si existe la asistencia, pero no tiene entrada,
          * se completa la hora de entrada.
          */
         if (asistencia.getHoraEntrada() == null) {
 
-            asistencia.setHoraEntrada(horaActual);
+            asistencia.setHoraEntrada(
+                    horaActual
+            );
 
             asistencia.setEstado(
                     calcularEstado(
@@ -224,10 +252,12 @@ public class MarcacionController {
             );
 
             Asistencia asistenciaGuardada =
-                    asistenciaRepository.save(asistencia);
+                    asistenciaRepository.save(
+                            asistencia
+                    );
 
-            auditoriaService.registrar(
-                    obtenerUsuarioActual(principal),
+            registrarAuditoriaSegura(
+                    principal,
                     "ENTRADA REGISTRADA",
                     crearDetalleMarcacion(
                             asistenciaGuardada,
@@ -247,8 +277,8 @@ public class MarcacionController {
         }
 
         /*
-         * Si ya existe una entrada y todavía no existe una
-         * salida, se registra la hora de salida.
+         * Si existe entrada, pero todavía no existe salida,
+         * se registra la hora de salida.
          */
         if (asistencia.getHoraSalida() == null) {
 
@@ -273,13 +303,17 @@ public class MarcacionController {
                 return "redirect:/marcacion";
             }
 
-            asistencia.setHoraSalida(horaActual);
+            asistencia.setHoraSalida(
+                    horaActual
+            );
 
             Asistencia asistenciaGuardada =
-                    asistenciaRepository.save(asistencia);
+                    asistenciaRepository.save(
+                            asistencia
+                    );
 
-            auditoriaService.registrar(
-                    obtenerUsuarioActual(principal),
+            registrarAuditoriaSegura(
+                    principal,
                     "SALIDA REGISTRADA",
                     crearDetalleMarcacion(
                             asistenciaGuardada,
@@ -320,11 +354,20 @@ public class MarcacionController {
             LocalDate fecha,
             LocalTime hora) {
 
-        Asistencia asistencia = new Asistencia();
+        Asistencia asistencia =
+                new Asistencia();
 
-        asistencia.setEmpleado(empleado);
-        asistencia.setFecha(fecha);
-        asistencia.setHoraEntrada(hora);
+        asistencia.setEmpleado(
+                empleado
+        );
+
+        asistencia.setFecha(
+                fecha
+        );
+
+        asistencia.setHoraEntrada(
+                hora
+        );
 
         asistencia.setEstado(
                 calcularEstado(
@@ -337,7 +380,9 @@ public class MarcacionController {
                 "Marcación automática por DNI"
         );
 
-        return asistenciaRepository.save(asistencia);
+        return asistenciaRepository.save(
+                asistencia
+        );
     }
 
     private EstadoAsistencia calcularEstado(
@@ -349,9 +394,9 @@ public class MarcacionController {
                         ? horario.getToleranciaMinutos()
                         : 0;
 
-        LocalTime horaLimite = horario
-                .getHoraEntrada()
-                .plusMinutes(tolerancia);
+        LocalTime horaLimite =
+                horario.getHoraEntrada()
+                        .plusMinutes(tolerancia);
 
         if (horaEntrada.isAfter(horaLimite)) {
 
@@ -365,22 +410,59 @@ public class MarcacionController {
             Principal principal,
             String detalle) {
 
-        auditoriaService.registrar(
-                obtenerUsuarioActual(principal),
+        registrarAuditoriaSegura(
+                principal,
                 "MARCACIÓN RECHAZADA",
                 detalle
         );
+    }
+
+    private void registrarAuditoriaSegura(
+            Principal principal,
+            String accion,
+            String detalle) {
+
+        String usuario =
+                obtenerUsuarioActual(principal);
+
+        try {
+
+            auditoriaService.registrar(
+                    usuario,
+                    accion,
+                    detalle
+            );
+
+        } catch (RuntimeException excepcion) {
+
+            /*
+             * Un error de auditoría no debe impedir
+             * que el empleado realice la marcación.
+             */
+            LOGGER.error(
+                    "No se pudo registrar la auditoría de marcación. "
+                            + "Usuario: {}, acción: {}",
+                    usuario,
+                    accion,
+                    excepcion
+            );
+        }
     }
 
     private String crearDetalleMarcacion(
             Asistencia asistencia,
             String accion) {
 
-        StringBuilder detalle = new StringBuilder();
+        StringBuilder detalle =
+                new StringBuilder();
 
-        detalle.append(accion);
+        detalle.append(
+                accion
+        );
 
-        detalle.append(" para ");
+        detalle.append(
+                " para "
+        );
 
         detalle.append(
                 obtenerNombreCompleto(
@@ -393,7 +475,9 @@ public class MarcacionController {
                 .getEmpleado()
                 .getIdEmpleado() != null) {
 
-            detalle.append(" (ID ");
+            detalle.append(
+                    " (ID "
+            );
 
             detalle.append(
                     asistencia
@@ -401,12 +485,16 @@ public class MarcacionController {
                             .getIdEmpleado()
             );
 
-            detalle.append(")");
+            detalle.append(
+                    ")"
+            );
         }
 
         if (asistencia.getFecha() != null) {
 
-            detalle.append(", fecha: ");
+            detalle.append(
+                    ", fecha: "
+            );
 
             detalle.append(
                     formatearFecha(
@@ -417,7 +505,9 @@ public class MarcacionController {
 
         if (asistencia.getHoraEntrada() != null) {
 
-            detalle.append(", entrada: ");
+            detalle.append(
+                    ", entrada: "
+            );
 
             detalle.append(
                     formatearHora(
@@ -428,7 +518,9 @@ public class MarcacionController {
 
         if (asistencia.getHoraSalida() != null) {
 
-            detalle.append(", salida: ");
+            detalle.append(
+                    ", salida: "
+            );
 
             detalle.append(
                     formatearHora(
@@ -439,7 +531,9 @@ public class MarcacionController {
 
         if (asistencia.getEstado() != null) {
 
-            detalle.append(", estado: ");
+            detalle.append(
+                    ", estado: "
+            );
 
             detalle.append(
                     asistencia.getEstado().name()
@@ -448,7 +542,9 @@ public class MarcacionController {
 
         if (asistencia.getIdAsistencia() != null) {
 
-            detalle.append(", asistencia ID: ");
+            detalle.append(
+                    ", asistencia ID: "
+            );
 
             detalle.append(
                     asistencia.getIdAsistencia()
@@ -462,21 +558,27 @@ public class MarcacionController {
             Empleado empleado) {
 
         if (empleado == null) {
+
             return "Empleado desconocido";
         }
 
         String nombres =
                 empleado.getNombres() == null
                         ? ""
-                        : empleado.getNombres().trim();
+                        : empleado
+                        .getNombres()
+                        .trim();
 
         String apellidos =
                 empleado.getApellidos() == null
                         ? ""
-                        : empleado.getApellidos().trim();
+                        : empleado
+                        .getApellidos()
+                        .trim();
 
         String nombreCompleto =
-                (nombres + " " + apellidos).trim();
+                (nombres + " " + apellidos)
+                        .trim();
 
         return nombreCompleto.isBlank()
                 ? "Empleado sin nombre"
@@ -493,21 +595,25 @@ public class MarcacionController {
             return "SISTEMA";
         }
 
-        return principal.getName();
+        return principal.getName().trim();
     }
 
     private String enmascararDni(
             String dni) {
 
-        if (dni == null || dni.isBlank()) {
+        if (dni == null
+                || dni.isBlank()) {
+
             return "vacío";
         }
 
         if (dni.length() <= 4) {
+
             return "****";
         }
 
-        return "****" + dni.substring(
+        return "****"
+                + dni.substring(
                 dni.length() - 4
         );
     }
@@ -516,6 +622,7 @@ public class MarcacionController {
             LocalDate fecha) {
 
         if (fecha == null) {
+
             return "";
         }
 
@@ -530,6 +637,7 @@ public class MarcacionController {
             LocalTime hora) {
 
         if (hora == null) {
+
             return "";
         }
 
