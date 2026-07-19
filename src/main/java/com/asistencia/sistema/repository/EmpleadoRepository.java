@@ -12,9 +12,13 @@ import java.util.Optional;
 public interface EmpleadoRepository
         extends JpaRepository<Empleado, Long> {
 
-    boolean existsByDni(String dni);
+    boolean existsByDni(
+            String dni
+    );
 
-    boolean existsByCorreoIgnoreCase(String correo);
+    boolean existsByCorreoIgnoreCase(
+            String correo
+    );
 
     boolean existsByDniAndIdEmpleadoNot(
             String dni,
@@ -30,7 +34,9 @@ public interface EmpleadoRepository
 
     List<Empleado> findAllByOrderByApellidosAscNombresAsc();
 
-    Optional<Empleado> findByDniAndActivoTrue(String dni);
+    Optional<Empleado> findByDniAndActivoTrue(
+            String dni
+    );
 
     long countByActivoTrue();
 
@@ -38,6 +44,7 @@ public interface EmpleadoRepository
             SELECT COUNT(empleado)
             FROM Empleado empleado
             WHERE empleado.activo = true
+            AND empleado.fechaIngreso <= :fecha
             AND NOT EXISTS (
                 SELECT asistencia.idAsistencia
                 FROM Asistencia asistencia
@@ -55,6 +62,7 @@ public interface EmpleadoRepository
             SELECT empleado
             FROM Empleado empleado
             WHERE empleado.activo = true
+            AND empleado.fechaIngreso <= :fecha
             AND NOT EXISTS (
                 SELECT asistencia.idAsistencia
                 FROM Asistencia asistencia
