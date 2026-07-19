@@ -2,6 +2,9 @@ package com.asistencia.sistema.controller;
 
 import com.asistencia.sistema.model.Auditoria;
 import com.asistencia.sistema.repository.AuditoriaRepository;
+import com.asistencia.sistema.service.AuditoriaService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -16,6 +19,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import java.nio.charset.StandardCharsets;
+import java.security.Principal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -26,12 +30,18 @@ public class AuditoriaController {
 
     private static final int REGISTROS_POR_PAGINA = 10;
 
+    private static final Logger LOGGER =
+            LoggerFactory.getLogger(AuditoriaController.class);
+
     private final AuditoriaRepository auditoriaRepository;
+    private final AuditoriaService auditoriaService;
 
     public AuditoriaController(
-            AuditoriaRepository auditoriaRepository) {
+            AuditoriaRepository auditoriaRepository,
+            AuditoriaService auditoriaService) {
 
         this.auditoriaRepository = auditoriaRepository;
+        this.auditoriaService = auditoriaService;
     }
 
     @GetMapping("/auditorias")
@@ -181,7 +191,9 @@ public class AuditoriaController {
 
             @RequestParam(required = false)
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
-            LocalDate fechaFin) {
+            LocalDate fechaFin,
+
+            Principal principal) {
 
         String administradorLimpio =
                 limpiarTexto(administrador);
@@ -236,7 +248,7 @@ public class AuditoriaController {
         csv.append("Fecha y hora");
         csv.append("\n");
 
-        DateTimeFormatter formatoFecha =
+        DateTimeFormatter formatoFechaHora =
                 DateTimeFormatter.ofPattern(
                         "dd/MM/yyyy HH:mm:ss"
                 );
@@ -278,7 +290,7 @@ public class AuditoriaController {
                 csv.append(
                         auditoria
                                 .getFechaHora()
-                                .format(formatoFecha)
+                                .format(formatoFechaHora)
                 );
             }
 
@@ -304,6 +316,16 @@ public class AuditoriaController {
                         + fechaArchivo
                         + ".csv";
 
+        registrarDescargaAuditoria(
+                principal,
+                administradorLimpio,
+                accionLimpia,
+                detalleLimpio,
+                fechaInicio,
+                fechaFin,
+                auditorias.size()
+        );
+
         return ResponseEntity.ok()
                 .header(
                         HttpHeaders.CONTENT_DISPOSITION,
@@ -321,8 +343,7 @@ public class AuditoriaController {
                 .body(contenido);
     }
 
-    private Page<Auditoria>
-    obtenerAuditoriasPaginadas(
+    private Page<Auditoria> obtenerAuditoriasPaginadas(
             String administrador,
             String accion,
             String detalle,
@@ -376,6 +397,92 @@ public class AuditoriaController {
                         fechaHoraInicio,
                         fechaHoraFin
                 );
+    }
+
+    private void registrarDescargaAuditoria(
+            Principal principal,
+            String administrador,
+            String accion,
+            String detalle,
+            LocalDate fechaInicio,
+            LocalDate fechaFin,
+            int totalRegistros) {
+
+        String usuario =
+                obtenerUsuarioActual(principal);
+
+        String descripcion =
+                "Se descargó el historial de auditoría en formato CSV. "
+                        + "Administrador: "
+                        + mostrarFiltro(administrador)
+                        + ", acción: "
+                        + mostrarFiltro(accion)
+                        + ", detalle: "
+                        + mostrarFiltro(detalle)
+                        + ", fecha inicial: "
+                        + mostrarFecha(fechaInicio)
+                        + ", fecha final: "
+                        + mostrarFecha(fechaFin)
+                        + ", registros exportados: "
+                        + totalRegistros;
+
+        try {
+
+            auditoriaService.registrar(
+                    usuario,
+                    "AUDITORÍA DESCARGADA",
+                    descripcion
+            );
+
+        } catch (RuntimeException excepcion) {
+
+            /*
+             * Si falla la auditoría, el usuario debe
+             * poder descargar el archivo igualmente.
+             */
+            LOGGER.error(
+                    "No se pudo registrar la descarga de auditoría. "
+                            + "Usuario: {}",
+                    usuario,
+                    excepcion
+            );
+        }
+    }
+
+    private String obtenerUsuarioActual(
+            Principal principal) {
+
+        if (principal == null
+                || principal.getName() == null
+                || principal.getName().isBlank()) {
+
+            return "SISTEMA";
+        }
+
+        return principal.getName().trim();
+    }
+
+    private String mostrarFiltro(
+            String valor) {
+
+        return valor == null
+                || valor.isBlank()
+                ? "Todos"
+                : valor;
+    }
+
+    private String mostrarFecha(
+            LocalDate fecha) {
+
+        if (fecha == null) {
+            return "Todas";
+        }
+
+        return fecha.format(
+                DateTimeFormatter.ofPattern(
+                        "dd/MM/yyyy"
+                )
+        );
     }
 
     private LocalDateTime convertirFechaInicio(
