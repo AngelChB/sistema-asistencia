@@ -104,7 +104,6 @@ public class Empleado {
     )
     private Boolean activo = true;
 
-    @NotNull(message = "El área es obligatoria")
     @ManyToOne(optional = false)
     @JoinColumn(
             name = "id_area",
@@ -112,7 +111,6 @@ public class Empleado {
     )
     private Area area;
 
-    @NotNull(message = "El horario es obligatorio")
     @ManyToOne(optional = false)
     @JoinColumn(
             name = "id_horario",
