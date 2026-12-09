@@ -1,5 +1,7 @@
 package com.asistencia.sistema.controller;
 
+import java.time.Clock;
+import com.asistencia.sistema.service.FormatoCsv;
 import com.asistencia.sistema.model.Asistencia;
 import com.asistencia.sistema.model.Empleado;
 import com.asistencia.sistema.model.EstadoAsistencia;
@@ -25,6 +27,8 @@ import java.util.List;
 @Controller
 public class ReporteController {
 
+    private final Clock reloj;
+
     private static final Logger LOGGER =
             LoggerFactory.getLogger(ReporteController.class);
 
@@ -33,9 +37,12 @@ public class ReporteController {
     private final AuditoriaService auditoriaService;
 
     public ReporteController(
+            Clock reloj,
             AsistenciaRepository asistenciaRepository,
             EmpleadoRepository empleadoRepository,
             AuditoriaService auditoriaService) {
+        this.reloj = reloj;
+
 
         this.asistenciaRepository = asistenciaRepository;
         this.empleadoRepository = empleadoRepository;
@@ -206,31 +213,8 @@ public class ReporteController {
                             asistencia.getEmpleado()
                     );
 
-            String area =
-                    asistencia.getEmpleado() != null
-                            && asistencia
-                            .getEmpleado()
-                            .getArea() != null
-
-                            ? asistencia
-                            .getEmpleado()
-                            .getArea()
-                            .getNombre()
-
-                            : "Sin área";
-
-            String horario =
-                    asistencia.getEmpleado() != null
-                            && asistencia
-                            .getEmpleado()
-                            .getHorario() != null
-
-                            ? asistencia
-                            .getEmpleado()
-                            .getHorario()
-                            .getNombre()
-
-                            : "Sin horario";
+            String area = asistencia.getAreaRegistrada();
+            String horario = asistencia.getHorarioRegistrado();
 
             String dni =
                     asistencia.getEmpleado() != null
@@ -322,7 +306,7 @@ public class ReporteController {
             if (mes == null
                     || mes.isBlank()) {
 
-                return YearMonth.now();
+                return YearMonth.now(reloj);
             }
 
             return YearMonth.parse(
@@ -331,7 +315,7 @@ public class ReporteController {
 
         } catch (DateTimeParseException excepcion) {
 
-            return YearMonth.now();
+            return YearMonth.now(reloj);
         }
     }
 
@@ -475,24 +459,7 @@ public class ReporteController {
         return principal.getName();
     }
 
-    private String escaparCsv(
-            String valor) {
-
-        if (valor == null) {
-
-            return "\"\"";
-        }
-
-        String valorSeguro = valor
-                .replace("\r", " ")
-                .replace("\n", " ")
-                .replace(
-                        "\"",
-                        "\"\""
-                );
-
-        return "\""
-                + valorSeguro
-                + "\"";
+    private String escaparCsv(String valor) {
+        return FormatoCsv.celda(valor);
     }
 }

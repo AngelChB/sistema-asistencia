@@ -9,274 +9,20 @@
           content="width=device-width, initial-scale=1.0">
 
     <title>Usuarios administradores</title>
-
-    <style>
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background-color: #f4f6f8;
-            color: #263238;
-        }
-
-        .contenedor {
-            width: 92%;
-            max-width: 1150px;
-            margin: 40px auto;
-            padding: 30px;
-            background-color: white;
-            border-radius: 10px;
-            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.10);
-        }
-
-        .encabezado {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 18px;
-        }
-
-        h1 {
-            margin: 0;
-        }
-
-        .descripcion {
-            margin: 10px 0 0;
-            color: #607d8b;
-            line-height: 1.5;
-        }
-
-        .boton-nuevo {
-            display: inline-block;
-            padding: 11px 17px;
-            background-color: #1565c0;
-            color: white;
-            border-radius: 6px;
-            font-weight: bold;
-            text-decoration: none;
-            white-space: nowrap;
-        }
-
-        .boton-nuevo:hover {
-            background-color: #0d47a1;
-        }
-
-        .mensaje-exito,
-        .mensaje-error {
-            margin-top: 20px;
-            padding: 14px;
-            border-radius: 6px;
-            font-weight: bold;
-        }
-
-        .mensaje-exito {
-            color: #1b5e20;
-            background-color: #e8f5e9;
-            border: 1px solid #a5d6a7;
-        }
-
-        .mensaje-error {
-            color: #b71c1c;
-            background-color: #ffebee;
-            border: 1px solid #ef9a9a;
-        }
-
-        .resumen {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(180px, 1fr));
-            gap: 15px;
-            margin-top: 25px;
-        }
-
-        .tarjeta {
-            padding: 18px;
-            background-color: #eceff1;
-            border-radius: 7px;
-            border-left: 5px solid #607d8b;
-        }
-
-        .tarjeta.activos {
-            border-left-color: #2e7d32;
-        }
-
-        .tarjeta span {
-            display: block;
-            margin-bottom: 8px;
-            color: #546e7a;
-            font-weight: bold;
-        }
-
-        .tarjeta strong {
-            font-size: 28px;
-        }
-
-        .mensaje-vacio {
-            margin-top: 25px;
-            padding: 15px;
-            background-color: #fff3cd;
-            border: 1px solid #ffe082;
-            border-radius: 6px;
-        }
-
-        .tabla-contenedor {
-            width: 100%;
-            overflow-x: auto;
-        }
-
-        table {
-            width: 100%;
-            min-width: 900px;
-            margin-top: 25px;
-            border-collapse: collapse;
-        }
-
-        th,
-        td {
-            padding: 12px;
-            border: 1px solid #dddddd;
-            text-align: left;
-            vertical-align: middle;
-        }
-
-        th {
-            background-color: #263238;
-            color: white;
-        }
-
-        tr:nth-child(even) {
-            background-color: #f5f5f5;
-        }
-
-        .estado {
-            display: inline-block;
-            padding: 5px 10px;
-            border-radius: 15px;
-            font-size: 13px;
-            font-weight: bold;
-        }
-
-        .estado-activo {
-            color: #1b5e20;
-            background-color: #e8f5e9;
-        }
-
-        .estado-inactivo {
-            color: #b71c1c;
-            background-color: #ffebee;
-        }
-
-        .cuenta-actual {
-            display: inline-block;
-            margin-left: 7px;
-            padding: 4px 8px;
-            color: #0d47a1;
-            background-color: #e3f2fd;
-            border-radius: 12px;
-            font-size: 12px;
-            font-weight: bold;
-        }
-
-        .acciones-tabla {
-            display: flex;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 8px;
-        }
-
-        .formulario-estado {
-            margin: 0;
-        }
-
-        .boton-restablecer {
-            display: inline-block;
-            padding: 8px 13px;
-            color: white;
-            background-color: #ef6c00;
-            border-radius: 5px;
-            font-size: 13px;
-            font-weight: bold;
-            text-decoration: none;
-            white-space: nowrap;
-        }
-
-        .boton-restablecer:hover {
-            background-color: #e65100;
-        }
-
-        .boton-activar,
-        .boton-desactivar {
-            padding: 8px 13px;
-            color: white;
-            border: none;
-            border-radius: 5px;
-            font-size: 13px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-
-        .boton-activar {
-            background-color: #2e7d32;
-        }
-
-        .boton-activar:hover {
-            background-color: #1b5e20;
-        }
-
-        .boton-desactivar {
-            background-color: #c62828;
-        }
-
-        .boton-desactivar:hover {
-            background-color: #b71c1c;
-        }
-
-        .sin-accion {
-            color: #78909c;
-            font-size: 13px;
-            font-style: italic;
-        }
-
-        .volver {
-            display: inline-block;
-            margin-top: 25px;
-            color: #1565c0;
-            text-decoration: none;
-        }
-
-        .volver:hover {
-            text-decoration: underline;
-        }
-
-        @media (max-width: 600px) {
-            .contenedor {
-                width: 95%;
-                padding: 20px;
-            }
-
-            .encabezado {
-                flex-direction: column;
-                align-items: stretch;
-            }
-
-            .boton-nuevo {
-                width: 100%;
-                text-align: center;
-            }
-
-            .resumen {
-                grid-template-columns: 1fr;
-            }
-        }
-    </style>
+    <meta name="theme-color" content="#13283e">
+    <link rel="stylesheet" th:href="@{/css/asistencia.css}">
+    <script defer th:src="@{/js/asistencia.js}"></script>
 </head>
 
-<body>
+<body class="app-page">
+<a class="skip-link" href="#contenido">Saltar al contenido</a>
+<aside th:replace="~{fragments/layout :: sidebar('usuarios')}"></aside>
+<button class="nav-backdrop" type="button" hidden data-close-menu aria-label="Cerrar menú" tabindex="-1"></button>
+<div class="app-workspace">
+    <header th:replace="~{fragments/layout :: topbar('Administradores')}"></header>
+    <main class="app-content" id="contenido">
 
-<div class="contenedor">
+<div class="contenedor page-content page-lista">
 
     <div class="encabezado">
 
@@ -338,7 +84,7 @@
         No existen usuarios administradores registrados.
     </div>
 
-    <div class="tabla-contenedor"
+    <div class="tabla-contenedor" tabindex="0" role="region" aria-label="Tabla de registros"
          th:unless="${#lists.isEmpty(usuarios)}">
 
         <table>
@@ -446,11 +192,13 @@
     </div>
 
     <a class="volver"
-       th:href="@{/}">
-        ← Volver al panel principal
+       th:href="@{/panel}">
+        Volver al panel principal
     </a>
 
 </div>
 
+    </main>
+</div>
 </body>
 </html>

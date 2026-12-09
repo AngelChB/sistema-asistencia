@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+<aside th:fragment="sidebar(seccion)" class="app-sidebar" id="app-nav" aria-label="Navegación principal">
+    <button class="menu-close" type="button" data-close-menu aria-label="Cerrar menú"><span class="icon" aria-hidden="true">close</span></button>
+    <a class="brand" th:href="@{/panel}" aria-label="Asistencia, inicio">
+        <span class="brand-symbol"><span class="icon" aria-hidden="true">schedule</span></span>
+        <span class="brand-name">Asistencia<small>Gestión de personal</small></span>
+    </a>
+    <div class="nav-caption">Principal</div>
+    <nav class="app-nav">
+        <a class="nav-link" th:classappend="${seccion == 'inicio' ? 'active' : ''}" th:attr="aria-current=${seccion == 'inicio' ? 'page' : null}" th:href="@{/panel}"><span class="icon" aria-hidden="true">grid_view</span>Resumen general</a>
+        <a class="nav-link" th:classappend="${seccion == 'empleados' ? 'active' : ''}" th:attr="aria-current=${seccion == 'empleados' ? 'page' : null}" th:href="@{/empleados}"><span class="icon" aria-hidden="true">badge</span>Empleados</a>
+        <a class="nav-link" th:classappend="${seccion == 'asistencias' ? 'active' : ''}" th:attr="aria-current=${seccion == 'asistencias' ? 'page' : null}" th:href="@{/asistencias}"><span class="icon" aria-hidden="true">calendar_month</span>Asistencias</a>
+        <a class="nav-link" th:classappend="${seccion == 'reportes' ? 'active' : ''}" th:attr="aria-current=${seccion == 'reportes' ? 'page' : null}" th:href="@{/reportes/mensual}"><span class="icon" aria-hidden="true">description</span>Reportes</a>
+    </nav>
+    <div class="nav-caption">Organización</div>
+    <nav class="app-nav" aria-label="Organización">
+        <a class="nav-link" th:classappend="${seccion == 'areas' ? 'active' : ''}" th:attr="aria-current=${seccion == 'areas' ? 'page' : null}" th:href="@{/areas}"><span class="icon" aria-hidden="true">domain</span>Áreas de trabajo</a>
+        <a class="nav-link" th:classappend="${seccion == 'horarios' ? 'active' : ''}" th:attr="aria-current=${seccion == 'horarios' ? 'page' : null}" th:href="@{/horarios}"><span class="icon" aria-hidden="true">schedule</span>Horarios</a>
+        <a class="nav-link" th:classappend="${seccion == 'usuarios' ? 'active' : ''}" th:attr="aria-current=${seccion == 'usuarios' ? 'page' : null}" th:href="@{/usuarios}"><span class="icon" aria-hidden="true">shield</span>Administradores</a>
+        <a class="nav-link" th:classappend="${seccion == 'auditorias' ? 'active' : ''}" th:attr="aria-current=${seccion == 'auditorias' ? 'page' : null}" th:href="@{/auditorias}"><span class="icon" aria-hidden="true">history</span>Auditoría</a>
+    </nav>
+    <div class="sidebar-bottom">
+        <a class="sidebar-account" th:href="@{/cuenta/cambiar-contrasena}"><span class="account-symbol"><span class="icon" aria-hidden="true">person</span></span><span>Mi cuenta<small>Cambiar contraseña</small></span></a>
+    </div>
+</aside>
+<header th:fragment="topbar(titulo)" class="app-topbar">
+    <div class="topbar-start">
+        <button class="menu-toggle" type="button" data-open-menu aria-controls="app-nav" aria-expanded="false" aria-label="Abrir menú"><span class="icon" aria-hidden="true">menu</span></button>
+        <div class="breadcrumb"><span>Administración</span><span class="icon" aria-hidden="true">chevron_right</span><strong th:text="${titulo}">Resumen general</strong></div>
+    </div>
+    <div class="topbar-actions">
+        <a class="topbar-marcacion" th:href="@{/marcacion}" aria-label="Abrir marcación por DNI"><span class="icon" aria-hidden="true">fingerprint</span>Marcación por DNI</a>
+        <form th:action="@{/logout}" method="post"><button class="logout" type="submit" aria-label="Cerrar sesión" title="Cerrar sesión"><span class="icon" aria-hidden="true">logout</span></button></form>
+    </div>
+</header>
+</body>
+</html>

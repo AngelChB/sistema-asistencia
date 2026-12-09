@@ -16,6 +16,18 @@ import jakarta.validation.constraints.Size;
 )
 public class Usuario {
 
+    @Version
+    @Column(nullable = false)
+    private Long version;
+
+    public Long getVersion() {
+        return version;
+    }
+
+    public void setVersion(Long version) {
+        this.version = version;
+    }
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_usuario")
@@ -55,6 +67,11 @@ public class Usuario {
             nullable = false
     )
     private Boolean activo = true;
+
+    @Transient
+    public boolean isAdministrador() {
+        return rol != null && (rol.trim().equalsIgnoreCase("ADMIN") || rol.trim().equalsIgnoreCase("ROLE_ADMIN"));
+    }
 
     public Usuario() {
     }

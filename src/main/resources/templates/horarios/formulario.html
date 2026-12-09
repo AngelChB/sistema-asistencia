@@ -12,89 +12,20 @@
         : 'Editar horario'}">
         Registrar horario
     </title>
-
-    <style>
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background-color: #f4f6f8;
-        }
-
-        .contenedor {
-            width: 85%;
-            max-width: 650px;
-            margin: 40px auto;
-            padding: 30px;
-            background-color: white;
-            border-radius: 10px;
-            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.10);
-        }
-
-        h1 {
-            margin-top: 0;
-            color: #263238;
-        }
-
-        label {
-            display: block;
-            margin-top: 18px;
-            margin-bottom: 7px;
-            font-weight: bold;
-        }
-
-        input {
-            width: 100%;
-            padding: 11px;
-            box-sizing: border-box;
-            border: 1px solid #cccccc;
-            border-radius: 5px;
-            font-size: 15px;
-        }
-
-        button {
-            margin-top: 25px;
-            padding: 12px 20px;
-            background-color: #1565c0;
-            color: white;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-        }
-
-        button:hover {
-            background-color: #0d47a1;
-        }
-
-        .cancelar {
-            display: inline-block;
-            margin-left: 15px;
-            color: #555555;
-            text-decoration: none;
-        }
-
-        .cancelar:hover {
-            text-decoration: underline;
-        }
-
-        .error {
-            margin-top: 6px;
-            margin-bottom: 0;
-            color: #c62828;
-            font-size: 14px;
-            font-weight: bold;
-        }
-
-        .ayuda {
-            margin-top: 6px;
-            color: #666666;
-            font-size: 13px;
-        }
-    </style>
+    <meta name="theme-color" content="#13283e">
+    <link rel="stylesheet" th:href="@{/css/asistencia.css}">
+    <script defer th:src="@{/js/asistencia.js}"></script>
 </head>
 
-<body>
+<body class="app-page">
+<a class="skip-link" href="#contenido">Saltar al contenido</a>
+<aside th:replace="~{fragments/layout :: sidebar('horarios')}"></aside>
+<button class="nav-backdrop" type="button" hidden data-close-menu aria-label="Cerrar menú" tabindex="-1"></button>
+<div class="app-workspace">
+    <header th:replace="~{fragments/layout :: topbar('Horarios')}"></header>
+    <main class="app-content" id="contenido">
 
-<div class="contenedor">
+<div class="contenedor page-content form-panel">
 
     <h1 th:text="${horario.idHorario == null
         ? 'Registrar horario'
@@ -102,9 +33,11 @@
         Registrar horario
     </h1>
 
-    <form th:action="@{/horarios/guardar}"
+    <form class="form-grid" th:action="@{/horarios/guardar}"
           th:object="${horario}"
           method="post">
+
+        <input type="hidden" name="version" th:value="${horario.version}">
 
         <input type="hidden"
                th:field="*{idHorario}">
@@ -112,7 +45,8 @@
         <input type="hidden"
                th:field="*{activo}">
 
-        <label for="nombre">
+        <div class="form-field full-width">
+<label for="nombre">
             Nombre del horario
         </label>
 
@@ -128,13 +62,16 @@
            th:errors="*{nombre}">
             Error en el nombre
         </p>
+</div>
 
-        <label for="horaEntrada">
+        <div class="form-field">
+<label for="horaEntrada">
             Hora de entrada
         </label>
 
         <input id="horaEntrada"
                type="time"
+               step="1"
                th:field="*{horaEntrada}"
                required>
 
@@ -143,13 +80,16 @@
            th:errors="*{horaEntrada}">
             Error en la hora de entrada
         </p>
+</div>
 
-        <label for="horaSalida">
+        <div class="form-field">
+<label for="horaSalida">
             Hora de salida
         </label>
 
         <input id="horaSalida"
                type="time"
+               step="1"
                th:field="*{horaSalida}"
                required>
 
@@ -158,8 +98,10 @@
            th:errors="*{horaSalida}">
             Error en la hora de salida
         </p>
+</div>
 
-        <label for="toleranciaMinutos">
+        <div class="form-field">
+<label for="toleranciaMinutos">
             Tolerancia en minutos
         </label>
 
@@ -180,7 +122,11 @@
             Error en la tolerancia
         </p>
 
-        <button type="submit"
+        <p class="error" role="alert" th:if="${#fields.hasErrors('rangoHorarioValido')}"
+           th:errors="*{rangoHorarioValido}"></p>
+</div>
+
+        <div class="form-actions"><button type="submit"
                 th:text="${horario.idHorario == null
                 ? 'Guardar horario'
                 : 'Actualizar horario'}">
@@ -190,11 +136,13 @@
         <a class="cancelar"
            th:href="@{/horarios}">
             Cancelar
-        </a>
+        </a></div>
 
     </form>
 
 </div>
 
+    </main>
+</div>
 </body>
 </html>

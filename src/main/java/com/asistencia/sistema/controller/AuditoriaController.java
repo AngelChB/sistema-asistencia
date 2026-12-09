@@ -1,5 +1,7 @@
 package com.asistencia.sistema.controller;
 
+import java.time.Clock;
+import com.asistencia.sistema.service.FormatoCsv;
 import com.asistencia.sistema.model.Auditoria;
 import com.asistencia.sistema.repository.AuditoriaRepository;
 import com.asistencia.sistema.service.AuditoriaService;
@@ -28,6 +30,8 @@ import java.util.List;
 @Controller
 public class AuditoriaController {
 
+    private final Clock reloj;
+
     private static final int REGISTROS_POR_PAGINA = 10;
 
     private static final Logger LOGGER =
@@ -37,8 +41,11 @@ public class AuditoriaController {
     private final AuditoriaService auditoriaService;
 
     public AuditoriaController(
+            Clock reloj,
             AuditoriaRepository auditoriaRepository,
             AuditoriaService auditoriaService) {
+        this.reloj = reloj;
+
 
         this.auditoriaRepository = auditoriaRepository;
         this.auditoriaService = auditoriaService;
@@ -304,7 +311,7 @@ public class AuditoriaController {
                         );
 
         String fechaArchivo =
-                LocalDateTime.now()
+                LocalDateTime.now(reloj)
                         .format(
                                 DateTimeFormatter.ofPattern(
                                         "yyyy-MM-dd_HH-mm-ss"
@@ -522,32 +529,7 @@ public class AuditoriaController {
                 : texto.trim();
     }
 
-    private String escaparCsv(
-            String texto) {
-
-        if (texto == null) {
-            return "";
-        }
-
-        String textoLimpio = texto
-                .replace("\r", " ")
-                .replace("\n", " ");
-
-        boolean necesitaComillas =
-                textoLimpio.contains(";")
-                        || textoLimpio.contains("\"");
-
-        if (textoLimpio.contains("\"")) {
-
-            textoLimpio =
-                    textoLimpio.replace(
-                            "\"",
-                            "\"\""
-                    );
-        }
-
-        return necesitaComillas
-                ? "\"" + textoLimpio + "\""
-                : textoLimpio;
+    private String escaparCsv(String valor) {
+        return FormatoCsv.celda(valor);
     }
 }

@@ -1,5 +1,6 @@
 package com.asistencia.sistema.model;
 
+import jakarta.persistence.Version;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -22,6 +23,18 @@ import jakarta.validation.constraints.Size;
         }
 )
 public class Area {
+
+    @Version
+    @Column(nullable = false)
+    private Long version;
+
+    public Long getVersion() {
+        return version;
+    }
+
+    public void setVersion(Long version) {
+        this.version = version;
+    }
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

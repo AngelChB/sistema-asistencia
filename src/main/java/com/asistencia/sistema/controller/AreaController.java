@@ -1,11 +1,13 @@
 package com.asistencia.sistema.controller;
 
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
+import java.util.Objects;
+import org.springframework.transaction.annotation.Transactional;
 import com.asistencia.sistema.model.Area;
 import com.asistencia.sistema.repository.AreaRepository;
 import com.asistencia.sistema.repository.EmpleadoRepository;
 import com.asistencia.sistema.service.AuditoriaService;
 import jakarta.validation.Valid;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -83,6 +85,7 @@ public class AreaController {
     }
 
     @PostMapping("/areas/guardar")
+    @Transactional
     public String guardarArea(
             @Valid
             @ModelAttribute("area")
@@ -114,6 +117,13 @@ public class AreaController {
                             );
         }
 
+        if (areaAnterior != null) {
+            if (area.getVersion() == null || !Objects.equals(area.getVersion(), areaAnterior.getVersion())) {
+                throw new ObjectOptimisticLockingFailureException(Area.class, area.getIdArea());
+            }
+            area.setVersion(areaAnterior.getVersion());
+        }
+
         normalizarDatosArea(
                 area
         );
@@ -142,29 +152,7 @@ public class AreaController {
             );
         }
 
-        Area areaGuardada;
-
-        try {
-
-            /*
-             * saveAndFlush permite detectar inmediatamente
-             * una posible violación de la restricción única.
-             */
-            areaGuardada =
-                    areaRepository.saveAndFlush(
-                            area
-                    );
-
-        } catch (DataIntegrityViolationException excepcion) {
-
-            resultado.rejectValue(
-                    "nombre",
-                    "area.nombre.duplicado",
-                    "Ya existe un área registrada con este nombre"
-            );
-
-            return "areas/formulario";
-        }
+        Area areaGuardada = areaRepository.saveAndFlush(area);
 
         if (esNueva) {
 
@@ -203,6 +191,7 @@ public class AreaController {
     }
 
     @PostMapping("/areas/cambiar-estado/{id}")
+    @Transactional
     public String cambiarEstado(
             @PathVariable Long id,
             Principal principal,

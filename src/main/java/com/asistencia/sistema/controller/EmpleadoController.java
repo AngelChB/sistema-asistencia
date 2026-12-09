@@ -1,5 +1,8 @@
 package com.asistencia.sistema.controller;
 
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
+import java.util.Objects;
+import org.springframework.transaction.annotation.Transactional;
 import com.asistencia.sistema.model.Area;
 import com.asistencia.sistema.model.Empleado;
 import com.asistencia.sistema.model.Horario;
@@ -106,6 +109,7 @@ public class EmpleadoController {
     }
 
     @PostMapping("/empleados/guardar")
+    @Transactional
     public String guardarEmpleado(
             @Valid
             @ModelAttribute("empleado")
@@ -143,6 +147,13 @@ public class EmpleadoController {
                                                     + empleado.getIdEmpleado()
                                     )
                             );
+        }
+
+        if (empleadoAnterior != null) {
+            if (empleado.getVersion() == null || !Objects.equals(empleado.getVersion(), empleadoAnterior.getVersion())) {
+                throw new ObjectOptimisticLockingFailureException(Empleado.class, empleado.getIdEmpleado());
+            }
+            empleado.setVersion(empleadoAnterior.getVersion());
         }
 
         normalizarDatosEmpleado(
@@ -241,6 +252,7 @@ public class EmpleadoController {
     }
 
     @PostMapping("/empleados/cambiar-estado/{id}")
+    @Transactional
     public String cambiarEstado(
             @PathVariable Long id,
             Principal principal,

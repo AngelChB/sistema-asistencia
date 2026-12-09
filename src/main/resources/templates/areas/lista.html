@@ -9,173 +9,32 @@
           content="width=device-width, initial-scale=1.0">
 
     <title>Áreas de trabajo</title>
-
-    <style>
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background-color: #f4f6f8;
-        }
-
-        .contenedor {
-            width: 85%;
-            max-width: 1000px;
-            margin: 40px auto;
-            padding: 30px;
-            background-color: white;
-            border-radius: 10px;
-            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.10);
-            box-sizing: border-box;
-        }
-
-        h1 {
-            margin-top: 0;
-            color: #263238;
-        }
-
-        .mensaje-exito {
-            margin-top: 20px;
-            margin-bottom: 20px;
-            padding: 15px 18px;
-            color: #1b5e20;
-            background-color: #e8f5e9;
-            border: 1px solid #a5d6a7;
-            border-radius: 7px;
-            font-weight: bold;
-        }
-
-        .boton-nuevo {
-            display: inline-block;
-            margin-top: 10px;
-            padding: 10px 16px;
-            color: white;
-            background-color: #1565c0;
-            border-radius: 5px;
-            text-decoration: none;
-        }
-
-        .boton-nuevo:hover {
-            background-color: #0d47a1;
-        }
-
-        table {
-            width: 100%;
-            margin-top: 25px;
-            border-collapse: collapse;
-        }
-
-        th,
-        td {
-            padding: 12px;
-            border: 1px solid #dddddd;
-            text-align: left;
-            vertical-align: middle;
-        }
-
-        th {
-            color: white;
-            background-color: #263238;
-        }
-
-        tr:nth-child(even) {
-            background-color: #f5f5f5;
-        }
-
-        .mensaje {
-            margin-top: 25px;
-            padding: 15px;
-            background-color: #fff3cd;
-            border-radius: 6px;
-        }
-
-        .activo {
-            color: #2e7d32;
-            font-weight: bold;
-        }
-
-        .inactivo {
-            color: #c62828;
-            font-weight: bold;
-        }
-
-        .editar {
-            color: #1565c0;
-            text-decoration: none;
-            font-weight: bold;
-        }
-
-        .editar:hover {
-            text-decoration: underline;
-        }
-
-        .formulario-estado {
-            display: inline;
-        }
-
-        .estado {
-            margin-left: 10px;
-            padding: 7px 12px;
-            color: white;
-            background-color: #546e7a;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-        }
-
-        .estado:hover {
-            background-color: #37474f;
-        }
-
-        .estado.activar {
-            background-color: #2e7d32;
-        }
-
-        .estado.activar:hover {
-            background-color: #1b5e20;
-        }
-
-        .estado.desactivar {
-            background-color: #c62828;
-        }
-
-        .estado.desactivar:hover {
-            background-color: #b71c1c;
-        }
-
-        .volver {
-            display: inline-block;
-            margin-top: 20px;
-            color: #1565c0;
-            text-decoration: none;
-        }
-
-        .volver:hover {
-            text-decoration: underline;
-        }
-
-        @media (max-width: 700px) {
-            .contenedor {
-                width: 95%;
-                padding: 20px;
-                overflow-x: auto;
-            }
-
-            table {
-                min-width: 700px;
-            }
-        }
-    </style>
+    <meta name="theme-color" content="#13283e">
+    <link rel="stylesheet" th:href="@{/css/asistencia.css}">
+    <script defer th:src="@{/js/asistencia.js}"></script>
 </head>
 
-<body>
+<body class="app-page">
+<a class="skip-link" href="#contenido">Saltar al contenido</a>
+<aside th:replace="~{fragments/layout :: sidebar('areas')}"></aside>
+<button class="nav-backdrop" type="button" hidden data-close-menu aria-label="Cerrar menú" tabindex="-1"></button>
+<div class="app-workspace">
+    <header th:replace="~{fragments/layout :: topbar('Áreas de trabajo')}"></header>
+    <main class="app-content" id="contenido">
 
-<div class="contenedor">
+<div class="contenedor page-content page-lista">
 
-    <h1>Áreas de trabajo</h1>
+    <div class="page-heading"><div><h1>Áreas de trabajo</h1>
 
     <p>
         Listado de áreas registradas en el sistema.
-    </p>
+    </p></div><div class="page-actions"><a class="boton-nuevo"
+       th:href="@{/areas/nueva}">
+        Registrar nueva área
+    </a></div></div>
+
+    <div class="mensaje-error" role="alert"
+         th:if="${mensajeError}" th:text="${mensajeError}"></div>
 
     <div class="mensaje-exito"
          th:if="${mensajeExito}"
@@ -183,17 +42,14 @@
         La operación fue realizada correctamente.
     </div>
 
-    <a class="boton-nuevo"
-       th:href="@{/areas/nueva}">
-        Registrar nueva área
-    </a>
+
 
     <div class="mensaje"
          th:if="${#lists.isEmpty(areas)}">
         Todavía no existen áreas registradas.
     </div>
 
-    <table th:unless="${#lists.isEmpty(areas)}">
+    <div class="table-surface" tabindex="0" role="region" aria-label="Áreas de trabajo"><table th:unless="${#lists.isEmpty(areas)}">
 
         <thead>
 
@@ -273,14 +129,16 @@
 
         </tbody>
 
-    </table>
+    </table></div>
 
     <a class="volver"
-       th:href="@{/}">
-        ← Volver al inicio
+       th:href="@{/panel}">
+        Volver al inicio
     </a>
 
 </div>
 
+    </main>
+</div>
 </body>
 </html>

@@ -6,98 +6,36 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Nueva área</title>
-
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background-color: #f4f6f8;
-            margin: 0;
-        }
-
-        .contenedor {
-            width: 85%;
-            max-width: 600px;
-            margin: 40px auto;
-            background-color: white;
-            padding: 30px;
-            border-radius: 10px;
-            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.10);
-        }
-
-        h1 {
-            margin-top: 0;
-            color: #263238;
-        }
-
-        label {
-            display: block;
-            margin-top: 20px;
-            margin-bottom: 7px;
-            font-weight: bold;
-        }
-
-        input,
-        textarea {
-            width: 100%;
-            padding: 11px;
-            box-sizing: border-box;
-            border: 1px solid #cccccc;
-            border-radius: 5px;
-            font-size: 15px;
-        }
-
-        textarea {
-            min-height: 100px;
-            resize: vertical;
-        }
-
-        button {
-            margin-top: 25px;
-            background-color: #1565c0;
-            color: white;
-            border: none;
-            padding: 12px 20px;
-            border-radius: 5px;
-            cursor: pointer;
-        }
-
-        button:hover {
-            background-color: #0d47a1;
-        }
-
-        .cancelar {
-            display: inline-block;
-            margin-left: 15px;
-            color: #555555;
-            text-decoration: none;
-        }
-
-        .error {
-            margin-top: 6px;
-            margin-bottom: 0;
-            color: #c62828;
-            font-size: 14px;
-            font-weight: bold;
-        }
-    </style>
+    <meta name="theme-color" content="#13283e">
+    <link rel="stylesheet" th:href="@{/css/asistencia.css}">
+    <script defer th:src="@{/js/asistencia.js}"></script>
 </head>
 
-<body>
+<body class="app-page">
+<a class="skip-link" href="#contenido">Saltar al contenido</a>
+<aside th:replace="~{fragments/layout :: sidebar('areas')}"></aside>
+<button class="nav-backdrop" type="button" hidden data-close-menu aria-label="Cerrar menú" tabindex="-1"></button>
+<div class="app-workspace">
+    <header th:replace="~{fragments/layout :: topbar('Áreas de trabajo')}"></header>
+    <main class="app-content" id="contenido">
 
-<div class="contenedor">
+<div class="contenedor page-content form-panel">
 
     <h1 th:text="${area.idArea == null ? 'Registrar nueva área' : 'Editar área'}">
         Registrar área
     </h1>
 
-    <form th:action="@{/areas/guardar}"
+    <form class="form-grid" th:action="@{/areas/guardar}"
           th:object="${area}"
           method="post">
+
+        <input type="hidden" name="version" th:value="${area.version}">
 
         <input type="hidden" th:field="*{idArea}">
         <input type="hidden" th:field="*{activo}">
 
-        <label for="nombre">Nombre del área</label>
+        <div class="form-field full-width">
+<label for="nombre">Nombre del área</label>
 
         <input
                 id="nombre"
@@ -111,8 +49,10 @@
            th:errors="*{nombre}">
             Error en el nombre
         </p>
+</div>
 
-        <label for="descripcion">Descripción</label>
+        <div class="form-field full-width">
+<label for="descripcion">Descripción</label>
 
         <textarea
                 id="descripcion"
@@ -125,19 +65,22 @@
            th:errors="*{descripcion}">
             Error en la descripción
         </p>
+</div>
 
-        <button type="submit"
+        <div class="form-actions"><button type="submit"
                 th:text="${area.idArea == null ? 'Guardar área' : 'Actualizar área'}">
             Guardar área
         </button>
 
         <a class="cancelar" href="/areas">
             Cancelar
-        </a>
+        </a></div>
 
     </form>
 
 </div>
 
+    </main>
+</div>
 </body>
 </html>

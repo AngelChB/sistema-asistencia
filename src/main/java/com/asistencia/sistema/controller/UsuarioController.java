@@ -1,5 +1,7 @@
 package com.asistencia.sistema.controller;
 
+import java.nio.charset.StandardCharsets;
+import org.springframework.transaction.annotation.Transactional;
 import com.asistencia.sistema.model.Usuario;
 import com.asistencia.sistema.repository.UsuarioRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -78,6 +80,7 @@ public class UsuarioController {
     }
 
     @PostMapping("/usuarios/guardar")
+    @Transactional
     public String guardarUsuario(
             @RequestParam(required = false)
             String nombreUsuario,
@@ -159,10 +162,10 @@ public class UsuarioController {
             );
         }
 
-        if (contrasena.length() > 100) {
+        if (contrasena.getBytes(StandardCharsets.UTF_8).length > 72) {
 
             return regresarConError(
-                    "La contraseña no puede superar 100 caracteres",
+                    "La contraseña no puede superar 72 bytes UTF-8 (las tildes pueden ocupar varios bytes)",
                     nombreLimpio,
                     redirectAttributes
             );
@@ -211,14 +214,15 @@ public class UsuarioController {
     }
 
     @PostMapping("/usuarios/cambiar-estado/{id}")
+    @Transactional
     public String cambiarEstado(
             @PathVariable Long id,
             Principal principal,
             RedirectAttributes redirectAttributes) {
 
-        Usuario usuario = usuarioRepository
-                .findById(id)
-                .orElse(null);
+        var usuariosBloqueados = usuarioRepository.bloquearUsuarios();
+        Usuario usuario = usuariosBloqueados.stream()
+                .filter(cuenta -> cuenta.getIdUsuario().equals(id)).findFirst().orElse(null);
 
         if (usuario == null) {
 
@@ -250,7 +254,7 @@ public class UsuarioController {
         }
 
         if (estaActivo
-                && usuarioRepository.countByActivoTrue() <= 1) {
+                && usuariosBloqueados.stream().filter(cuenta -> Boolean.TRUE.equals(cuenta.getActivo()) && cuenta.isAdministrador()).count() <= 1) {
 
             redirectAttributes.addFlashAttribute(
                     "mensajeError",
@@ -340,6 +344,7 @@ public class UsuarioController {
     }
 
     @PostMapping("/usuarios/restablecer-contrasena/{id}")
+    @Transactional
     public String restablecerContrasena(
             @PathVariable Long id,
 
@@ -402,11 +407,11 @@ public class UsuarioController {
             return "redirect:/usuarios/restablecer-contrasena/" + id;
         }
 
-        if (nuevaContrasena.length() > 100) {
+        if (nuevaContrasena.getBytes(StandardCharsets.UTF_8).length > 72) {
 
             redirectAttributes.addFlashAttribute(
                     "mensajeError",
-                    "La nueva contraseña no puede superar 100 caracteres"
+                    "La nueva contraseña no puede superar 72 bytes UTF-8 (las tildes pueden ocupar varios bytes)"
             );
 
             return "redirect:/usuarios/restablecer-contrasena/" + id;

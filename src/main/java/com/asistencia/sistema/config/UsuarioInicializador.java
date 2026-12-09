@@ -1,5 +1,6 @@
 package com.asistencia.sistema.config;
 
+import java.nio.charset.StandardCharsets;
 import com.asistencia.sistema.model.Usuario;
 import com.asistencia.sistema.repository.UsuarioRepository;
 import org.slf4j.Logger;
@@ -40,6 +41,11 @@ public class UsuarioInicializador
     @Override
     public void run(String... args) {
 
+        if (usuarioRepository.countAdministradoresActivos() > 0) {
+            LOGGER.info("El sistema ya tiene un administrador activo.");
+            return;
+        }
+
         String nombreUsuario =
                 usuarioInicial == null
                         ? ""
@@ -62,12 +68,8 @@ public class UsuarioInicializador
                         nombreUsuario
                 )) {
 
-            LOGGER.info(
-                    "El administrador inicial ya existe. "
-                            + "No se realizaron modificaciones."
-            );
-
-            return;
+            throw new IllegalStateException("La cuenta ADMIN_USER existe pero no hay un administrador activo. "
+                    + "Activa la cuenta correspondiente antes de iniciar el sistema.");
         }
 
         Usuario administrador =
@@ -154,10 +156,10 @@ public class UsuarioInicializador
             );
         }
 
-        if (contrasena.length() > 100) {
+        if (contrasena.getBytes(StandardCharsets.UTF_8).length > 72) {
 
             throw new IllegalStateException(
-                    "ADMIN_PASSWORD no puede superar los 100 caracteres"
+                    "ADMIN_PASSWORD no puede superar 72 bytes UTF-8"
             );
         }
     }

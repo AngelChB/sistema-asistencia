@@ -13,112 +13,20 @@
             : 'Editar asistencia'}">
         Registrar asistencia
     </title>
-
-    <style>
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background-color: #f4f6f8;
-        }
-
-        .contenedor {
-            width: 85%;
-            max-width: 700px;
-            margin: 40px auto;
-            padding: 30px;
-            background-color: white;
-            border-radius: 10px;
-            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.10);
-        }
-
-        h1 {
-            margin-top: 0;
-            color: #263238;
-        }
-
-        label {
-            display: block;
-            margin-top: 18px;
-            margin-bottom: 7px;
-            font-weight: bold;
-        }
-
-        input,
-        select,
-        textarea {
-            width: 100%;
-            padding: 11px;
-            box-sizing: border-box;
-            border: 1px solid #cccccc;
-            border-radius: 5px;
-            font-size: 15px;
-        }
-
-        textarea {
-            min-height: 100px;
-            resize: vertical;
-        }
-
-        button {
-            margin-top: 25px;
-            padding: 12px 20px;
-            color: white;
-            background-color: #1565c0;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-        }
-
-        button:hover {
-            background-color: #0d47a1;
-        }
-
-        .cancelar {
-            display: inline-block;
-            margin-left: 15px;
-            color: #555555;
-            text-decoration: none;
-        }
-
-        .cancelar:hover {
-            text-decoration: underline;
-        }
-
-        .advertencia {
-            margin-bottom: 20px;
-            padding: 15px;
-            background-color: #fff3cd;
-            border-radius: 6px;
-        }
-
-        .informacion-panel {
-            margin-bottom: 20px;
-            padding: 14px;
-            color: #0d47a1;
-            background-color: #e3f2fd;
-            border: 1px solid #90caf9;
-            border-radius: 6px;
-        }
-
-        .error {
-            margin-top: 6px;
-            margin-bottom: 0;
-            color: #c62828;
-            font-size: 14px;
-            font-weight: bold;
-        }
-
-        .ayuda {
-            margin-top: 6px;
-            color: #666666;
-            font-size: 13px;
-        }
-    </style>
+    <meta name="theme-color" content="#13283e">
+    <link rel="stylesheet" th:href="@{/css/asistencia.css}">
+    <script defer th:src="@{/js/asistencia.js}"></script>
 </head>
 
-<body>
+<body class="app-page">
+<a class="skip-link" href="#contenido">Saltar al contenido</a>
+<aside th:replace="~{fragments/layout :: sidebar('asistencias')}"></aside>
+<button class="nav-backdrop" type="button" hidden data-close-menu aria-label="Cerrar menú" tabindex="-1"></button>
+<div class="app-workspace">
+    <header th:replace="~{fragments/layout :: topbar('Asistencias')}"></header>
+    <main class="app-content" id="contenido">
 
-<div class="contenedor">
+<div class="contenedor page-content form-panel">
 
     <h1 th:text="${asistencia.idAsistencia == null
             ? 'Registrar asistencia'
@@ -137,10 +45,12 @@
         No existen empleados activos. Primero debes registrar o activar un empleado.
     </div>
 
-    <form th:action="@{/asistencias/guardar}"
+    <form class="form-grid" th:action="@{/asistencias/guardar}"
           th:object="${asistencia}"
           method="post"
           th:unless="${#lists.isEmpty(empleados)}">
+
+        <input type="hidden" name="version" th:value="${asistencia.version}">
 
         <input type="hidden"
                name="idAsistencia"
@@ -150,7 +60,8 @@
                name="origen"
                th:value="${origen}">
 
-        <label for="idEmpleado">
+        <div class="form-field full-width">
+<label for="idEmpleado">
             Empleado
         </label>
 
@@ -184,8 +95,10 @@
            th:errors="*{empleado}">
             Error en el empleado
         </p>
+</div>
 
-        <label for="fecha">
+        <div class="form-field">
+<label for="fecha">
             Fecha
         </label>
 
@@ -205,18 +118,21 @@
            th:errors="*{fecha}">
             Error en la fecha
         </p>
+</div>
 
-        <label for="horaEntrada">
+        <div class="form-field">
+<label for="horaEntrada">
             Hora de entrada
         </label>
 
         <input id="horaEntrada"
                type="time"
+               step="1"
                name="horaEntrada"
                th:value="${asistencia.horaEntrada != null
                     ? #temporals.format(
                         asistencia.horaEntrada,
-                        'HH:mm'
+                        'HH:mm:ss'
                       )
                     : ''}">
 
@@ -225,18 +141,21 @@
            th:errors="*{horaEntrada}">
             Error en la hora de entrada
         </p>
+</div>
 
-        <label for="horaSalida">
+        <div class="form-field">
+<label for="horaSalida">
             Hora de salida
         </label>
 
         <input id="horaSalida"
                type="time"
+               step="1"
                name="horaSalida"
                th:value="${asistencia.horaSalida != null
                     ? #temporals.format(
                         asistencia.horaSalida,
-                        'HH:mm'
+                        'HH:mm:ss'
                       )
                     : ''}">
 
@@ -245,8 +164,10 @@
            th:errors="*{horaSalida}">
             Error en la hora de salida
         </p>
+</div>
 
-        <label for="estado">
+        <div class="form-field">
+<label for="estado">
             Estado
         </label>
 
@@ -280,8 +201,10 @@
             Al guardar, el sistema determinará automáticamente si corresponde
             PRESENTE o TARDANZA según el horario y la tolerancia del empleado.
         </p>
+</div>
 
-        <label for="observacion">
+        <div class="form-field full-width">
+<label for="observacion">
             Observación
         </label>
 
@@ -296,7 +219,11 @@
             Error en la observación
         </p>
 
-        <button type="submit"
+        <p class="error" role="alert" th:if="${#fields.hasErrors('horarioMarcacionValido')}"
+           th:errors="*{horarioMarcacionValido}"></p>
+</div>
+
+        <div class="form-actions"><button type="submit"
                 th:text="${asistencia.idAsistencia == null
                         ? 'Guardar asistencia'
                         : 'Actualizar asistencia'}">
@@ -305,14 +232,16 @@
 
         <a class="cancelar"
            th:href="${origen == 'panel'
-                    ? '/'
+                    ? '/panel'
                     : '/asistencias'}">
             Cancelar
-        </a>
+        </a></div>
 
     </form>
 
 </div>
 
+    </main>
+</div>
 </body>
 </html>

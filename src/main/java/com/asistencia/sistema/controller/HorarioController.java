@@ -1,11 +1,13 @@
 package com.asistencia.sistema.controller;
 
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
+import java.util.Objects;
+import org.springframework.transaction.annotation.Transactional;
 import com.asistencia.sistema.model.Horario;
 import com.asistencia.sistema.repository.EmpleadoRepository;
 import com.asistencia.sistema.repository.HorarioRepository;
 import com.asistencia.sistema.service.AuditoriaService;
 import jakarta.validation.Valid;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -84,6 +86,7 @@ public class HorarioController {
     }
 
     @PostMapping("/horarios/guardar")
+    @Transactional
     public String guardarHorario(
             @Valid
             @ModelAttribute("horario")
@@ -113,6 +116,13 @@ public class HorarioController {
                                                     + horario.getIdHorario()
                                     )
                             );
+        }
+
+        if (horarioAnterior != null) {
+            if (horario.getVersion() == null || !Objects.equals(horario.getVersion(), horarioAnterior.getVersion())) {
+                throw new ObjectOptimisticLockingFailureException(Horario.class, horario.getIdHorario());
+            }
+            horario.setVersion(horarioAnterior.getVersion());
         }
 
         normalizarHorario(
@@ -147,25 +157,7 @@ public class HorarioController {
             );
         }
 
-        Horario horarioGuardado;
-
-        try {
-
-            horarioGuardado =
-                    horarioRepository.saveAndFlush(
-                            horario
-                    );
-
-        } catch (DataIntegrityViolationException excepcion) {
-
-            resultado.rejectValue(
-                    "nombre",
-                    "horario.nombre.duplicado",
-                    "Ya existe un horario registrado con este nombre"
-            );
-
-            return "horarios/formulario";
-        }
+        Horario horarioGuardado = horarioRepository.saveAndFlush(horario);
 
         if (esNuevo) {
 
@@ -208,6 +200,7 @@ public class HorarioController {
     }
 
     @PostMapping("/horarios/cambiar-estado/{id}")
+    @Transactional
     public String cambiarEstado(
             @PathVariable Long id,
             Principal principal,

@@ -1,5 +1,7 @@
 package com.asistencia.sistema.config;
 
+import org.springframework.security.web.access.intercept.AuthorizationFilter;
+import com.asistencia.sistema.repository.UsuarioRepository;
 import com.asistencia.sistema.service.AuditoriaService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -29,9 +31,13 @@ public class SeguridadConfig {
     @Bean
     public AuthenticationSuccessHandler
     manejadorInicioSesionExitoso(
-            AuditoriaService auditoriaService) {
+            AuditoriaService auditoriaService, UsuarioRepository usuarios) {
 
         return (request, response, authentication) -> {
+            var cuenta = usuarios.findByNombreUsuarioIgnoreCaseAndActivoTrue(authentication.getName())
+                    .orElseThrow();
+            request.getSession().setAttribute(VigenciaSesionFilter.VERSION_USUARIO, cuenta.getVersion());
+
 
             String usuario = limpiarNombreUsuario(
                     authentication.getName()
@@ -47,7 +53,7 @@ public class SeguridadConfig {
             );
 
             response.sendRedirect(
-                    request.getContextPath() + "/"
+                    request.getContextPath() + "/panel"
             );
         };
     }
@@ -118,6 +124,7 @@ public class SeguridadConfig {
     @Bean
     public SecurityFilterChain seguridad(
             HttpSecurity http,
+            UsuarioRepository usuarios,
 
             AuthenticationSuccessHandler
                     manejadorInicioSesionExitoso,
@@ -135,6 +142,7 @@ public class SeguridadConfig {
                         autorizacion
 
                                 .requestMatchers(
+                                        "/",
                                         "/login",
                                         "/marcacion",
                                         "/error",
@@ -185,6 +193,7 @@ public class SeguridadConfig {
                                 .permitAll()
                 );
 
+        http.addFilterBefore(new VigenciaSesionFilter(usuarios), AuthorizationFilter.class);
         return http.build();
     }
 

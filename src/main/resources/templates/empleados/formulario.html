@@ -6,86 +6,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Registrar empleado</title>
-
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background-color: #f4f6f8;
-            margin: 0;
-        }
-
-        .contenedor {
-            width: 85%;
-            max-width: 700px;
-            margin: 40px auto;
-            background-color: white;
-            padding: 30px;
-            border-radius: 10px;
-            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.10);
-        }
-
-        h1 {
-            margin-top: 0;
-            color: #263238;
-        }
-
-        label {
-            display: block;
-            margin-top: 18px;
-            margin-bottom: 7px;
-            font-weight: bold;
-        }
-
-        input,
-        select {
-            width: 100%;
-            padding: 11px;
-            box-sizing: border-box;
-            border: 1px solid #cccccc;
-            border-radius: 5px;
-            font-size: 15px;
-        }
-
-        button {
-            margin-top: 25px;
-            padding: 12px 20px;
-            background-color: #1565c0;
-            color: white;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-        }
-
-        button:hover {
-            background-color: #0d47a1;
-        }
-
-        .cancelar {
-            display: inline-block;
-            margin-left: 15px;
-            color: #555555;
-            text-decoration: none;
-        }
-
-        .advertencia {
-            padding: 15px;
-            margin-bottom: 20px;
-            background-color: #fff3cd;
-            border-radius: 6px;
-        }
-        .error {
-            margin-top: 6px;
-            margin-bottom: 0;
-            color: #c62828;
-            font-size: 14px;
-            font-weight: bold;
-        }
-    </style>
+    <meta name="theme-color" content="#13283e">
+    <link rel="stylesheet" th:href="@{/css/asistencia.css}">
+    <script defer th:src="@{/js/asistencia.js}"></script>
 </head>
 
-<body>
+<body class="app-page">
+<a class="skip-link" href="#contenido">Saltar al contenido</a>
+<aside th:replace="~{fragments/layout :: sidebar('empleados')}"></aside>
+<button class="nav-backdrop" type="button" hidden data-close-menu aria-label="Cerrar menú" tabindex="-1"></button>
+<div class="app-workspace">
+    <header th:replace="~{fragments/layout :: topbar('Empleados')}"></header>
+    <main class="app-content" id="contenido">
 
-<div class="contenedor">
+<div class="contenedor page-content form-panel">
 
     <h1 th:text="${empleado.idEmpleado == null
         ? 'Registrar empleado'
@@ -103,15 +37,18 @@
         No existen horarios activos. Primero debes registrar o activar un horario.
     </div>
 
-    <form th:action="@{/empleados/guardar}"
+    <form class="form-grid" th:action="@{/empleados/guardar}"
           th:object="${empleado}"
           method="post"
           th:unless="${#lists.isEmpty(areas) or #lists.isEmpty(horarios)}">
 
+        <input type="hidden" name="version" th:value="${empleado.version}">
+
         <input type="hidden" th:field="*{idEmpleado}">
         <input type="hidden" th:field="*{activo}">
 
-        <label for="dni">DNI</label>
+        <div class="form-field">
+<label for="dni">DNI</label>
 
         <input
                 id="dni"
@@ -126,9 +63,25 @@
            th:errors="*{dni}">
             Error en el DNI
         </p>
+</div>
 
+        <div class="form-field">
+<label for="fechaIngreso">Fecha de ingreso</label>
 
-        <label for="nombres">Nombres</label>
+        <input
+                id="fechaIngreso"
+                type="date"
+                th:field="*{fechaIngreso}"
+                required>
+        <p class="error"
+           th:if="${#fields.hasErrors('fechaIngreso')}"
+           th:errors="*{fechaIngreso}">
+            Error en la fecha
+        </p>
+</div>
+
+        <div class="form-field">
+<label for="nombres">Nombres</label>
 
         <input
                 id="nombres"
@@ -141,10 +94,10 @@
            th:errors="*{nombres}">
             Error en los nombres
         </p>
+</div>
 
-
-
-        <label for="apellidos">Apellidos</label>
+        <div class="form-field">
+<label for="apellidos">Apellidos</label>
 
         <input
                 id="apellidos"
@@ -157,8 +110,10 @@
            th:errors="*{apellidos}">
             Error en los apellidos
         </p>
+</div>
 
-        <label for="correo">Correo electrónico</label>
+        <div class="form-field">
+<label for="correo">Correo electrónico</label>
 
         <input
                 id="correo"
@@ -171,9 +126,10 @@
            th:errors="*{correo}">
             Error en el correo
         </p>
+</div>
 
-
-        <label for="telefono">Teléfono</label>
+        <div class="form-field">
+<label for="telefono">Teléfono</label>
 
         <input
                 id="telefono"
@@ -185,21 +141,10 @@
            th:errors="*{telefono}">
             Error en el teléfono
         </p>
+</div>
 
-        <label for="fechaIngreso">Fecha de ingreso</label>
-
-        <input
-                id="fechaIngreso"
-                type="date"
-                th:field="*{fechaIngreso}"
-                required>
-        <p class="error"
-           th:if="${#fields.hasErrors('fechaIngreso')}"
-           th:errors="*{fechaIngreso}">
-            Error en la fecha
-        </p>
-
-        <label for="idArea">Área de trabajo</label>
+        <div class="form-field">
+<label for="idArea">Área de trabajo</label>
 
         <select id="idArea"
                 name="idArea"
@@ -226,9 +171,10 @@
            th:errors="*{area}">
             Error en el área
         </p>
+</div>
 
-
-        <label for="idHorario">
+        <div class="form-field">
+<label for="idHorario">
             Horario laboral
         </label>
 
@@ -261,8 +207,9 @@
            th:errors="*{horario}">
             Error en el horario
         </p>
+</div>
 
-        <button type="submit"
+        <div class="form-actions"><button type="submit"
                 th:text="${empleado.idEmpleado == null
                 ? 'Guardar empleado'
                 : 'Actualizar empleado'}">
@@ -271,12 +218,13 @@
 
         <a class="cancelar" href="/empleados">
             Cancelar
-        </a>
-
+        </a></div>
 
     </form>
 
 </div>
 
+    </main>
+</div>
 </body>
 </html>

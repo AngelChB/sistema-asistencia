@@ -9,354 +9,20 @@
           content="width=device-width, initial-scale=1.0">
 
     <title>Auditoría del sistema</title>
-
-    <style>
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background-color: #f4f6f8;
-            color: #263238;
-        }
-
-        .contenedor {
-            width: 94%;
-            max-width: 1250px;
-            margin: 40px auto;
-            padding: 30px;
-            background-color: white;
-            border-radius: 10px;
-            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.10);
-        }
-
-        .encabezado {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 15px;
-        }
-
-        h1 {
-            margin: 0;
-        }
-
-        .descripcion {
-            margin: 10px 0 0;
-            color: #607d8b;
-            line-height: 1.5;
-        }
-
-        .boton-panel {
-            display: inline-block;
-            padding: 11px 17px;
-            color: white;
-            background-color: #1565c0;
-            border-radius: 6px;
-            font-weight: bold;
-            text-decoration: none;
-        }
-
-        .boton-panel:hover {
-            background-color: #0d47a1;
-        }
-
-        .filtros {
-            margin-top: 25px;
-            padding: 20px;
-            background-color: #f5f7f9;
-            border: 1px solid #dfe4e8;
-            border-radius: 8px;
-        }
-
-        .filtros h2 {
-            margin-top: 0;
-            margin-bottom: 18px;
-            font-size: 20px;
-        }
-
-        .filtros-formulario {
-            display: grid;
-            grid-template-columns: repeat(5, minmax(170px, 1fr));
-            gap: 15px;
-        }
-
-        .campo label {
-            display: block;
-            margin-bottom: 7px;
-            font-weight: bold;
-        }
-
-        .campo input,
-        .campo select {
-            width: 100%;
-            padding: 11px;
-            border: 1px solid #b0bec5;
-            border-radius: 6px;
-            background-color: white;
-            font-size: 15px;
-        }
-
-        .campo input:focus,
-        .campo select:focus {
-            border-color: #1565c0;
-            outline: none;
-            box-shadow: 0 0 0 2px rgba(21, 101, 192, 0.15);
-        }
-
-        .acciones-filtro {
-            display: flex;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 10px;
-            grid-column: 1 / -1;
-            margin-top: 5px;
-        }
-
-        .boton-buscar,
-        .boton-limpiar,
-        .boton-csv {
-            display: inline-block;
-            padding: 11px 18px;
-            border-radius: 6px;
-            font-size: 15px;
-            font-weight: bold;
-            text-decoration: none;
-        }
-
-        .boton-buscar {
-            color: white;
-            background-color: #1565c0;
-            border: none;
-            cursor: pointer;
-        }
-
-        .boton-buscar:hover {
-            background-color: #0d47a1;
-        }
-
-        .boton-limpiar {
-            color: #263238;
-            background-color: #eceff1;
-            border: 1px solid #cfd8dc;
-        }
-
-        .boton-limpiar:hover {
-            background-color: #cfd8dc;
-        }
-
-        .boton-csv {
-            color: white;
-            background-color: #2e7d32;
-            border: 1px solid #2e7d32;
-        }
-
-        .boton-csv:hover {
-            background-color: #1b5e20;
-        }
-
-        .mensaje-error {
-            margin-top: 20px;
-            padding: 14px;
-            color: #b71c1c;
-            background-color: #ffebee;
-            border: 1px solid #ef9a9a;
-            border-radius: 6px;
-            font-weight: bold;
-        }
-
-        .resumen {
-            display: grid;
-            grid-template-columns: minmax(200px, 320px);
-            gap: 15px;
-            margin-top: 25px;
-        }
-
-        .tarjeta {
-            padding: 18px;
-            background-color: #eceff1;
-            border-left: 5px solid #6a1b9a;
-            border-radius: 7px;
-        }
-
-        .tarjeta span {
-            display: block;
-            margin-bottom: 8px;
-            color: #546e7a;
-            font-weight: bold;
-        }
-
-        .tarjeta strong {
-            font-size: 28px;
-        }
-
-        .mensaje-vacio {
-            margin-top: 25px;
-            padding: 16px;
-            color: #795548;
-            background-color: #fff8e1;
-            border: 1px solid #ffe082;
-            border-radius: 6px;
-        }
-
-        .tabla-contenedor {
-            width: 100%;
-            margin-top: 25px;
-            overflow-x: auto;
-        }
-
-        table {
-            width: 100%;
-            min-width: 950px;
-            border-collapse: collapse;
-        }
-
-        th,
-        td {
-            padding: 12px;
-            border: 1px solid #dddddd;
-            text-align: left;
-            vertical-align: middle;
-        }
-
-        th {
-            color: white;
-            background-color: #263238;
-        }
-
-        tr:nth-child(even) {
-            background-color: #f5f5f5;
-        }
-
-        tr:hover {
-            background-color: #eceff1;
-        }
-
-        .accion {
-            display: inline-block;
-            padding: 5px 10px;
-            color: #4a148c;
-            background-color: #f3e5f5;
-            border-radius: 14px;
-            font-size: 12px;
-            font-weight: bold;
-            white-space: nowrap;
-        }
-
-        .detalle {
-            min-width: 300px;
-            line-height: 1.4;
-        }
-
-        .fecha {
-            white-space: nowrap;
-        }
-
-        .paginacion {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 12px;
-            margin-top: 25px;
-        }
-
-        .boton-pagina {
-            display: inline-block;
-            padding: 10px 16px;
-            color: white;
-            background-color: #1565c0;
-            border-radius: 6px;
-            font-weight: bold;
-            text-decoration: none;
-        }
-
-        .boton-pagina:hover {
-            background-color: #0d47a1;
-        }
-
-        .informacion-pagina {
-            padding: 10px 15px;
-            color: #455a64;
-            background-color: #eceff1;
-            border-radius: 6px;
-            font-weight: bold;
-        }
-
-        .volver {
-            display: inline-block;
-            margin-top: 25px;
-            color: #1565c0;
-            text-decoration: none;
-        }
-
-        .volver:hover {
-            text-decoration: underline;
-        }
-
-        @media (max-width: 1100px) {
-            .filtros-formulario {
-                grid-template-columns: repeat(2, minmax(200px, 1fr));
-            }
-        }
-
-        @media (max-width: 700px) {
-            .contenedor {
-                width: 96%;
-                padding: 20px;
-            }
-
-            .encabezado {
-                flex-direction: column;
-                align-items: stretch;
-            }
-
-            .boton-panel {
-                width: 100%;
-                text-align: center;
-            }
-
-            .filtros-formulario {
-                grid-template-columns: 1fr;
-            }
-
-            .acciones-filtro {
-                grid-column: auto;
-                flex-direction: column;
-                align-items: stretch;
-            }
-
-            .paginacion {
-                flex-direction: column;
-                align-items: stretch;
-            }
-
-            .boton-pagina,
-            .informacion-pagina {
-                width: 100%;
-                text-align: center;
-            }
-
-            .boton-buscar,
-            .boton-limpiar,
-            .boton-csv {
-                width: 100%;
-                text-align: center;
-            }
-
-            .resumen {
-                grid-template-columns: 1fr;
-            }
-        }
-    </style>
+    <meta name="theme-color" content="#13283e">
+    <link rel="stylesheet" th:href="@{/css/asistencia.css}">
+    <script defer th:src="@{/js/asistencia.js}"></script>
 </head>
 
-<body>
+<body class="app-page">
+<a class="skip-link" href="#contenido">Saltar al contenido</a>
+<aside th:replace="~{fragments/layout :: sidebar('auditorias')}"></aside>
+<button class="nav-backdrop" type="button" hidden data-close-menu aria-label="Cerrar menú" tabindex="-1"></button>
+<div class="app-workspace">
+    <header th:replace="~{fragments/layout :: topbar('Auditoría')}"></header>
+    <main class="app-content" id="contenido">
 
-<div class="contenedor">
+<div class="contenedor page-content page-lista">
 
     <div class="encabezado">
 
@@ -371,7 +37,7 @@
         </div>
 
         <a class="boton-panel"
-           th:href="@{/}">
+           th:href="@{/panel}">
             Panel principal
         </a>
 
@@ -653,7 +319,7 @@
         No se encontraron registros de auditoría con los filtros seleccionados.
     </div>
 
-    <div class="tabla-contenedor"
+    <div class="tabla-contenedor" tabindex="0" role="region" aria-label="Tabla de registros"
          th:unless="${#lists.isEmpty(auditorias)}">
 
         <table>
@@ -725,7 +391,7 @@
                 fechaFin=${fechaFinFiltro},
                 pagina=${paginaActual - 1}
            )}">
-            ← Anterior
+            Anterior
         </a>
 
         <span class="informacion-pagina">
@@ -760,11 +426,13 @@
     </div>
 
     <a class="volver"
-       th:href="@{/}">
-        ← Volver al panel principal
+       th:href="@{/panel}">
+        Volver al panel principal
     </a>
 
 </div>
 
+    </main>
+</div>
 </body>
 </html>

@@ -1,5 +1,6 @@
 package com.asistencia.sistema.controller;
 
+import java.time.Clock;
 import com.asistencia.sistema.model.EstadoAsistencia;
 import com.asistencia.sistema.repository.AreaRepository;
 import com.asistencia.sistema.repository.AsistenciaRepository;
@@ -16,6 +17,8 @@ import java.time.LocalDate;
 @Controller
 public class InicioController {
 
+    private final Clock reloj;
+
     private final EmpleadoRepository empleadoRepository;
     private final AreaRepository areaRepository;
     private final HorarioRepository horarioRepository;
@@ -23,11 +26,14 @@ public class InicioController {
     private final AuditoriaRepository auditoriaRepository;
 
     public InicioController(
+            Clock reloj,
             EmpleadoRepository empleadoRepository,
             AreaRepository areaRepository,
             HorarioRepository horarioRepository,
             AsistenciaRepository asistenciaRepository,
             AuditoriaRepository auditoriaRepository) {
+        this.reloj = reloj;
+
 
         this.empleadoRepository = empleadoRepository;
         this.areaRepository = areaRepository;
@@ -36,13 +42,13 @@ public class InicioController {
         this.auditoriaRepository = auditoriaRepository;
     }
 
-    @GetMapping("/")
+    @GetMapping("/panel")
     public String mostrarInicio(
             Model model,
             Principal principal) {
 
         LocalDate fechaActual =
-                LocalDate.now();
+                LocalDate.now(reloj);
 
         model.addAttribute(
                 "fechaActual",

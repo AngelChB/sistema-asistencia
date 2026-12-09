@@ -25,7 +25,7 @@ public class Auditoria {
     @Column(nullable = false, length = 80)
     private String accion;
 
-    @Column(nullable = false, length = 255)
+    @Column(nullable = false, length = 8000)
     private String detalle;
 
     @Column(name = "fecha_hora", nullable = false)

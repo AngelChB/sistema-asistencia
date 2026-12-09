@@ -1,5 +1,6 @@
 package com.asistencia.sistema.model;
 
+import jakarta.persistence.Version;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -20,6 +21,18 @@ import java.time.LocalDate;
 @Entity
 @Table(name = "empleados")
 public class Empleado {
+
+    @Version
+    @Column(nullable = false)
+    private Long version;
+
+    public Long getVersion() {
+        return version;
+    }
+
+    public void setVersion(Long version) {
+        this.version = version;
+    }
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

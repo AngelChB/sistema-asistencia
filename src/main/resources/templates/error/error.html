@@ -9,68 +9,12 @@
           content="width=device-width, initial-scale=1.0">
 
     <title>Error del sistema</title>
-
-    <style>
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            min-height: 100vh;
-            margin: 0;
-            padding: 25px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            font-family: Arial, sans-serif;
-            background-color: #f4f6f8;
-            color: #263238;
-        }
-
-        .contenedor {
-            width: 100%;
-            max-width: 560px;
-            padding: 40px;
-            background-color: white;
-            border-radius: 12px;
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
-            text-align: center;
-        }
-
-        .codigo {
-            margin: 0;
-            color: #c62828;
-            font-size: 70px;
-            font-weight: bold;
-        }
-
-        h1 {
-            margin: 10px 0;
-        }
-
-        p {
-            color: #607d8b;
-            line-height: 1.6;
-        }
-
-        .boton {
-            display: inline-block;
-            margin-top: 20px;
-            padding: 12px 20px;
-            color: white;
-            background-color: #1565c0;
-            border-radius: 6px;
-            font-weight: bold;
-            text-decoration: none;
-        }
-
-        .boton:hover {
-            background-color: #0d47a1;
-        }
-    </style>
+    <meta name="theme-color" content="#13283e">
+    <link rel="stylesheet" th:href="@{/css/asistencia.css}">
+    <script defer th:src="@{/js/asistencia.js}"></script>
 </head>
 
-<body>
+<body class="error-page">
 
 <div class="contenedor">
 
@@ -86,7 +30,7 @@
     </p>
 
     <a class="boton"
-       th:href="@{/}">
+       th:href="@{/panel}">
         Volver al panel principal
     </a>
 

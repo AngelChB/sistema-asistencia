@@ -1,5 +1,7 @@
 package com.asistencia.sistema.controller;
 
+import java.nio.charset.StandardCharsets;
+import org.springframework.transaction.annotation.Transactional;
 import com.asistencia.sistema.model.Usuario;
 import com.asistencia.sistema.repository.UsuarioRepository;
 import com.asistencia.sistema.service.AuditoriaService;
@@ -36,6 +38,7 @@ public class CuentaController {
     }
 
     @PostMapping("/cuenta/cambiar-contrasena")
+    @Transactional
     public String cambiarContrasena(
             @RequestParam(required = false)
             String contrasenaActual,
@@ -102,11 +105,11 @@ public class CuentaController {
             return "redirect:/cuenta/cambiar-contrasena";
         }
 
-        if (nuevaContrasena.length() > 100) {
+        if (nuevaContrasena.getBytes(StandardCharsets.UTF_8).length > 72) {
 
             redirectAttributes.addFlashAttribute(
                     "mensajeError",
-                    "La nueva contraseña no puede superar 100 caracteres"
+                    "La nueva contraseña no puede superar 72 bytes UTF-8 (las tildes pueden ocupar varios bytes)"
             );
 
             return "redirect:/cuenta/cambiar-contrasena";

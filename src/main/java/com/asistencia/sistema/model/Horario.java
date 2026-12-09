@@ -1,5 +1,6 @@
 package com.asistencia.sistema.model;
 
+import jakarta.persistence.Version;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -27,6 +28,18 @@ import java.time.LocalTime;
         }
 )
 public class Horario {
+
+    @Version
+    @Column(nullable = false)
+    private Long version;
+
+    public Long getVersion() {
+        return version;
+    }
+
+    public void setVersion(Long version) {
+        this.version = version;
+    }
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

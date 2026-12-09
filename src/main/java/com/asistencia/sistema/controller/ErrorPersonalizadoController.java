@@ -51,7 +51,7 @@ public class ErrorPersonalizadoController
 
             case 500 -> "error/500";
 
-            default -> "error";
+            default -> "error/error";
         };
     }
 }
