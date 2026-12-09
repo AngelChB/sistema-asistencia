@@ -174,10 +174,103 @@ La migración añade versiones de registro, amplía el detalle de auditoría y c
 Los registros anteriores se inicializan con el área y horario disponibles al migrar. Las asignaciones antiguas que nunca se almacenaron requieren revisión manual si fueron diferentes.
 Las sesiones abiertas antes de la actualización deben iniciar sesión nuevamente.
 
-## Ejecutar
+## Primera ejecución paso a paso
+
+Antes de empezar, instala la base de datos (limpia o de demostración, según las secciones anteriores)
+y comprueba que SQL Server admite **inicio de sesión con usuario y contraseña** (modo de autenticación mixto)
+y conexiones **TCP/IP por el puerto 1433**. Esto último se activa en *SQL Server Configuration Manager*
+(Configuración de red de SQL Server → Protocolos → TCP/IP → Habilitado) y requiere reiniciar el servicio.
+
+### Desde PowerShell
+
+1. Comprueba que tienes Java 21 o superior:
+
+   ```powershell
+   java -version
+   ```
+
+   Si el comando no existe o muestra una versión menor, instala un JDK 21 y abre una ventana nueva de PowerShell.
+
+2. Descarga el proyecto y entra en su carpeta:
+
+   ```powershell
+   git clone https://github.com/AngelChB/sistema-asistencia.git
+   cd sistema-asistencia
+   ```
+
+3. Define la conexión a la base. Estas variables solo existen en esa ventana de PowerShell;
+   si la cierras, hay que repetirlas. El ejemplo usa la base de demostración:
+
+   ```powershell
+   $env:DB_NAME = "asistencia_laboral_demo"
+   $env:DB_USER = "asistencia_app"
+   $claveBD = Read-Host "Contraseña de SQL Server" -AsSecureString
+   $env:DB_PASSWORD = [System.Net.NetworkCredential]::new("", $claveBD).Password
+   ```
+
+   Con la base limpia (`asistencia_laboral`) no definas `DB_NAME`, pero sí `ADMIN_USER` y `ADMIN_PASSWORD`
+   (ver *Variables de entorno*).
+
+4. Inicia la aplicación. La primera vez Maven descarga las dependencias y tarda unos minutos:
+
+   ```powershell
+   .\mvnw.cmd spring-boot:run
+   ```
+
+   Cuando aparezca `Started SistemaAsistenciaApplication`, el sistema está listo.
+
+5. Abre http://localhost:8081. En la base de demostración, el panel está en http://localhost:8081/panel
+   con `admin` / `admin123`.
+
+6. Para detenerlo, pulsa `Ctrl + C` en la ventana de PowerShell.
+
+Si `mvnw.cmd` no encuentra Java, indica dónde está instalado (ajusta la ruta a tu versión):
 
 ```powershell
-$env:JAVA_HOME = 'C:\Program Files\Java\jdk-21.0.12.1'
+$env:JAVA_HOME = "C:\Program Files\Java\jdk-21"
+```
+
+### Desde IntelliJ IDEA
+
+Sirve la edición Community o la Ultimate.
+
+1. **Abrir el proyecto:** `File → Open`, elige la carpeta del proyecto (o su archivo `pom.xml`) y confirma
+   *Open as Project*. Espera a que termine de importar las dependencias de Maven (barra de progreso abajo a la derecha).
+2. **Elegir Java 21:** `File → Project Structure → Project → SDK`. Selecciona un JDK 21 o usa *Download JDK*
+   si no tienes ninguno. Comprueba que *Language level* sea 21.
+3. **Crear la configuración de ejecución:** abre `src/main/java/com/asistencia/sistema/SistemaAsistenciaApplication.java`
+   y pulsa el triángulo verde junto a `main` → *Run*. La primera vez fallará porque faltan las variables de conexión;
+   es normal, solo sirve para crear la configuración.
+4. **Añadir las variables:** `Run → Edit Configurations`, selecciona `SistemaAsistenciaApplication`.
+   Si no ves el campo *Environment variables*, pulsa *Modify options → Environment variables*. Escribe:
+
+   ```
+   DB_NAME=asistencia_laboral_demo;DB_USER=asistencia_app;DB_PASSWORD=tu_contraseña
+   ```
+
+   Con la base limpia, quita `DB_NAME` y añade `ADMIN_USER` y `ADMIN_PASSWORD`. La carpeta `.idea/` no se sube a Git,
+   pero aun así no compartas capturas de esta pantalla con tu contraseña a la vista.
+5. **Ejecutar:** pulsa *Run* (`Shift + F10`). Cuando la consola muestre `Started SistemaAsistenciaApplication`,
+   abre http://localhost:8081.
+6. **Ejecutar las pruebas:** clic derecho sobre la carpeta `src/test` → *Run 'All Tests'*, o en el panel
+   *Maven* (a la derecha) → *Lifecycle* → doble clic en `test`. No necesitan SQL Server.
+
+### Si algo falla
+
+| Mensaje o síntoma | Causa probable | Qué hacer |
+|---|---|---|
+| `Could not resolve placeholder 'DB_USER'` | La variable `DB_USER` no está definida en esa ventana o configuración. | Define las variables otra vez (paso 3 o paso 4). |
+| `Login failed for user` | Usuario o contraseña incorrectos, o el usuario no tiene acceso a esa base. | Revisa los datos y la sección de la base de demostración para darle permisos. |
+| `The TCP/IP connection to the host localhost, port 1433 has failed` | SQL Server no escucha por TCP/IP o el servicio está detenido. | Habilita TCP/IP en *SQL Server Configuration Manager* y reinicia el servicio. |
+| `Schema-validation: missing table` | Se conectó a una base sin las tablas, o `DB_NAME` apunta a otra. | Ejecuta el script SQL correspondiente y revisa `DB_NAME`. |
+| `Port 8081 was already in use` | Otra instancia de la aplicación sigue abierta. | Ciérrala (`Ctrl + C` o el botón *Stop* de IntelliJ). |
+| `release version 21 not supported` o `invalid target release` | Maven o IntelliJ usan un Java anterior al 21. | Revisa `JAVA_HOME` o el SDK del proyecto. |
+
+## Ejecutar
+
+Una vez configurado, el arranque diario es:
+
+```powershell
 .\mvnw.cmd spring-boot:run
 ```
 
